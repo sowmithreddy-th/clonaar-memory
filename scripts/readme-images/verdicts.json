@@ -1,0 +1,103 @@
+{
+  "decidedBy": {
+    "clonaar:filter:sensitivity:v11:1c4d01eb71779a9b6668b65e6932eba24ab64620": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sensitivity:v11:3678784c36214f4a511f43de4a2cb63c9a2bc07b": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sensitivity:v11:4bb35699f22f0c93a9f91fc9e514b814d3034fd3": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sensitivity:v11:7999b01f6077a974d7d10de7adc0bca1c7c05096": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sensitivity:v11:a4517f69c1896ade631d5b116ce4544bdec40196": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sensitivity:v11:be0320008a82ac69cb8418216c93f736699ce832": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sensitivity:v11:c3381c18b4fc5db34baa7b4e6d0aeb989d1558e8": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sensitivity:v11:efa165a8eac5bec04e268f92eacc6241c87d508e": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sharing:v11:1c4d01eb71779a9b6668b65e6932eba24ab64620": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sharing:v11:3678784c36214f4a511f43de4a2cb63c9a2bc07b": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sharing:v11:4bb35699f22f0c93a9f91fc9e514b814d3034fd3": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sharing:v11:7999b01f6077a974d7d10de7adc0bca1c7c05096": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sharing:v11:a4517f69c1896ade631d5b116ce4544bdec40196": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sharing:v11:be0320008a82ac69cb8418216c93f736699ce832": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sharing:v11:c3381c18b4fc5db34baa7b4e6d0aeb989d1558e8": "anthropic:claude-haiku-5-5",
+    "clonaar:filter:sharing:v11:efa165a8eac5bec04e268f92eacc6241c87d508e": "anthropic:claude-haiku-5-5"
+  },
+  "verdicts": {
+    "clonaar:filter:sensitivity:v11:1c4d01eb71779a9b6668b65e6932eba24ab64620": {
+      "status": "decided",
+      "categories": [],
+      "confident": true,
+      "neverStore": false
+    },
+    "clonaar:filter:sensitivity:v11:3678784c36214f4a511f43de4a2cb63c9a2bc07b": {
+      "status": "decided",
+      "categories": [],
+      "confident": true,
+      "neverStore": false
+    },
+    "clonaar:filter:sensitivity:v11:4bb35699f22f0c93a9f91fc9e514b814d3034fd3": {
+      "status": "decided",
+      "categories": [],
+      "confident": true,
+      "neverStore": false
+    },
+    "clonaar:filter:sensitivity:v11:7999b01f6077a974d7d10de7adc0bca1c7c05096": {
+      "status": "decided",
+      "categories": [],
+      "confident": true,
+      "neverStore": false
+    },
+    "clonaar:filter:sensitivity:v11:a4517f69c1896ade631d5b116ce4544bdec40196": {
+      "status": "decided",
+      "categories": [],
+      "confident": true,
+      "neverStore": false
+    },
+    "clonaar:filter:sensitivity:v11:be0320008a82ac69cb8418216c93f736699ce832": {
+      "status": "decided",
+      "categories": [],
+      "confident": true,
+      "neverStore": false
+    },
+    "clonaar:filter:sensitivity:v11:c3381c18b4fc5db34baa7b4e6d0aeb989d1558e8": {
+      "status": "decided",
+      "categories": [],
+      "confident": true,
+      "neverStore": false
+    },
+    "clonaar:filter:sensitivity:v11:efa165a8eac5bec04e268f92eacc6241c87d508e": {
+      "status": "decided",
+      "categories": [],
+      "confident": true,
+      "neverStore": false
+    },
+    "clonaar:filter:sharing:v11:1c4d01eb71779a9b6668b65e6932eba24ab64620": {
+      "status": "decided",
+      "share": true
+    },
+    "clonaar:filter:sharing:v11:3678784c36214f4a511f43de4a2cb63c9a2bc07b": {
+      "status": "decided",
+      "share": true
+    },
+    "clonaar:filter:sharing:v11:4bb35699f22f0c93a9f91fc9e514b814d3034fd3": {
+      "status": "decided",
+      "share": true
+    },
+    "clonaar:filter:sharing:v11:7999b01f6077a974d7d10de7adc0bca1c7c05096": {
+      "status": "decided",
+      "share": false,
+      "reason": "money owed (loan)"
+    },
+    "clonaar:filter:sharing:v11:a4517f69c1896ade631d5b116ce4544bdec40196": {
+      "status": "decided",
+      "share": true
+    },
+    "clonaar:filter:sharing:v11:be0320008a82ac69cb8418216c93f736699ce832": {
+      "status": "decided",
+      "share": true
+    },
+    "clonaar:filter:sharing:v11:c3381c18b4fc5db34baa7b4e6d0aeb989d1558e8": {
+      "status": "decided",
+      "share": true
+    },
+    "clonaar:filter:sharing:v11:efa165a8eac5bec04e268f92eacc6241c87d508e": {
+      "status": "decided",
+      "share": true
+    }
+  }
+}

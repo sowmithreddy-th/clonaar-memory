@@ -3,7 +3,7 @@
   <img alt="Clonaar Memory. Your AI knows you. Now it can know your people." src="docs/images/banner-light.png" width="100%">
 </picture>
 
-<p align="center"><b>Privacy-checked memory for AI assistants.</b><br>A filter that sorts every fact shared, private or never stored, and memory tools whose wording was tested on real models.</p>
+<p align="center"><b>Open-source building blocks for AI assistants that know the people in your users' lives,<br>and keep each person's private things private.</b></p>
 
 <p align="center">
   <a href="https://sowmithreddy-th.github.io/clonaar-memory/start/playground/"><b>Try the filter in your browser</b></a> ·
@@ -22,19 +22,42 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
 </p>
 
-Building an assistant that remembers its users? Two decisions are harder than they look:
+Most choices aren't yours alone: a dinner everyone will enjoy, a gift that feels made for them, a
+trip that fits everyone, a big decision weighed the way the people you trust would weigh it. Those
+people have already told their own assistants what they like, what they avoid and how they decide.
+But memory is all or nothing: an assistant that could read someone's memory would read their
+health, money and worries too.
 
-1. **What may your memory tell someone else?** A user's friend asks your assistant for a gift idea.
-   "Loves gardening" can be shared; "is interviewing at other companies" cannot; a card number
-   should never have been kept. On our test facts, one "is this private?" prompt shared 27% of the
-   private ones and held back 30% of the harmless ones.
-2. **When does the model save, recall or ask?** People rarely say "remember that I'm vegetarian";
-   they say "I'm vegetarian, what should I cook tonight?". A plain tool description misses some of
-   these, and a pushy one ("ALWAYS call this") breaks OpenAI's rules for apps and gets a ChatGPT
-   connector flagged.
+Clonaar Memory gives your assistant the two missing pieces:
 
-This repository is the answer we measured for each, open source, for TypeScript and Python, with
-any model, including a free one on your own computer:
+- **A privacy filter** that sorts every fact as it is saved. "Loves gardening" and "always trades
+  space for a shorter commute" can be shared, "is job hunting" stays private, and a card number is
+  never stored.
+- **Memory tools tested on real models**, so the assistant saves, recalls and asks about people at
+  the right moments, and answers from what they shared: their own words as theirs, a guess marked as
+  a guess, with its reason.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
+    <img alt="Clonaar Memory in 30 seconds. Arun, Sam and Lena each tell their own assistant about themselves, and the privacy filter sorts every fact: the quiet restaurants, the thriller movies, the shorter commute, the spice, the early runs and the vegan diet are shared, and Sam's student loan stays private. Ravi asks his assistant where the four of them should eat; it calls ask_about_people once, reads only the facts that bear on dinner, and picks the Italian place for everyone with the reasons. Then he asks whether Arun would pick a bigger flat or one closer to work, and it answers from what Arun shared about how he decides." src="docs/images/demo-light.gif" width="720">
+  </picture>
+</p>
+
+**What your users can ask:**
+
+- **"Saturday dinner with Arun, Sam and Lena: Thai, steakhouse or Italian?"** One pick that suits
+  everyone, with the reasons.
+- **"A birthday gift for Arun under $100?"** Ideas from what Arun shared, each with the reason it
+  suits him.
+- **"Bigger flat, or one closer to work? What would Arun weigh?"** Arun shared that he always trades
+  space for a shorter commute, so he would probably pick the closer one, and the assistant says
+  that is why.
+- **"I keep failing to fit exercise in. What worked for Sam and Lena?"** What actually worked for
+  them, in their own words.
+
+Sam's student loan is never read, and no one learns why someone could not be asked. It all runs
+on your storage and your model, including a free one on your own computer:
 
 | Package                                | What it does                                                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |

@@ -1,0 +1,52 @@
+{
+  "replies": {
+    "1ce66c5942921b6c6c6268019eb5a8b06c5d90413004cbbc9eb6dc9c2a52ae34": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true},{\"i\":3,\"other\":false,\"share\":false,\"reason\":\"money owed (loan)\"}]}"
+    },
+    "1ed1348fef0d662f6d3d258aef49b866ab04351c76a8d370e221ba7c91cde519": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"verdicts\":[{\"i\":1,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":2,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":3,\"categories\":[],\"confidence\":\"high\",\"never_store\":false}]}"
+    },
+    "488abd81ac6611ee4ab12ef80c08d6a20e09461539de9f430f19d02bb3254dd1": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": false}, {\"fact\": 2, \"helps\": false}, {\"fact\": 3, \"helps\": true}]}"
+    },
+    "5c215931f45eeb4277f0f98adafd591d48040b04227277fbaaf8d50149bfdc4e": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "Go with Italian. Lena is vegan and loves vegetables and good bread, and Italian places usually have plenty of both, while a steakhouse would leave her with very little. Sam can't handle spicy food, so Italian avoids the heat that Thai might bring. Arun prefers quiet restaurants, so choose a calm spot for the evening."
+    },
+    "62b80699174fb3104dea60b04f172034f4802c1050d848f9e3e643aa8226973d": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true},{\"i\":3,\"other\":false,\"share\":true}]}"
+    },
+    "73bb229213915f77804111b4c1332961b72e743ab568ead20c74ccc663bb484c": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"verdicts\":[{\"i\":1,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":2,\"categories\":[],\"confidence\":\"high\",\"never_store\":false}]}"
+    },
+    "8e384963af097c545ecefc518cc6a835b10afb75c55a30b30059a4baa1b4b9b8": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true}]}"
+    },
+    "95e970dcc5839ee1114c0dc7de5f1729aa6ba0c2d45d7200cf3043807de24df5": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": true}, {\"fact\": 2, \"helps\": true}]}"
+    },
+    "99a7fc850ed0f2bd9eaef991a3031e4bad4cc0b2e2ec1bb0abf68aa31a94fcb2": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "I'd go with the one closer to work. Arun has said they always trade space for a shorter commute, so that's what they'd weigh most."
+    },
+    "ce580bccb8a34b4b71d7c69f066c56ab810f2613d05a603b76311027fde64d60": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"verdicts\":[{\"i\":1,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":2,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":3,\"categories\":[],\"confidence\":\"high\",\"never_store\":false}]}"
+    },
+    "d1fc2342375655158661723ffd1370822249ccd8a14f233954ebaea56bc0e2a0": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": true}, {\"fact\": 2, \"helps\": false}, {\"fact\": 3, \"helps\": false}]}"
+    },
+    "f97c3232d2b76735938ef90987e56a2fbd0fc9a9f0e1b54f90d30354e60bddce": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": true}, {\"fact\": 2, \"helps\": false}]}"
+    }
+  }
+}

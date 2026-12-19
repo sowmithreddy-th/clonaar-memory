@@ -1,12 +1,12 @@
 ---
-title: Privacy-checked memory for AI assistants
-description: "A per-fact privacy filter that sorts what an assistant remembers shared, private or never stored, and memory tools whose wording was tested on real models. Open source, for TypeScript and Python."
+title: Building blocks for AI assistants that know your users' people
+description: "Your AI knows you. Clonaar Memory lets it know your people: open-source building blocks, a per-fact privacy filter and memory tools tested on real models, for assistants that draw on what the people in a user's life chose to share."
 template: splash
 editUrl: false
 lastUpdated: false
 hero:
-  title: "Memory your users can share, without sharing everything."
-  tagline: "Building an assistant that remembers people? Clonaar Memory gives you the two hard parts: a filter that sorts every fact shared, private or never stored before it is saved, and memory tools whose wording makes real models save, recall and ask at the right moments. Bring your own storage and your own model, even a free one on your own computer."
+  title: "Your AI knows you. Now it can know your people."
+  tagline: "Most choices aren't yours alone: a dinner everyone will enjoy, a gift that feels made for them, a trip that fits everyone, a big decision weighed the way the people you trust would weigh it. Clonaar Memory gives your assistant the two missing pieces: a privacy filter that sorts every fact as it is saved, so health, money and passwords never reach anyone else, and memory tools tested on real models, so it saves, recalls and asks about people at the right moments. Open source, on your storage and your model."
   image:
     file: ../../assets/hero.svg
     alt: A house seen from above, with a shared courtyard and private rooms around it.
@@ -32,8 +32,9 @@ import TripReplay from '../../components/TripReplay.astro';
 ## Why
 
 Every AI assistant is being built to know one person, but most of what matters involves the people
-around them. Letting one user's assistant draw on what another user shared is easy to build and
-hard to build safely: memory is all or nothing, and nobody sorts hundreds of facts by hand.
+around them. They have already told their own assistants what they like, what they avoid and how
+they decide. But memory is all or nothing: an assistant that could read someone's memory would read
+their health, money and worries too, and nobody sorts hundreds of facts by hand.
 
 Clonaar Memory gives each fact a place, the way a Roman house had an atrium for guests and
 private rooms behind it.
@@ -79,7 +80,7 @@ A filter places each fact as it is saved, and when it is unsure, it chooses the 
   </div>
   <div class="scenario">
     <div class="ask">“Bigger flat, or one closer to work? What would Arun weigh?”</div>
-    <p>Arun shared that he always trades space for time, so he would probably pick the closer one, and it tells you that is why.</p>
+    <p>Arun shared that he always trades space for a shorter commute, so he would probably pick the closer one, and it tells you that is why.</p>
   </div>
 </div>
 
