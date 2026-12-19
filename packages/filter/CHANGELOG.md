@@ -1,5 +1,23 @@
 # @clonaar/filter
 
+## 0.2.0
+
+### Minor Changes
+
+- 3c98ce0: Any model provider, not only OpenAI:
+  - The playground picks its model from a list of providers (OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Mistral, DeepSeek, Together AI, another OpenAI-compatible API, or your own computer).
+  - `npx @clonaar/filter` takes `--anthropic` (with `ANTHROPIC_API_KEY`) and uses Anthropic on its own when only that key is set. With `--base-url` it needs the model's name and sends only `CLONAAR_MODEL_API_KEY`: another provider's address never receives the OpenAI key.
+  - Python: `AnthropicModel` and `AsyncAnthropicModel` in `clonaar_memory.filter`.
+- 9558549: Clonaar Memory is now for developers only: the privacy filter, the new memory tools (`@clonaar/tools`) and their evals. The memory server, its Docker image, the Cloudflare version and the TypeScript and Python clients are no longer developed; they stay at the `clonaar-memory@0.1.0` tag, and `pip install clonaar-memory==0.1.*` keeps the Python client. From 0.2 the Python package holds the filter and the memory tools.
+- 8b36b89: A command line tool: `npx @clonaar/filter "Loves jazz" "Bank PIN is 4821"` places each fact with its reason. It uses OpenAI when `OPENAI_API_KEY` is set, else a model on your computer through Ollama, else only the pattern check. `--json` writes one line a fact for scripts. The pattern check no longer refuses an Indian postcode given as "PIN code 560034"; a bank PIN is still refused.
+- d98b793: Three new ways to run the filter. `@clonaar/filter/ollama` uses a model on your own computer, with no API key and no other package. `@clonaar/filter/ai-sdk` takes any Vercel AI SDK model, and `@clonaar/filter/langchain` any LangChain chat model. The filter now also runs in a browser: its cache keys are made with Web Crypto, and they are the same keys as before.
+- d47daea: The filter's cache keys begin `clonaar:filter:` (the last of the old name, Atrium), so verdicts cached before are asked again once.
+- d98b793: Python: the privacy filter, `clonaar_memory.filter`. It places statements as shared, private or never stored with the same prompts and rules as `@clonaar/filter`, in a normal and an async version, and runs on OpenAI or any OpenAI-compatible server, including Ollama with no API key.
+
+### Patch Changes
+
+- 9558549: Python: the plain `Filter` takes a `timeout` (60 seconds by default), like `AsyncFilter`, so a model that hangs cannot hang your app, and it no longer refuses an Indian postcode given as "PIN code 560034".
+
 ## 0.1.0
 
 ### Minor Changes
