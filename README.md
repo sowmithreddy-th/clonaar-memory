@@ -3,7 +3,7 @@
   <img alt="Clonaar Memory. Your AI knows you. Now it can know your people." src="docs/images/banner-light.png" width="100%">
 </picture>
 
-<p align="center"><b>Open-source building blocks for AI assistants that know the people in your users' lives,<br>and keep each person's private things private.</b></p>
+<p align="center"><b>Open-source tools that let an AI assistant use what friends and family chose to share, and keep everything else private.</b></p>
 
 <p align="center">
   <a href="https://sowmithreddy-th.github.io/clonaar-memory/start/playground/"><b>Try the filter in your browser</b></a> ·
