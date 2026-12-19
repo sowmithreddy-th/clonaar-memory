@@ -34,9 +34,8 @@ their health, money and worries too.
 
 Clonaar Memory gives your assistant the two missing pieces:
 
-- **A privacy filter** that sorts every fact as it is saved. "Loves gardening" and "always trades
-  space for a shorter commute" can be shared, "is job hunting" stays private, and a card number is
-  never stored.
+- **A privacy filter** that sorts every fact as it is saved. "Loves gardening" and "can't handle
+  spicy food" can be shared, "is job hunting" stays private, and a card number is never stored.
 - **Memory tools tested on real models**, so the assistant saves, recalls and asks about people at
   the right moments, and answers from what they shared: their own words as theirs, a guess marked as
   a guess, with its reason.
@@ -44,7 +43,7 @@ Clonaar Memory gives your assistant the two missing pieces:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
-    <img alt="Clonaar Memory in 30 seconds. Arun, Sam and Lena each tell their own assistant about themselves, and the privacy filter sorts every fact: the quiet restaurants, the thriller movies, the shorter commute, the spice, the early runs and the vegan diet are shared, and Sam's student loan stays private. Ravi asks his assistant where the four of them should eat; it calls ask_about_people once, reads only the facts that bear on dinner, and picks the Italian place for everyone with the reasons. Then he asks whether Arun would pick a bigger flat or one closer to work, and it answers from what Arun shared about how he decides." src="docs/images/demo-light.gif" width="720">
+    <img alt="Clonaar Memory in 30 seconds. Arun, Sam and Lena each tell their own assistant about themselves, and the privacy filter sorts every fact: the quiet restaurants, the marathon training, the thriller movies, the spice, the early runs, the vegan diet and the Thursday yoga are shared, and Sam's student loan stays private. Ravi asks his assistant where the four of them should eat; it calls ask_about_people once, reads only the facts that bear on dinner, and picks the Italian place for everyone with the reasons. Then he asks what helped Sam and Lena fit exercise in, and it answers from what actually worked for them." src="docs/images/demo-light.gif" width="720">
   </picture>
 </p>
 
@@ -54,9 +53,6 @@ Clonaar Memory gives your assistant the two missing pieces:
   everyone, with the reasons.
 - **"A birthday gift for Arun under $100?"** Ideas from what Arun shared, each with the reason it
   suits him.
-- **"Bigger flat, or one closer to work? What would Arun weigh?"** Arun shared that he always trades
-  space for a shorter commute, so he would probably pick the closer one, and the assistant says
-  that is why.
 - **"I keep failing to fit exercise in. What worked for Sam and Lena?"** What actually worked for
   them, in their own words.
 

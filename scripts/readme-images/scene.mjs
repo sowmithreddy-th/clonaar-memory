@@ -93,8 +93,8 @@ export const PEOPLE = {
     via: 'Claude',
     facts: [
       'Prefers quiet restaurants where conversation is easy',
+      'Is training for the 2027 Boston Marathon',
       'Loves thriller movies that keep you guessing',
-      'Always trades space for a shorter commute',
     ],
   },
   sam: {
@@ -112,6 +112,7 @@ export const PEOPLE = {
     facts: [
       'Is vegan: no meat, fish, eggs or dairy',
       'Loves anything with lots of veg, and good bread',
+      'Kept up Thursday yoga for two years by booking it with a friend',
     ],
   },
 };
@@ -126,9 +127,9 @@ export const CHATS = [
     people: ['Arun', 'Sam', 'Lena'],
   },
   {
-    label: 'A decision, weighed their way',
-    question: 'Bigger flat, or one closer to work? What would Arun weigh?',
-    people: ['Arun'],
+    label: 'What worked for them',
+    question: 'I keep failing to fit exercise into my week. What worked for Sam and Lena?',
+    people: ['Sam', 'Lena'],
   },
 ];
 

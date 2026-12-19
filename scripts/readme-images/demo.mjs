@@ -1,6 +1,6 @@
 // The README's moving picture: Ravi's dad and friends tell their own assistants about themselves and
-// the filter sorts every fact, then Ravi's assistant makes an everyday choice and weighs a decision
-// the way Arun would, all from what the real @clonaar/tools code did (scene.mjs). Each frame is an
+// the filter sorts every fact, then Ravi's assistant makes an everyday choice and gives advice from
+// what worked for Sam and Lena, all from what the real @clonaar/tools code did (scene.mjs). Each frame is an
 // HTML page drawn from the scene; finish.py joins the screenshots.
 
 import { readFileSync } from 'node:fs';

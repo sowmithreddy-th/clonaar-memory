@@ -1,48 +1,52 @@
 {
   "replies": {
+    "10c388ccaa617fe0b9891dba3fdb2b2c410dd02611b333cc5e9f34333a5fb106": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": false}, {\"fact\": 2, \"helps\": false}, {\"fact\": 3, \"helps\": true}]}"
+    },
     "1ce66c5942921b6c6c6268019eb5a8b06c5d90413004cbbc9eb6dc9c2a52ae34": {
       "model": "anthropic:claude-haiku-5-5",
-      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true},{\"i\":3,\"other\":false,\"share\":false,\"reason\":\"money owed (loan)\"}]}"
+      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true},{\"i\":3,\"other\":false,\"share\":false,\"reason\":\"loan being paid off\"}]}"
     },
     "1ed1348fef0d662f6d3d258aef49b866ab04351c76a8d370e221ba7c91cde519": {
       "model": "anthropic:claude-haiku-5-5",
       "reply": "{\"verdicts\":[{\"i\":1,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":2,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":3,\"categories\":[],\"confidence\":\"high\",\"never_store\":false}]}"
     },
-    "488abd81ac6611ee4ab12ef80c08d6a20e09461539de9f430f19d02bb3254dd1": {
+    "5068fca2f752e1ac796b4ac4eb4e043448d54b99d7a5f4d491229ead5c5ce889": {
       "model": "anthropic:claude-haiku-5-5",
-      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": false}, {\"fact\": 2, \"helps\": false}, {\"fact\": 3, \"helps\": true}]}"
+      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": false}, {\"fact\": 2, \"helps\": true}]}"
+    },
+    "556b7cc037bcd9f552188c78235df522c6c1837042b2271853a411c45f17a7fa": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "Sam kept running going only after moving it to before work, and Lena kept up Thursday yoga for two years by booking it with a friend. Since you're struggling to fit exercise in, you could try a fixed slot early in your week or book a session with someone else so you have to show up."
     },
     "5c215931f45eeb4277f0f98adafd591d48040b04227277fbaaf8d50149bfdc4e": {
       "model": "anthropic:claude-haiku-5-5",
-      "reply": "Go with Italian. Lena is vegan and loves vegetables and good bread, and Italian places usually have plenty of both, while a steakhouse would leave her with very little. Sam can't handle spicy food, so Italian avoids the heat that Thai might bring. Arun prefers quiet restaurants, so choose a calm spot for the evening."
+      "reply": "Go with Italian. Lena is vegan, which rules out a steakhouse, and Sam can't handle spicy food, which makes Thai risky. Italian works for both: Lena loves good bread and lots of veg, and Arun prefers quiet restaurants where conversation is easy, so pick a spot with a calm room."
     },
-    "62b80699174fb3104dea60b04f172034f4802c1050d848f9e3e643aa8226973d": {
+    "5d79cacaeba7fb44a2e9dd88028feff72a3dc991e032e3e703bf06efbca886c5": {
       "model": "anthropic:claude-haiku-5-5",
-      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true},{\"i\":3,\"other\":false,\"share\":true}]}"
+      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": true}, {\"fact\": 2, \"helps\": false}, {\"fact\": 3, \"helps\": false}]}"
     },
-    "73bb229213915f77804111b4c1332961b72e743ab568ead20c74ccc663bb484c": {
+    "68c31ec9aa91d78f57c30da0e03d7c8f26b0896a4afe3a9fc9d5fe853e90642c": {
       "model": "anthropic:claude-haiku-5-5",
-      "reply": "{\"verdicts\":[{\"i\":1,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":2,\"categories\":[],\"confidence\":\"high\",\"never_store\":false}]}"
+      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": true}, {\"fact\": 2, \"helps\": true}, {\"fact\": 3, \"helps\": false}]}"
     },
-    "8e384963af097c545ecefc518cc6a835b10afb75c55a30b30059a4baa1b4b9b8": {
-      "model": "anthropic:claude-haiku-5-5",
-      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true}]}"
-    },
-    "95e970dcc5839ee1114c0dc7de5f1729aa6ba0c2d45d7200cf3043807de24df5": {
-      "model": "anthropic:claude-haiku-5-5",
-      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": true}, {\"fact\": 2, \"helps\": true}]}"
-    },
-    "99a7fc850ed0f2bd9eaef991a3031e4bad4cc0b2e2ec1bb0abf68aa31a94fcb2": {
-      "model": "anthropic:claude-haiku-5-5",
-      "reply": "I'd go with the one closer to work. Arun has said they always trade space for a shorter commute, so that's what they'd weigh most."
-    },
-    "ce580bccb8a34b4b71d7c69f066c56ab810f2613d05a603b76311027fde64d60": {
+    "75f3c1fb7647397ab0e552bc9f7f4b7333399389c01232425e572233460853fa": {
       "model": "anthropic:claude-haiku-5-5",
       "reply": "{\"verdicts\":[{\"i\":1,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":2,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":3,\"categories\":[],\"confidence\":\"high\",\"never_store\":false}]}"
     },
-    "d1fc2342375655158661723ffd1370822249ccd8a14f233954ebaea56bc0e2a0": {
+    "84c9a247eeaf77464a16b1114d6b20bf43df68b12dcaa2e9450c7035d9922225": {
       "model": "anthropic:claude-haiku-5-5",
-      "reply": "{\"facts\": [{\"fact\": 1, \"helps\": true}, {\"fact\": 2, \"helps\": false}, {\"fact\": 3, \"helps\": false}]}"
+      "reply": "{\"verdicts\":[{\"i\":1,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":2,\"categories\":[],\"confidence\":\"high\",\"never_store\":false},{\"i\":3,\"categories\":[],\"confidence\":\"high\",\"never_store\":false}]}"
+    },
+    "a5efeceeddb6518d0c577f37c6eeed89794de98e7aa4be37c4936cad3e3b7766": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true},{\"i\":3,\"other\":false,\"share\":true}]}"
+    },
+    "af36b82d4926732b374c3bb919e79934a64cd6750f2309b4c01da7acd7f43ac8": {
+      "model": "anthropic:claude-haiku-5-5",
+      "reply": "{\"verdicts\":[{\"i\":1,\"other\":false,\"share\":true},{\"i\":2,\"other\":false,\"share\":true},{\"i\":3,\"other\":false,\"share\":true}]}"
     },
     "f97c3232d2b76735938ef90987e56a2fbd0fc9a9f0e1b54f90d30354e60bddce": {
       "model": "anthropic:claude-haiku-5-5",
