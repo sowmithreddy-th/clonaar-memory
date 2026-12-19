@@ -34,8 +34,8 @@ their health, money and worries too.
 
 Clonaar Memory gives your assistant the two missing pieces:
 
-- **A privacy filter** that sorts every fact as it is saved. "Loves gardening" and "can't handle
-  spicy food" can be shared, "is job hunting" stays private, and a card number is never stored.
+- **A privacy filter** that sorts every fact as it is saved. "Loves gardening" and "is into
+  thriller movies" can be shared, "is job hunting" stays private, and a card number is never stored.
 - **Memory tools tested on real models**, so the assistant saves, recalls and asks about people at
   the right moments, and answers from what they shared: their own words as theirs, a guess marked as
   a guess, with its reason.
