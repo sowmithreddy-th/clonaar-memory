@@ -14,6 +14,14 @@ these tools give the model the words that make it use that memory well:
 > Part of [Clonaar Memory](https://github.com/sowmithreddy-th/clonaar-memory). Version 0.1: the API
 > may still change before 1.0.
 
+## Who it is for
+
+- **Saving and recalling work in any assistant**, even one used by a single person.
+- **Asking about people needs people who know each other in your app**: a family assistant, a team
+  or workplace assistant, a group-chat bot, an app for friends. Someone has to have shared something
+  with the user before there is anything to ask about. Your app decides who shares with whom; the
+  ready-made store below does it with one call, `share(from, to)`.
+
 ## Why the words matter
 
 A memory tool only helps if the model calls it at the right moments. People rarely say "remember
@@ -47,10 +55,45 @@ same texts, word for word (a test checks it).
 > soon. Until then, run them from a clone of the repository:
 > [`examples/memory-tools`](../../examples/memory-tools) is a complete assistant.
 
+## Try it in a minute, with no database
+
+`createMemoryStore()` is a ready-made store: people, their facts, and who shares with whom, kept in
+memory. It is the same five functions you would write yourself, so the tools cannot tell the
+difference, and you can swap in your database later without changing anything else.
+
+```ts
+import { createMemoryStore, memoryTools } from '@clonaar/tools';
+
+const store = createMemoryStore();
+store.addPerson('sam', 'Sam');
+store.share('sam', 'ravi'); // Ravi's assistant may read what Sam saves as shared, never his private facts
+
+const tools = memoryTools({ appName: 'Acme', filter, store });
+
+await tools.call('save_memories', { statements: ["Can't handle spicy food"] }, { userId: 'sam' });
+await tools.call('ask_about_people', { people: ['Sam'], question: 'Dinner?' }, { userId: 'ravi' });
+// → Sam: shared ["Can't handle spicy food"], with the rules for answering from it
+```
+
+- **It keeps everything in memory, and everything is lost when the process exits.** It is for trying
+  the tools, tests and demos. In production, write the [five functions](#what-your-store-does) over
+  your own database.
+- `share(from, to)` is one way: call it twice for both ways. `stopSharing` undoes it, and from then
+  on the person reads as not available.
+- `recall` has no search index: facts that share words with the request come first, then the newest,
+  at most 20 (`recallLimit`).
+- A name finds a person by id, full name or `@id`, or by first name when only one person they may ask
+  about has it. Anything else reads as not available, the same as a stranger.
+- `forget(userId, text)` deletes a fact. `snapshot()` returns everything as plain JSON; pass it back as
+  `createMemoryStore({ from })` to carry on where you left off.
+
+[`examples/memory-tools`](../../examples/memory-tools) runs the whole loop on it, on a free local
+model or OpenAI.
+
 ## Use it
 
-You write the storage, one function per tool; leave one out and that tool is not offered
-([what each function does](#what-your-store-does)). The
+For your own app, you write the storage, one function per tool; leave one out and that tool is
+not offered ([what each function does](#what-your-store-does)). The
 privacy filter from [`@clonaar/filter`](../filter) places every fact as shared, private or never
 stored before your `save` sees it, and picks which of a person's facts bear on a question.
 

@@ -1,8 +1,9 @@
 # The memory tools
 
-[`src/index.ts`](src/index.ts) gives a model the memory tools over a store that lives in memory.
-Ravi mentions he is vegetarian while planning dinner for Sam and Lena; the model saves that, asks
-what Sam and Lena shared, and answers. Then it prints what was saved and where the filter placed it.
+[`src/index.ts`](src/index.ts) gives a model the memory tools over `createMemoryStore()`, the ready-made
+store that lives in memory. Sam and Lena save a few facts through the filter and share with Ravi.
+Ravi mentions he is vegetarian while planning dinner for them; the model saves that, asks what Sam
+and Lena shared, and answers. Then it prints what was saved and where the filter placed it.
 
 With `OPENAI_API_KEY` set it uses OpenAI. Without one, a model on your own computer through
 [Ollama](https://ollama.com), which costs nothing:

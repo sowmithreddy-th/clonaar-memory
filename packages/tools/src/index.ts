@@ -1,4 +1,11 @@
 export { answeringRules } from './answering.js';
+export {
+  createMemoryStore,
+  type InMemoryStore,
+  type MemoryStoreOptions,
+  type MemoryStoreSnapshot,
+  type StoreContext,
+} from './memory-store.js';
 export { type InputSchema, LIMITS, type PropertySchema } from './schemas.js';
 export {
   askDescription,

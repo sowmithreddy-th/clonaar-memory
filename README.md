@@ -62,6 +62,10 @@ here is a hosted service or an app to install.
 
 Sam's student loan is never read, and no one learns why someone could not be asked.
 
+**Who it is for:** saving and recalling work in any assistant. Asking about people needs people who
+know each other in your app (a family, a team, a group chat, friends); `createMemoryStore()` gives
+you that in one call to try it, before you connect your own database.
+
 ## What is in this repository
 
 | Package                                | What it does                                                                                                                                                                             |
@@ -152,8 +156,10 @@ extraction prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against a writte
 ## The memory tools
 
 Your app keeps the memory. `@clonaar/tools` gives the model the words that make it use that memory
-at the right moments, and runs every call through the filter before your storage sees it. You write
-one small function per tool; a tool whose function you leave out is not offered
+at the right moments, and runs every call through the filter before your storage sees it. To try it,
+`createMemoryStore()` is a ready-made store in memory, with `share(from, to)` for who may ask about
+whom. For your app, you write one small function per tool over your own database; a tool whose
+function you leave out is not offered
 ([what each function receives and returns](packages/tools#what-your-store-does)).
 
 ```sh
