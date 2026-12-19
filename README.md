@@ -22,11 +22,15 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
 </p>
 
-Most choices aren't yours alone: a dinner everyone will enjoy, a gift that feels made for them, a
-trip that fits everyone, a big decision weighed the way the people you trust would weigh it. Those
-people have already told their own assistants what they like, what they avoid and how they decide.
-But memory is all or nothing: an assistant that could read someone's memory would read their
-health, money and worries too.
+The internet solved access: every product, place and answer is one search away. What it hasn't
+solved is **choosing**, and most choices aren't yours alone. A meal everyone at the table will love.
+A gift that feels made for them. A trip that fits everyone. A big decision, weighed the way the
+people you trust would weigh it. Your AI can list a hundred options, but it doesn't know the people
+you're choosing with, so the hard part is still yours.
+
+Those people have already told their own assistants what they like, what they avoid and how they
+decide. But memory is all or nothing: an assistant that could read someone's memory would read
+their health, money and worries too.
 
 Clonaar Memory gives your assistant the two missing pieces:
 
