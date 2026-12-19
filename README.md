@@ -64,13 +64,13 @@ Sam's student loan is never read, and no one learns why someone could not be ask
 
 ## What is in this repository
 
-| Package                                | What it does                                                                                                         |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [`@clonaar/filter`](packages/filter)   | Places each fact as `shared`, `private` or `never_store`, with a reason, and fails safe                              |
+| Package                                | What it does                                                                                                                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@clonaar/filter`](packages/filter)   | Places each fact as `shared`, `private` or `never_store`, with a reason, and fails safe                                                                                                  |
 | [`@clonaar/tools`](packages/tools)     | `save_memories`, `recall_my_memories`, `ask_about_people`, `list_people`, `list_my_memories`: tested wording, your storage ([what your store does](packages/tools#what-your-store-does)) |
-| [`clonaar-memory`](python) (Python)    | Both of the above, word for word, for Python apps                                                                    |
-| [`benchmarks/tools`](benchmarks/tools) | The evals the tool wording was written against: run them on your model and your changes                              |
-| [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command                            |
+| [`clonaar-memory`](python) (Python)    | Both of the above, word for word, for Python apps                                                                                                                                        |
+| [`benchmarks/tools`](benchmarks/tools) | The evals the tool wording was written against: run them on your model and your changes                                                                                                  |
+| [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command                                                                                                |
 
 > **Not on npm or PyPI yet:** `@clonaar/tools` and the Python memory tools arrive with version 0.2,
 > soon. Until then, run them from a clone of this repository: [`examples/memory-tools`](examples/memory-tools)
