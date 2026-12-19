@@ -38,9 +38,13 @@ people you trust would weigh it. Your AI can list a hundred options, but it does
 you're choosing with, so the hard part is still yours.
 
 Every AI assistant is being built to know one person, but most of what matters involves the people
-around them. They have already told their own assistants what they like, what they avoid and how
-they decide. But memory is all or nothing: an assistant that could read someone's memory would read
-their health, money and worries too, and nobody sorts hundreds of facts by hand.
+around them. When they use the same assistant, each of them tells it what they like, what they avoid
+and how they decide. But memory is all or nothing: letting it answer one person from another's
+memory would hand over their health, money and worries too, and nobody sorts hundreds of facts by
+hand.
+
+**Clonaar Memory is for developers building that assistant:** libraries for TypeScript and Python.
+You bring the app, the storage and the model; nothing here is a hosted service or an app to install.
 
 Clonaar Memory gives each fact a place, the way a Roman house had an atrium for guests and
 private rooms behind it.
@@ -87,24 +91,24 @@ A filter places each fact as it is saved, and when it is unsure, it chooses the 
 </div>
 
 Here is a Saturday night out, in an app built with the memory tools. Arun (Ravi's dad), Sam and
-Lena each told their assistant a few things, and the filter sorted them:
+Lena each told the assistant a few things as they chatted, and the filter sorted them:
 
 <div class="trip">
   <div class="people">
     <div class="person">
-      <div class="who">Arun <span>tells Claude</span></div>
+      <div class="who">Arun</div>
       <div class="fact shared read r1">Prefers quiet restaurants where conversation is easy</div>
       <div class="fact shared">Is training for the 2027 Boston Marathon</div>
       <div class="fact shared">Loves thriller movies that keep you guessing</div>
     </div>
     <div class="person">
-      <div class="who">Sam <span>tells ChatGPT</span></div>
+      <div class="who">Sam</div>
       <div class="fact shared read r2">Can't handle spicy food</div>
       <div class="fact shared">Only kept up running after moving it to before work</div>
       <div class="fact private">Is paying off a student loan</div>
     </div>
     <div class="person">
-      <div class="who">Lena <span>tells Gemini</span></div>
+      <div class="who">Lena</div>
       <div class="fact shared read r3">Anything with lots of veg, and good bread. I'm vegan, so no meat, fish, eggs or dairy.</div>
       <div class="fact shared">If I'd skip it alone, I book it with a friend. It's why I've kept up Thursday yoga for two years.</div>
     </div>

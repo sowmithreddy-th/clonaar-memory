@@ -84,13 +84,12 @@ class ReplyFile {
 }
 
 /**
- * What each person tells their own assistant. The placements are the filter's, not ours: the
+ * What each person tells the assistant. The placements are the filter's, not ours: the
  * picture shows whatever it decided.
  */
 export const PEOPLE = {
   arun: {
     name: 'Arun',
-    via: 'Claude',
     facts: [
       'Prefers quiet restaurants where conversation is easy',
       'Is training for the 2027 Boston Marathon',
@@ -99,7 +98,6 @@ export const PEOPLE = {
   },
   sam: {
     name: 'Sam',
-    via: 'ChatGPT',
     facts: [
       "Can't handle spicy food",
       'Only kept up running after moving it to before work',
@@ -108,7 +106,6 @@ export const PEOPLE = {
   },
   lena: {
     name: 'Lena',
-    via: 'Gemini',
     facts: [
       'Is vegan: no meat, fish, eggs or dairy',
       'Loves anything with lots of veg, and good bread',

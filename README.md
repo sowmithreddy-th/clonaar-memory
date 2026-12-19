@@ -28,11 +28,12 @@ A gift that feels made for them. A trip that fits everyone. A big decision, weig
 people you trust would weigh it. Your AI can list a hundred options, but it doesn't know the people
 you're choosing with, so the hard part is still yours.
 
-Those people have already told their own assistants what they like, what they avoid and how they
-decide. But memory is all or nothing: an assistant that could read someone's memory would read
-their health, money and worries too.
+When those people use the same assistant, each of them tells it what they like, what they avoid and
+how they decide. But memory is all or nothing: letting it answer one person from another's memory
+would hand over their health, money and worries too.
 
-Clonaar Memory gives your assistant the two missing pieces:
+**Clonaar Memory is for developers building that assistant.** It gives it the two missing pieces, as
+libraries for TypeScript and Python:
 
 - **A privacy filter** that sorts every fact as it is saved. "Loves gardening" and "is into
   thriller movies" can be shared, "is job hunting" stays private, and a card number is never stored.
@@ -40,10 +41,13 @@ Clonaar Memory gives your assistant the two missing pieces:
   the right moments, and answers from what they shared: their own words as theirs, a guess marked as
   a guess, with its reason.
 
+You bring the app, the storage and the model, which can be a free one on your own computer. Nothing
+here is a hosted service or an app to install.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
-    <img alt="Clonaar Memory in 30 seconds. Arun, Sam and Lena each tell their own assistant about themselves, and the privacy filter sorts every fact: the quiet restaurants, the marathon training, the thriller movies, the spice, the early runs, the vegan diet and the Thursday yoga are shared, and Sam's student loan stays private. Ravi asks his assistant where the four of them should eat; it calls ask_about_people once, reads only the facts that bear on dinner, and picks the Italian place for everyone with the reasons. Then he asks what helped Sam and Lena fit exercise in, and it answers from what actually worked for them." src="docs/images/demo-light.gif" width="720">
+    <img alt="Clonaar Memory in 30 seconds. Arun, Sam and Lena each tell the assistant about themselves as they chat, and the privacy filter sorts every fact: the quiet restaurants, the marathon training, the thriller movies, the spice, the early runs, the vegan diet and the Thursday yoga are shared, and Sam's student loan stays private. Ravi asks his assistant where the four of them should eat; it calls ask_about_people once, reads only the facts that bear on dinner, and picks the Italian place for everyone with the reasons. Then he asks what helped Sam and Lena fit exercise in, and it answers from what actually worked for them." src="docs/images/demo-light.gif" width="720">
   </picture>
 </p>
 
@@ -56,16 +60,21 @@ Clonaar Memory gives your assistant the two missing pieces:
 - **"I keep failing to fit exercise in. What worked for Sam and Lena?"** What actually worked for
   them, in their own words.
 
-Sam's student loan is never read, and no one learns why someone could not be asked. It all runs
-on your storage and your model, including a free one on your own computer:
+Sam's student loan is never read, and no one learns why someone could not be asked.
+
+## What is in this repository
 
 | Package                                | What it does                                                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | [`@clonaar/filter`](packages/filter)   | Places each fact as `shared`, `private` or `never_store`, with a reason, and fails safe                              |
 | [`@clonaar/tools`](packages/tools)     | `save_memories`, `recall_my_memories`, `ask_about_people`: tool wording tested on real models, over your own storage |
-| [`clonaar-memory`](python) (Python)    | Both of the above, word for word                                                                                     |
+| [`clonaar-memory`](python) (Python)    | Both of the above, word for word, for Python apps                                                                    |
 | [`benchmarks/tools`](benchmarks/tools) | The evals the tool wording was written against: run them on your model and your changes                              |
 | [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command                            |
+
+> **Not on npm or PyPI yet:** `@clonaar/tools` and the Python memory tools arrive with version 0.2,
+> soon. Until then, run them from a clone of this repository: [`examples/memory-tools`](examples/memory-tools)
+> is a complete assistant that saves, recalls and asks about people.
 
 ## The filter
 
@@ -164,6 +173,7 @@ const tools = memoryTools<{ userId: string }>({
 
 await anthropic.messages.create({
   model: 'claude-sonnet-5-5',
+  max_tokens: 1024,
   system: tools.instructions,
   tools: tools.anthropic(), // or tools.openai(), aiSdkTools(), serveMemoryTools() for MCP
   messages,
@@ -216,11 +226,16 @@ What a plain memory tool does not do:
   saved private.
 
 [The full guide](packages/tools) covers OpenAI, the Vercel AI SDK, MCP and what your store returns.
+[`examples/memory-tools`](examples/memory-tools) is the whole loop in one file you can run, on a
+free local model or OpenAI.
 
 <details>
-<summary><b>Example</b>: the filter alone, on a model on your own computer</summary>
+<summary><b>Examples</b>: run them from a clone, no API key needed</summary>
 
-[`examples/filter-only`](examples/filter-only) places a list of facts with Ollama and no API key.
+- [`examples/memory-tools`](examples/memory-tools): an assistant that saves, recalls and asks about
+  people, through the filter.
+- [`examples/filter-only`](examples/filter-only): the filter alone, placing a list of facts with
+  Ollama.
 
 </details>
 

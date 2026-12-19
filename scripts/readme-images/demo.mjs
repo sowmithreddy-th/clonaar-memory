@@ -1,5 +1,5 @@
-// The README's moving picture: Ravi's dad and friends tell their own assistants about themselves and
-// the filter sorts every fact, then Ravi's assistant makes an everyday choice and gives advice from
+// The README's moving picture: Ravi's dad and friends tell the assistant about themselves as they
+// chat and the filter sorts every fact, then Ravi's assistant makes an everyday choice and gives advice from
 // what worked for Sam and Lena, all from what the real @clonaar/tools code did (scene.mjs). Each frame is an
 // HTML page drawn from the scene; finish.py joins the screenshots.
 
@@ -142,16 +142,16 @@ function sorting(theme, scene, shownFacts, shownPills) {
           return `<div class="fact${at < shownPills && placement === 'never_store' ? ' never' : ''}"><span class="text">${factHtml(scene, text)}</span>${pill}</div>`;
         })
         .join('');
-      return `<div class="card"><div class="who"><b>${esc(person.name)}</b><span>${esc(`tells ${person.via}`)}</span></div>${facts}</div>`;
+      return `<div class="card"><div class="who"><b>${esc(person.name)}</b></div>${facts}</div>`;
     })
     .join('');
   const foot =
     shownPills === 0
-      ? 'Each assistant calls save_memories as they talk.'
+      ? 'The assistant calls save_memories as each of them talks.'
       : 'The filter sorts every fact before it is saved: anything sensitive or kept quiet stays private.';
   return page(
     theme,
-    `${top(1, 'Everyone tells their own assistant')}<h2>Facts are sorted as they are saved</h2><div class="cards">${cards}</div><div class="foot">${foot}</div>`,
+    `${top(1, 'Everyone shares as they chat')}<h2>Facts are sorted as they are saved</h2><div class="cards">${cards}</div><div class="foot">${foot}</div>`,
   );
 }
 
