@@ -158,8 +158,8 @@ extraction prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against a writte
 Your app keeps the memory. `@clonaar/tools` gives the model the words that make it use that memory
 at the right moments, and runs every call through the filter before your storage sees it. To try it,
 `createMemoryStore()` is a ready-made store in memory, with `share(from, to)` for who may ask about
-whom. For your app, you write one small function per tool over your own database; a tool whose
-function you leave out is not offered
+whom, and `createSqliteStore()` keeps the same in a file. For your app, you write one small
+function per tool over your own database; a tool whose function you leave out is not offered
 ([what each function receives and returns](packages/tools#what-your-store-does)).
 
 ```sh

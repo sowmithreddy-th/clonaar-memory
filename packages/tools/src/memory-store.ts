@@ -1,3 +1,13 @@
+import {
+  byName,
+  checkId,
+  checkRecallLimit,
+  type MemoryStoreSnapshot,
+  pickPerson,
+  rankForRecall,
+  type StoreContext,
+  sameText,
+} from './store-rules.js';
 import type {
   FactToSave,
   MemoryStore,
@@ -8,22 +18,11 @@ import type {
 } from './tools.js';
 
 /**
- * A ready-made store, so the tools work in a minute with no database: people, their facts, and who
- * shares with whom.
- *
- * It keeps everything in memory, and everything is lost when the process exits. It is for trying the
- * tools, for tests and for demos. In production, write the five functions of `MemoryStore` over your
- * own database; this store is one way to write them, and the tools cannot tell the difference.
- *
- * ```ts
- * const store = createMemoryStore();
- * store.addPerson('sam', 'Sam');
- * store.share('sam', 'ravi'); // what Sam saves as shared, Ravi's assistant may read
- * const tools = memoryTools({ appName: 'Acme', filter, store });
- * await tools.call(name, input, { userId: 'ravi' });
- * ```
+ * What both ready-made stores offer: the five functions the tools call, plus the people, who shares
+ * with whom, and a way to delete a fact. `createMemoryStore` and `createSqliteStore` (from
+ * `@clonaar/tools/sqlite`) both return one, so code written against one runs on the other.
  */
-export interface InMemoryStore extends Required<MemoryStore<StoreContext>> {
+export interface ReadyMadeStore extends Required<MemoryStore<StoreContext>> {
   /** Adds someone, or renames them. Unknown ids are also added the first time they are used. */
   addPerson(id: string, name: string): void;
   /**
@@ -35,27 +34,28 @@ export interface InMemoryStore extends Required<MemoryStore<StoreContext>> {
   stopSharing(from: string, to: string): void;
   /** Deletes one of a person's facts. Returns whether there was such a fact. */
   forget(userId: string, text: string): boolean;
-  /** Everything in the store, as plain JSON, to write to a file and pass back as `from` later. */
+  /** Everything in the store, as plain JSON: to keep, to move, or to pass back as `from`. */
   snapshot(): MemoryStoreSnapshot;
 }
 
-/** The context the store reads: whose assistant is calling. Your own sign-in decides it. */
-export interface StoreContext {
-  readonly userId: string;
-}
-
-/** Everything an `InMemoryStore` holds. */
-export interface MemoryStoreSnapshot {
-  readonly version: 1;
-  readonly people: readonly Person[];
-  readonly facts: ReadonlyArray<{
-    readonly userId: string;
-    readonly text: string;
-    readonly placement: FactToSave['placement'];
-    readonly savedAt: string;
-  }>;
-  readonly shares: ReadonlyArray<{ readonly from: string; readonly to: string }>;
-}
+/**
+ * A ready-made store, so the tools work in a minute with no database: people, their facts, and who
+ * shares with whom.
+ *
+ * It keeps everything in memory, and everything is lost when the process exits. It is for trying the
+ * tools, for tests and for demos. To keep facts in a file, use `createSqliteStore` from
+ * `@clonaar/tools/sqlite`; for a production app, write the five functions of `MemoryStore` over your
+ * own database. The tools cannot tell the difference.
+ *
+ * ```ts
+ * const store = createMemoryStore();
+ * store.addPerson('sam', 'Sam');
+ * store.share('sam', 'ravi'); // what Sam saves as shared, Ravi's assistant may read
+ * const tools = memoryTools({ appName: 'Acme', filter, store });
+ * await tools.call(name, input, { userId: 'ravi' });
+ * ```
+ */
+export type InMemoryStore = ReadyMadeStore;
 
 export interface MemoryStoreOptions {
   /** A snapshot to start from. */
@@ -73,35 +73,9 @@ interface Fact {
   savedAt: string;
 }
 
-const DEFAULT_RECALL_LIMIT = 20;
-
-/** Lowercase, single spaces, no trailing full stop: "Is vegan." and "is  vegan" are one fact. */
-const sameText = (text: string) =>
-  text
-    .trim()
-    .replace(/\s+/g, ' ')
-    .replace(/[.!]+$/, '')
-    .toLowerCase();
-
-/** How a name is written by the user: "@Sam", " sam " and "Sam" are one name. */
-const sameName = (name: string) => name.trim().replace(/^@/, '').replace(/\s+/g, ' ').toLowerCase();
-
-/** The words of a text worth matching on: three letters or more, lowercase. */
-const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []);
-
-function checkId(id: string, what: string): string {
-  if (typeof id !== 'string' || id.trim() === '') {
-    throw new TypeError(`${what} must be a non-empty string.`);
-  }
-  return id.trim();
-}
-
 /** Builds an `InMemoryStore`. See its documentation for what it is for and what it is not. */
 export function createMemoryStore(options: MemoryStoreOptions = {}): InMemoryStore {
-  const recallLimit = options.recallLimit ?? DEFAULT_RECALL_LIMIT;
-  if (!Number.isInteger(recallLimit) || recallLimit < 1) {
-    throw new RangeError('recallLimit must be a whole number of 1 or more.');
-  }
+  const recallLimit = checkRecallLimit(options.recallLimit);
   const now = options.now ?? (() => new Date());
   const people = new Map<string, string>();
   const facts: Fact[] = [];
@@ -113,18 +87,18 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): InMemorySto
     if (!people.has(key)) people.set(key, key);
     return key;
   };
+  const addShare = (from: string, to: string) => {
+    const set = sharesWith.get(to) ?? new Set<string>();
+    set.add(from);
+    sharesWith.set(to, set);
+  };
 
   if (options.from) {
     const from = options.from;
     if (from.version !== 1) throw new TypeError('Unknown snapshot version.');
     for (const person of from.people) people.set(checkId(person.id, 'A person id'), person.name);
     for (const fact of from.facts) facts.push({ ...fact, userId: ensure(fact.userId) });
-    for (const share of from.shares) {
-      const reader = ensure(share.to);
-      const set = sharesWith.get(reader) ?? new Set<string>();
-      set.add(ensure(share.from));
-      sharesWith.set(reader, set);
-    }
+    for (const share of from.shares) addShare(ensure(share.from), ensure(share.to));
   }
 
   /** Everyone `userId` may ask about, by name. */
@@ -132,33 +106,25 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): InMemorySto
     [...(sharesWith.get(userId) ?? [])]
       .filter((id) => id !== userId)
       .map((id) => ({ id, name: people.get(id) ?? id }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort(byName);
 
   /** A person's facts, newest first; facts saved together keep the later one first. */
-  const own = (userId: string) =>
+  const own = (userId: string): OwnFact[] =>
     facts
       .filter((fact) => fact.userId === userId)
       .reverse()
-      .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
-
-  const toOwnFact = (fact: Fact): OwnFact => ({
-    text: fact.text,
-    placement: fact.placement,
-    savedAt: fact.savedAt,
-  });
+      .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+      .map((fact) => ({ text: fact.text, placement: fact.placement, savedAt: fact.savedAt }));
 
   return {
     addPerson(id, name) {
-      const key = ensure(id);
-      people.set(key, checkId(name, 'A name'));
+      people.set(ensure(id), checkId(name, 'A name'));
     },
     share(from, to) {
       const sharer = ensure(from);
       const reader = ensure(to);
       if (sharer === reader) throw new RangeError('A person cannot share with themselves.');
-      const set = sharesWith.get(reader) ?? new Set<string>();
-      set.add(sharer);
-      sharesWith.set(reader, set);
+      addShare(sharer, reader);
     },
     stopSharing(from, to) {
       sharesWith.get(checkId(to, 'A person id'))?.delete(checkId(from, 'A person id'));
@@ -183,50 +149,26 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): InMemorySto
       const key = ensure(userId);
       const savedAt = now().toISOString();
       return toSave.map((fact) => {
-        if (
-          facts.some((kept) => kept.userId === key && sameText(kept.text) === sameText(fact.text))
-        ) {
-          return { status: 'already' };
-        }
+        const seen = facts.some(
+          (f) => f.userId === key && sameText(f.text) === sameText(fact.text),
+        );
+        if (seen) return { status: 'already' };
         facts.push({ userId: key, text: fact.text, placement: fact.placement, savedAt });
         return { status: 'stored' };
       });
     },
 
     async recall({ userId }, question) {
-      // No search index: facts sharing more words with the request come first, then the newest.
-      const asked = words(question);
-      const overlap = (text: string) => [...words(text)].filter((word) => asked.has(word)).length;
-      return own(checkId(userId, 'A person id'))
-        .map((fact, order) => ({ fact, order, score: overlap(fact.text) }))
-        .sort((a, b) => b.score - a.score || a.order - b.order)
-        .slice(0, recallLimit)
-        .map(({ fact }) => toOwnFact(fact));
+      return rankForRecall(own(checkId(userId, 'A person id')), question, recallLimit);
     },
 
     async findPeople({ userId }, names): Promise<PersonLookup[]> {
-      const reader = checkId(userId, 'A person id');
-      const candidates = askable(reader);
+      const candidates = askable(checkId(userId, 'A person id'));
       return names.map((name) => {
-        const wanted = sameName(name);
-        const exact = candidates.filter(
-          (person) => sameName(person.id) === wanted || sameName(person.name) === wanted,
-        );
-        // "Sam" finds "Sam Lee" when only one person goes by that first name.
-        const matches =
-          exact.length > 0
-            ? exact
-            : candidates.filter((person) => sameName(person.name).split(' ')[0] === wanted);
-        const [person] = matches;
-        if (matches.length !== 1 || !person) return { status: 'not_available' };
-        return {
-          status: 'found',
-          id: person.id,
-          name: person.name,
-          shared: own(person.id)
-            .filter((fact) => fact.placement === 'shared')
-            .map((fact) => fact.text),
-        };
+        const person = pickPerson(candidates, name);
+        if (!person) return { status: 'not_available' };
+        const shared = own(person.id).filter((fact) => fact.placement === 'shared');
+        return { status: 'found', ...person, shared: shared.map((fact) => fact.text) };
       });
     },
 
@@ -235,9 +177,9 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): InMemorySto
     },
 
     async listMemories({ userId }, placement) {
-      return own(checkId(userId, 'A person id'))
-        .filter((fact) => !placement || fact.placement === placement)
-        .map(toOwnFact);
+      return own(checkId(userId, 'A person id')).filter(
+        (fact) => !placement || fact.placement === placement,
+      );
     },
   };
 }

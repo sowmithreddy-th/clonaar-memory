@@ -1,6 +1,18 @@
 import type { Filter, PlacementDecision } from '@clonaar/filter';
 import { describe, expect, it } from 'vitest';
-import { createMemoryStore, memoryTools } from './index.js';
+import {
+  createMemoryStore,
+  type MemoryStoreOptions,
+  memoryTools,
+  type ReadyMadeStore,
+} from './index.js';
+import { createSqliteStore } from './sqlite.js';
+
+/** Both ready-made stores must behave the same, so every test here runs on each. */
+const STORES: Array<[string, (options?: Omit<MemoryStoreOptions, 'from'>) => ReadyMadeStore]> = [
+  ['createMemoryStore', (options) => createMemoryStore(options)],
+  ['createSqliteStore', (options) => createSqliteStore({ path: ':memory:', ...options })],
+];
 
 const ravi = { userId: 'ravi' };
 
@@ -31,9 +43,9 @@ function clock() {
   };
 }
 
-describe('createMemoryStore', () => {
+describe.each(STORES)('%s', (_name, make) => {
   it('saves each fact once, however it is written', async () => {
-    const store = createMemoryStore();
+    const store = make();
     const outcomes = await store.save(ravi, [
       { text: 'Is vegetarian.', placement: 'shared' },
       { text: 'is  vegetarian', placement: 'shared' },
@@ -43,7 +55,7 @@ describe('createMemoryStore', () => {
   });
 
   it('recalls facts that share words with the request first, then the newest', async () => {
-    const store = createMemoryStore({ now: clock() });
+    const store = make({ now: clock() });
     await store.save(ravi, [{ text: 'Is vegetarian', placement: 'shared' }]);
     await store.save(ravi, [{ text: 'Plays tennis on Sundays', placement: 'private' }]);
     await store.save(ravi, [{ text: 'Lives in Denver', placement: 'shared' }]);
@@ -56,7 +68,7 @@ describe('createMemoryStore', () => {
   });
 
   it('caps recall at recallLimit', async () => {
-    const store = createMemoryStore({ recallLimit: 2 });
+    const store = make({ recallLimit: 2 });
     await store.save(
       ravi,
       ['a1', 'a2', 'a3'].map((text) => ({ text, placement: 'shared' })),
@@ -65,7 +77,7 @@ describe('createMemoryStore', () => {
   });
 
   it('gives only the shared facts of people who share with the user, never private ones', async () => {
-    const store = createMemoryStore();
+    const store = make();
     store.addPerson('sam', 'Sam Lee');
     await store.save({ userId: 'sam' }, [
       { text: "Can't handle spicy food", placement: 'shared' },
@@ -90,7 +102,7 @@ describe('createMemoryStore', () => {
   });
 
   it('reads the same for unknown, ambiguous and the user themselves', async () => {
-    const store = createMemoryStore();
+    const store = make();
     store.addPerson('sam1', 'Sam Lee');
     store.addPerson('sam2', 'Sam Park');
     store.addPerson('ravi', 'Ravi');
@@ -105,7 +117,7 @@ describe('createMemoryStore', () => {
   });
 
   it('lists the people the user may ask about, and their own memories by placement', async () => {
-    const store = createMemoryStore({ now: clock() });
+    const store = make({ now: clock() });
     store.addPerson('lena', 'Lena');
     store.addPerson('arun', 'Arun');
     store.share('lena', 'ravi');
@@ -127,7 +139,7 @@ describe('createMemoryStore', () => {
   });
 
   it('forgets a fact, and comes back the same from a snapshot', async () => {
-    const store = createMemoryStore();
+    const store = make();
     store.addPerson('sam', 'Sam');
     store.share('sam', 'ravi');
     await store.save({ userId: 'sam' }, [
@@ -143,14 +155,14 @@ describe('createMemoryStore', () => {
   });
 
   it('refuses bad ids and options', () => {
-    const store = createMemoryStore();
+    const store = make();
     expect(() => store.share('sam', 'sam')).toThrow(RangeError);
     expect(() => store.addPerson(' ', 'X')).toThrow(TypeError);
-    expect(() => createMemoryStore({ recallLimit: 0 })).toThrow(RangeError);
+    expect(() => make({ recallLimit: 0 })).toThrow(RangeError);
   });
 
   it('works under the tools: a never_store fact is not kept, a private one is never asked about', async () => {
-    const store = createMemoryStore();
+    const store = make();
     store.addPerson('sam', 'Sam');
     store.share('sam', 'ravi');
     const tools = memoryTools({ appName: 'Acme', filter, store });

@@ -3,10 +3,10 @@ export {
   createMemoryStore,
   type InMemoryStore,
   type MemoryStoreOptions,
-  type MemoryStoreSnapshot,
-  type StoreContext,
+  type ReadyMadeStore,
 } from './memory-store.js';
 export { type InputSchema, LIMITS, type PropertySchema } from './schemas.js';
+export type { MemoryStoreSnapshot, StoreContext } from './store-rules.js';
 export {
   askDescription,
   DEFAULT_MAX_PEOPLE,

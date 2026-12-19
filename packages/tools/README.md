@@ -76,8 +76,7 @@ await tools.call('ask_about_people', { people: ['Sam'], question: 'Dinner?' }, {
 ```
 
 - **It keeps everything in memory, and everything is lost when the process exits.** It is for trying
-  the tools, tests and demos. In production, write the [five functions](#what-your-store-does) over
-  your own database.
+  the tools, tests and demos. To keep facts, use the [SQLite store](#keep-facts-in-a-file) below.
 - `share(from, to)` is one way: call it twice for both ways. `stopSharing` undoes it, and from then
   on the person reads as not available.
 - `recall` has no search index: facts that share words with the request come first, then the newest,
@@ -89,6 +88,31 @@ await tools.call('ask_about_people', { people: ['Sam'], question: 'Dinner?' }, {
 
 [`examples/memory-tools`](../../examples/memory-tools) runs the whole loop on it, on a free local
 model or OpenAI.
+
+### Keep facts in a file
+
+`createSqliteStore` keeps the same things in one SQLite file, so they survive a restart. It behaves
+exactly like `createMemoryStore` (the same tests run on both), and needs nothing installed: it uses
+`node:sqlite`, built into Node 22.13 and later.
+
+```ts
+import { createSqliteStore } from '@clonaar/tools/sqlite';
+
+const store = createSqliteStore({ path: 'memories.db' }); // created if missing
+store.addPerson('sam', 'Sam');
+store.share('sam', 'ravi');
+const tools = memoryTools({ appName: 'Acme', filter, store });
+```
+
+- **For an app on one server**, a prototype that should remember, or a local tool. It reads and
+  writes on the calling thread: quick for one person's facts, not built for heavy traffic.
+- **When you outgrow it,** write the [five functions](#what-your-store-does) over your own database.
+  [Its code](src/sqlite.ts) is short and is meant to be copied: three tables (`people`, `facts`,
+  `shares`), one query per function.
+- Each save is written all at once or not at all. A file made by a newer version is refused, never
+  changed. `close()` closes the file.
+- Node 22 prints an "experimental" warning when it loads SQLite. That is Node's notice about the
+  module; only this import path loads it.
 
 ## Use it
 
