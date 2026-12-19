@@ -3,7 +3,6 @@
 // what worked for Sam and Lena, all from what the real @clonaar/tools code did (scene.mjs). Each frame is an
 // HTML page drawn from the scene; finish.py joins the screenshots.
 
-import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const root = new URL('../../', import.meta.url);
@@ -14,7 +13,6 @@ const fontFile = (name) =>
       '$1',
     ),
   ).href;
-const hero = readFileSync(new URL('website/src/assets/hero.svg', root), 'utf8');
 
 export const STAGE = { width: 960, height: 600 };
 
@@ -96,12 +94,6 @@ h2 { margin: 0 0 18px; font-size: 26px; letter-spacing: -.015em; }
 .dots span { width: 6px; height: 6px; border-radius: 50%; background: ${t.muted}; opacity: .35; }
 .dots span.on { opacity: 1; }
 .answer { max-width: 88%; font-size: 16px; line-height: 1.55; }
-.end { height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; box-sizing: border-box; margin: -28px -36px; height: ${STAGE.height}px; }
-.end h1 { white-space: nowrap; font-size: 38px; line-height: 1.1; letter-spacing: -.025em; margin: 18px 0 14px; }
-.end p { font-size: 19px; color: ${t.muted}; margin: 0 0 22px; max-width: 520px; }
-.end code { font: 600 17px Inter, sans-serif; color: ${t.accent}; }
-.end .art { width: 250px; height: 250px; }
-.end .art svg { width: 100%; height: 100%; }
 .fade { opacity: 0; }
 </style></head><body>${body}</body></html>`;
 }
@@ -188,13 +180,6 @@ function asking(theme, chat, step, stage) {
   );
 }
 
-function ending(theme) {
-  return page(
-    theme,
-    `<div class="end"><div><div class="brand" style="font-size:22px">${logo(30)}<span>Clonaar Memory</span></div><h1>Your AI knows you.<br>Now it can know your people.</h1><p>Open-source building blocks: a privacy filter and memory tools tested on real models.</p><code>github.com/sowmithreddy-th/clonaar-memory</code></div><div class="art">${hero}</div></div>`,
-  );
-}
-
 /** Every frame of the demo, in order, with how long each is held, in milliseconds. */
 export function demoFrames(theme, scene) {
   const frames = [];
@@ -220,6 +205,5 @@ export function demoFrames(theme, scene) {
     hold(asking(theme, chat, step, { lookup: 'done', answerWords: words }), 4000);
   });
 
-  hold(ending(theme), 3200);
   return frames;
 }
