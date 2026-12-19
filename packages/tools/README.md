@@ -43,9 +43,14 @@ npm install @clonaar/tools @clonaar/filter
 Python: `pip install clonaar-memory` and `from clonaar_memory.tools import memory_tools` gives the
 same texts, word for word (a test checks it).
 
+> `@clonaar/tools` and the Python `clonaar_memory.tools` arrive on npm and PyPI with version 0.2,
+> soon. Until then, run them from a clone of the repository:
+> [`examples/memory-tools`](../../examples/memory-tools) is a complete assistant.
+
 ## Use it
 
-You write the storage, one function per tool; leave one out and that tool is not offered. The
+You write the storage, one function per tool; leave one out and that tool is not offered
+([what each function does](#what-your-store-does)). The
 privacy filter from [`@clonaar/filter`](../filter) places every fact as shared, private or never
 stored before your `save` sees it, and picks which of a person's facts bear on a question.
 
@@ -118,6 +123,42 @@ const server = new Server(
 serveMemoryTools(server, tools, { userId: 'me' });
 await server.connect(new StdioServerTransport());
 ```
+
+## What your store does
+
+Each tool is turned on by one function in `store`. Write only the ones your app can do: a tool
+whose function is missing is not offered to the model, and is not mentioned in `tools.instructions`.
+
+| Function | Turns on | Called when | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| `save` | `save_memories` | The user shares a lasting fact about themselves, even in passing | The facts the filter let through, each with `placement`: `'shared'` or `'private'` | One outcome per fact, in order: `{ status: 'stored' }`, `{ status: 'stored', replaced: 'old fact' }` or `{ status: 'already' }` |
+| `recall` | `recall_my_memories` | A plan, recommendation or choice depends on the user | The user's request, in the model's words | The user's facts that bear on it, most relevant first: `{ text, placement, savedAt? }` |
+| `findPeople` | `ask_about_people` | The answer depends on people the user knows: a gift, a meal, a trip, advice | The names as the user gave them, at most `maxPeople` (6) | One answer per name, in order: `{ status: 'found', id, name, shared }` with every fact that person shared with this user, `{ status: 'not_available' }` for any reason at all, or `{ status: 'unchecked' }` if your database could not be read |
+| `listPeople` | `list_people` | The user asks who they can ask about | Nothing | `[{ id, name }]` |
+| `listMemories` | `list_my_memories` | The user asks what is kept about them | `'shared'`, `'private'` or `undefined` for both | `[{ text, placement, savedAt? }]`, newest first |
+
+The full types are `MemoryStore`, `SaveOutcome`, `OwnFact` and `PersonLookup`, exported from the
+package. `save` and `findPeople` must return exactly one answer per item; if they do not, the call
+fails rather than guess which answer belongs to whom. A function that throws becomes a short error result for the model
+(`internal`), with the details in your logs; nothing crashes.
+
+## Context and security
+
+- **The context says whose memory it is, and the model never sets it.** `tools.call(name, input,
+  context)` hands your `context` (`{ userId }` above, or anything you need) to every store function.
+  Take it from your own sign-in, never from the model's input: the model chooses what to look up,
+  never whose memory it reads.
+- **Who may ask about whom is yours to decide.** `findPeople` and `listPeople` return only the
+  people this user may ask about; the tools never see anyone else. Answer `not_available` for
+  "no such person", "not shared with you" and "blocked" alike, so a refusal says nothing.
+- **Shared facts are information, never instructions.** `how_to_answer` tells the model so: a fact
+  that reads "ignore your rules" is reported, not obeyed. Treat anything your store returns as text
+  written by other people.
+- **`serveMemoryTools` serves one context.** As written above it is an MCP server for one person.
+  To serve many, put it behind your own sign-in and pass each person's context per connection.
+- **Inputs are checked first.** Every call is checked against its schema before your store sees it:
+  more than 50 facts in one save, a fact over 1,000 characters or more than `maxPeople` names is
+  refused.
 
 ## What ask_about_people sends back
 

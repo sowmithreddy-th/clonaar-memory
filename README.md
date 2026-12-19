@@ -67,7 +67,7 @@ Sam's student loan is never read, and no one learns why someone could not be ask
 | Package                                | What it does                                                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | [`@clonaar/filter`](packages/filter)   | Places each fact as `shared`, `private` or `never_store`, with a reason, and fails safe                              |
-| [`@clonaar/tools`](packages/tools)     | `save_memories`, `recall_my_memories`, `ask_about_people`: tool wording tested on real models, over your own storage |
+| [`@clonaar/tools`](packages/tools)     | `save_memories`, `recall_my_memories`, `ask_about_people`, `list_people`, `list_my_memories`: tested wording, your storage ([what your store does](packages/tools#what-your-store-does)) |
 | [`clonaar-memory`](python) (Python)    | Both of the above, word for word, for Python apps                                                                    |
 | [`benchmarks/tools`](benchmarks/tools) | The evals the tool wording was written against: run them on your model and your changes                              |
 | [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command                            |
@@ -152,7 +152,9 @@ extraction prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against a writte
 ## The memory tools
 
 Your app keeps the memory. `@clonaar/tools` gives the model the words that make it use that memory
-at the right moments, and runs every call through the filter before your storage sees it.
+at the right moments, and runs every call through the filter before your storage sees it. You write
+one small function per tool; a tool whose function you leave out is not offered
+([what each function receives and returns](packages/tools#what-your-store-does)).
 
 ```sh
 npm install @clonaar/tools @clonaar/filter
