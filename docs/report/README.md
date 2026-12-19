@@ -21,8 +21,8 @@ matplotlib) from those results.
 With [Docker](https://www.docker.com), from this folder:
 
 ```sh
-docker run --rm -v "$PWD:/work" -w /work texlive/texlive:latest-small \
-  sh -c "tlmgr install times courier helvetic psnfss symbol && latexmk -pdf -interaction=nonstopmode -halt-on-error clonaar-memory.tex"
+docker run --rm -v "$PWD:/work" -w /work texlive/texlive:latest-medium \
+  latexmk -pdf -interaction=nonstopmode -halt-on-error clonaar-memory.tex
 ```
 
 Or with a local TeX Live: `latexmk -pdf clonaar-memory.tex`. CI builds the paper on every change.

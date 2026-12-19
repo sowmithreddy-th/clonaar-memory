@@ -101,12 +101,13 @@ jobs:
           persist-credentials: false
 
       - name: Build the PDF
-        # The image is pinned; tlmgr updates itself first, since CTAN refuses an older tlmgr.
         working-directory: docs/report
         run: |
+          # The image is pinned, and its medium size already holds every font the paper uses, so the
+          # build downloads nothing from the TeX archive, whose mirrors fail at random.
           docker run --rm -v "$PWD:/work" -w /work \
-            texlive/texlive:latest-small@sha256:f559c052f05c9cff234f90637071197f3b8007b2c30b79ca3d2cbac5ec46361f \
-            sh -c 'ok=; for i in 1 2 3; do tlmgr update --self && tlmgr install times courier helvetic psnfss symbol && ok=1 && break; sleep 20; done; [ -n "$ok" ] && latexmk -pdf -interaction=nonstopmode -halt-on-error clonaar-memory.tex'
+            texlive/texlive:latest-medium@sha256:a0785a4c5ec0cdf820a55948ff0280dcd1398797c2c2b8979833189f8c008625 \
+            latexmk -pdf -interaction=nonstopmode -halt-on-error clonaar-memory.tex
           if grep -E "Overfull|undefined" clonaar-memory.log; then exit 1; fi
 
   website:
