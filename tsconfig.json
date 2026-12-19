@@ -2,19 +2,10 @@
   "files": [],
   "references": [
     {
-      "path": "packages/core"
-    },
-    {
       "path": "packages/filter"
     },
     {
-      "path": "packages/store-sqlite"
-    },
-    {
-      "path": "packages/server"
-    },
-    {
-      "path": "packages/cloudflare"
+      "path": "packages/tools"
     },
     {
       "path": "benchmarks/placement"
@@ -26,16 +17,13 @@
       "path": "benchmarks/paper"
     },
     {
-      "path": "packages/client"
-    },
-    {
-      "path": "examples/quickstart"
+      "path": "benchmarks/tools"
     },
     {
       "path": "examples/filter-only"
     },
     {
-      "path": "examples/gift-helper"
+      "path": "examples/memory-tools"
     }
   ]
 }

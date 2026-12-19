@@ -16,31 +16,6 @@ const content = path.join(root, 'website/src/content/docs');
 /** Each copied document: its source in the repository and its page on the site. */
 export const SOURCES = [
   {
-    from: 'docs/api.md',
-    to: 'reference/http-api',
-    title: 'HTTP API',
-    description: 'Every route of the Clonaar Memory server: memories, sharing, blocks and asking.',
-  },
-  {
-    from: 'docs/memories-format.md',
-    to: 'reference/memories-file',
-    title: 'Memories file',
-    description:
-      'The open format a person downloads their memories in, and imports them from, to move between servers or apps.',
-  },
-  {
-    from: 'docs/mcp.md',
-    to: 'reference/mcp',
-    title: 'MCP connector',
-    description: 'The tools Clonaar Memory offers AI assistants, and how assistants sign in.',
-  },
-  {
-    from: 'packages/client/README.md',
-    to: 'reference/typescript-client',
-    title: 'TypeScript client',
-    description: 'The typed TypeScript client for apps and agents.',
-  },
-  {
     from: 'packages/filter/README.md',
     to: 'reference/filter',
     title: 'Privacy filter',
@@ -48,10 +23,17 @@ export const SOURCES = [
       'Use @clonaar/filter in your own app: placements, models, options and how a fact is placed.',
   },
   {
+    from: 'packages/tools/README.md',
+    to: 'reference/tools',
+    title: 'Memory tools',
+    description:
+      'Use @clonaar/tools: save, recall and ask-about-people tools over your own storage, for every provider and MCP.',
+  },
+  {
     from: 'python/README.md',
-    to: 'reference/python-client',
-    title: 'Python client',
-    description: 'The typed Python client, in a normal and an async version.',
+    to: 'reference/python',
+    title: 'Python',
+    description: 'The same filter and memory tools in Python: pip install clonaar-memory.',
   },
   {
     from: 'benchmarks/placement/README.md',
@@ -74,6 +56,13 @@ export const SOURCES = [
       'Whether tricky wording or planted instructions make the filter share what is private.',
   },
   {
+    from: 'benchmarks/tools/README.md',
+    to: 'research/tool-evals',
+    title: 'Tool-calling evals',
+    description:
+      'Whether a model calls the memory tools when it should, and only then, measured on your own model.',
+  },
+  {
     from: 'docs/releasing.md',
     to: 'project/releasing',
     title: 'Releasing',
@@ -92,7 +81,6 @@ const PAGES = {
   'README.md': '',
   'docs/report': 'research/technical-report',
   'docs/report/README.md': 'research/technical-report',
-  'packages/server/README.md': 'reference/configuration',
   'SECURITY.md': 'research/security-model',
   LICENSE: 'project/license',
 };

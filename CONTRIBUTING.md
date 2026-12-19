@@ -24,50 +24,50 @@ corepack enable
 pnpm install
 ```
 
-| Command               | What it does                                                  |
-| --------------------- | ------------------------------------------------------------- |
-| `pnpm build`          | Compiles every package                                        |
-| `pnpm test`           | Runs all tests                                                |
-| `pnpm lint`           | Checks formatting, lint rules and every changeset             |
-| `pnpm check:packages` | Packs the npm packages and checks them as users will see them |
-| `pnpm format`         | Fixes formatting and safe lint issues                         |
-| `pnpm benchmark`      | Scores a model on the placement benchmark (calls a paid API)  |
-| `pnpm benchmark:leak` | Tries to make the filter leak (calls a paid API)              |
-| `pnpm docs:dev`       | Serves the documentation site with live reload                |
+| Command               | What it does                                                   |
+| --------------------- | -------------------------------------------------------------- |
+| `pnpm build`          | Compiles every package                                         |
+| `pnpm test`           | Runs all tests                                                 |
+| `pnpm lint`           | Checks formatting, lint rules and every changeset              |
+| `pnpm check:packages` | Packs the npm packages and checks them as users will see them  |
+| `pnpm format`         | Fixes formatting and safe lint issues                          |
+| `pnpm benchmark`      | Scores a model on the placement benchmark (calls a paid API)   |
+| `pnpm benchmark:leak` | Tries to make the filter leak (calls a paid API)               |
+| `pnpm eval:tools`     | Tool-calling evals of the memory tools (paid unless `ollama:`) |
+| `pnpm docs:dev`       | Serves the documentation site with live reload                 |
 
-The Python package in `python/` (the client and the filter) uses [uv](https://docs.astral.sh/uv/). Its tests start the server, so
-run `pnpm build` first, then `uv run pytest` in `python/`.
+The Python package in `python/` (the filter and the memory tools) uses [uv](https://docs.astral.sh/uv/):
+run `uv run pytest` in `python/`.
 
 ## Repository layout
 
-| Path                 | Contents                                                             |
-| -------------------- | -------------------------------------------------------------------- |
-| `packages/`          | Published packages, each with its own README and tests               |
-| `python/`            | The Python client and filter; see its README for its own tools       |
-| `benchmarks/`        | Measurements of the filter against invented people                   |
-| `examples/`          | Small programs using Clonaar Memory; CI runs the quick starts        |
-| `docs/`              | Roadmap, HTTP API, MCP connector and how releases are made           |
-| `website/`           | The documentation site; see its README                               |
-| `scripts/`           | Repository checks run by `pnpm lint`                                 |
-| `.github/`           | Continuous integration and issue and pull request templates          |
-| `Dockerfile`         | The server image; CI builds and starts it on every change            |
-| `compose.yaml`       | Runs the published image; also attached to every server release      |
-| `compose.build.yaml` | Added to `compose.yaml`, builds the image from your checkout instead |
+| Path              | Contents                                                        |
+| ----------------- | --------------------------------------------------------------- |
+| `packages/filter` | The privacy filter, `@clonaar/filter`                           |
+| `packages/tools`  | The memory tools, `@clonaar/tools`                              |
+| `python/`         | The same filter and tool texts in Python; see its README        |
+| `benchmarks/`     | Measurements of the filter, and the tool-calling evals          |
+| `dataset/`        | The Memory Sharing Benchmark published on Hugging Face          |
+| `examples/`       | Small programs that use the packages                            |
+| `docs/`           | The paper, the roadmap and how releases are made                |
+| `website/`        | The documentation site; see its README                          |
+| `scripts/`        | Repository checks run by `pnpm lint`, release and usage scripts |
+| `.github/`        | Continuous integration and issue and pull request templates     |
 
-To run your own changes in Docker:
-`docker compose -f compose.yaml -f compose.build.yaml up --detach --build`.
+The memory server of version 0.1 is no longer developed here; it is at the `clonaar-memory@0.1.0` tag.
 
 ## Pull requests
 
 - Keep each pull request to one change. Small pull requests are reviewed faster.
-- Add or update tests. Changes to permissions or fact placement must include tests for both the allowed
-  and the refused case.
+- Add or update tests. Changes to fact placement or to what a tool returns must include tests for both
+  the allowed and the refused case. A change to a tool's wording is run through `pnpm eval:tools`
+  before and after, and the pull request says on which models.
 - Run `pnpm build`, `pnpm test` and `pnpm lint` before pushing.
 - If the change affects a published package, add a changeset with `pnpm changeset` describing it for the
-  changelog. Record any change to the Python package, the filter included, against `@clonaar/client`; they
-  share a version. A change to the filter's prompts is made in `@clonaar/filter` and copied to
-  Python with `node packages/filter/scripts/write-python-prompts.mjs` (after a build), which a test
-  checks.
+  changelog. Record any change to the Python package against `@clonaar/filter`; they share a
+  version. A change to the filter's prompts is made in `@clonaar/filter` and copied to
+  Python with `node packages/filter/scripts/write-python-prompts.mjs` (after a build), and a change
+  to the tool texts with `node packages/tools/scripts/write-python-texts.mjs`; tests check both.
   How releases are made is in [docs/releasing.md](docs/releasing.md).
 - Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org) form, for
   example `feat(filter): place card numbers as never_store`.
@@ -76,15 +76,12 @@ To run your own changes in Docker:
 
 These are not up for debate in individual pull requests:
 
-1. **Fail closed.** When the filter or a permission check is unsure or fails, the more private outcome
+1. **Fail closed.** When the filter or a relevance check is unsure or fails, the more private outcome
    wins.
-2. **Nothing leaves without permission.** A person's facts reach another person only when the filter
-   or the person placed them as shared, and only someone on the same server they have not stopped
-   sharing with or blocked. Each read is counted, never who read or what.
-3. **No telemetry.** Clonaar Memory never sends anything about anyone. Its one request of its own is the
-   daily check for a new version (`packages/server/src/updates.ts`): a plain download of a public
-   file, which the administrator can turn off. Add no other. The same file may carry one
-   announcement from Clonaar Memory's makers; its links stay limited to `ANNOUNCEMENT_SITES`.
+2. **Only what bears on the question.** An answer about a person carries only their shared facts that
+   bear on the question, and nothing when that cannot be checked.
+3. **No telemetry.** The packages make no network request except to the model provider the developer
+   chose. Add no other.
 4. **Synthetic data only.** Tests, examples and benchmarks never contain real personal data.
 
 ## Licensing of contributions

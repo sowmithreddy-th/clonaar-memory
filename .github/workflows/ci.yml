@@ -37,9 +37,6 @@ jobs:
       - name: The npm packages are complete and their types resolve
         run: pnpm check:packages
 
-      - name: The Cloudflare version bundles, and fits the free plan
-        run: node scripts/release/cloudflare-deploy.mjs
-
   workflows:
     name: Workflows
     runs-on: ubuntu-latest
@@ -56,7 +53,7 @@ jobs:
             -color
 
   python:
-    name: Python client (${{ matrix.python }})
+    name: Python package (${{ matrix.python }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -78,10 +75,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      - name: Build the server the tests run against
-        working-directory: .
-        run: pnpm install --frozen-lockfile && pnpm build
-
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
@@ -91,71 +84,12 @@ jobs:
       - run: uv run ruff check .
       - run: uv run mypy
 
-      - name: The clients match their description
-        run: |
-          uv run python scripts/generate.py
-          uv run ruff format src
-          git diff --exit-code
-
       - run: uv run pytest
-        env:
-          CLONAAR_REQUIRE_SERVER: "1"
 
       - name: The package builds with its type information
         run: |
           uv build
           python -m zipfile -l dist/*.whl | grep -q "clonaar_memory/py.typed"
-
-  examples:
-    name: Examples
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile && pnpm build
-
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: "3.14"
-
-      - name: Check the Python example
-        run: |
-          uv run --project python ruff format --config python/pyproject.toml --check examples/quickstart-python
-          uv run --project python ruff check --config python/pyproject.toml examples/quickstart-python
-          uv run --project python mypy --strict examples/quickstart-python/quickstart.py
-
-      # No model is reachable, so the filter keeps every fact private; the examples must still run.
-      - name: Server settings
-        run: |
-          echo "CLONAAR_ADMIN_TOKEN=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "CLONAAR_BASE_URL=http://127.0.0.1:8080" >> "$GITHUB_ENV"
-
-      - name: Run the quick starts
-        env:
-          CLONAAR_SERVER_NAME: ci.example
-          CLONAAR_DATABASE: ${{ runner.temp }}/clonaar-memory.db
-          CLONAAR_MODEL_PROVIDER: openai
-          CLONAAR_MODEL: none
-          CLONAAR_MODEL_BASE_URL: http://127.0.0.1:9/v1
-        run: |
-          node packages/server/dist/main.js > "$RUNNER_TEMP/server.log" 2>&1 &
-          for _ in $(seq 30); do curl -sf localhost:8080/healthz > /dev/null && break; sleep 1; done
-          node examples/quickstart/dist/index.js
-          cd examples/quickstart-python && uv run --with ../../python quickstart.py
-
-      - name: Server log
-        if: always()
-        run: cat "$RUNNER_TEMP/server.log" || true
 
   report:
     name: Technical report
@@ -196,52 +130,3 @@ jobs:
         run: pnpm --filter @clonaar/website build
         env:
           ASTRO_TELEMETRY_DISABLED: 1
-
-  docker:
-    name: Docker image
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Build
-        run: docker build --tag clonaar-memory:ci .
-
-      - name: Refuses settings that are wrong
-        run: |
-          if timeout 60 docker run --rm -e CLONAAR_SERVER_NAME='not a name' clonaar-memory:ci > out.txt 2>&1
-          then exit 1; fi
-          grep -q "Clonaar Memory cannot start" out.txt
-
-      - name: With no settings, offers only the setup page
-        run: |
-          docker run --detach --name setup -p 8081:8080 clonaar-memory:ci
-          for _ in $(seq 30); do
-            docker logs setup 2>&1 | grep -q "Setup code:" && break
-            sleep 1
-          done
-          docker logs setup 2>&1 | grep -q "Clonaar Memory is not set up yet"
-          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8081/v1/me)" = 503
-          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8081/setup)" = 200
-          docker rm --force setup
-
-      - name: Starts, stays healthy and keeps its data
-        run: |
-          docker volume create clonaar-memory-ci
-          docker run --detach --name clonaar-memory -p 8080:8080 -v clonaar-memory-ci:/data \
-            -e CLONAAR_SERVER_NAME=ci.example -e CLONAAR_ADMIN_TOKEN="$(openssl rand -hex 32)" \
-            -e CLONAAR_MODEL_PROVIDER=openai -e CLONAAR_MODEL=none -e OPENAI_API_KEY=unused clonaar-memory:ci
-          for _ in $(seq 30); do
-            [ "$(docker inspect -f '{{.State.Health.Status}}' clonaar-memory)" = healthy ] && break
-            sleep 2
-          done
-          docker inspect -f '{{.State.Health.Status}}' clonaar-memory | grep -qx healthy
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8080/mcp)" = 401
-          test "$(docker exec clonaar-memory id -un)" = node
-          docker exec clonaar-memory test -f /data/clonaar-memory.db
-
-      - name: Server log
-        if: always()
-        run: docker logs clonaar-memory || true

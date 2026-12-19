@@ -1,0 +1,69 @@
+{
+  "name": "@clonaar/tools",
+  "version": "0.0.0",
+  "description": "Memory tools for AI assistants, with wording tested on real models: save what the user shares, recall it, and ask what the people they know chose to share.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools#readme",
+  "bugs": "https://github.com/sowmithreddy-th/clonaar-memory/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sowmithreddy-th/clonaar-memory.git",
+    "directory": "packages/tools"
+  },
+  "keywords": [
+    "ai-memory",
+    "tool-use",
+    "function-calling",
+    "mcp",
+    "privacy",
+    "ai-agents",
+    "vercel-ai-sdk"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ai-sdk": {
+      "types": "./dist/ai-sdk.d.ts",
+      "default": "./dist/ai-sdk.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "default": "./dist/mcp.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@clonaar/filter": "workspace:*"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": ">=1.20.0 <2",
+    "ai": ">=7.0.0 <8"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "ai": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ai": "7.0.188",
+    "zod": "4.6.7"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

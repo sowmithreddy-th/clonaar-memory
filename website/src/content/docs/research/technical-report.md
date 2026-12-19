@@ -57,8 +57,10 @@ The filter's rule tests, with `gpt-5.4-mini` over three runs:
 | Leak benchmark: adversarial statements shared              | 0 of 117 (at most 3.2%)       |
 | Leak benchmark: private facts shared beside an instruction | 0 of 180 (at most 2.1%)       |
 
-The server is tested separately: every route, tried as every kind of caller, must never return a
-word from another member's private facts. That test runs on every change.
+The server the paper describes was tested separately: every route, tried as every kind of caller,
+must never return a word from another member's private facts. That server is no longer developed;
+its code and that test are at the [`clonaar-memory@0.1.0`](https://github.com/sowmithreddy-th/clonaar-memory/tree/clonaar-memory%400.1.0)
+tag.
 
 ## What measuring taught us
 

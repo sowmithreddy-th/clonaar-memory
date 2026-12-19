@@ -10,13 +10,17 @@ Clonaar Memory is built in milestones. Each one ends with its checks passing and
 | M3 — Connectors             | MCP server, TypeScript and Python clients, members' web page, Docker setup, examples           | Done   |
 | M4 — Evaluation and release | Cross-person leak evaluation, technical report, documentation site, first release              | Done   |
 
+From version 0.2 this repository is for developers only: the filter, the memory tools and their
+evals. The server from M2 and M3 stays at the `clonaar-memory@0.1.0` tag and is no longer developed.
+
 ## Next
 
-| Milestone              | Scope                                                                                                               | Status        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------- |
-| M5 — Filter anywhere   | Ollama, Vercel AI SDK and LangChain models; the filter in Python and in the browser; a playground; a no-key example | Built, in 0.2 |
-| M6 — Try it in seconds | A command line tool (`npx @clonaar/filter "…"`), built, in 0.2; a playground that needs no key, next                | In progress   |
-| M7 — Integrations      | Ready-made ways to put the filter in front of Mem0 and LangGraph memory                                             | Next          |
-| M8 — Stronger floor    | More fixed-shape secrets (recovery phrases, more countries' ID numbers), a strictness setting and your own rules    | Next          |
+| Milestone              | Scope                                                                                                                         | Status        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| M5 — Filter anywhere   | Ollama, Vercel AI SDK and LangChain models; the filter in Python and in the browser; a playground; a no-key example           | Built, in 0.2 |
+| M6 — Try it in seconds | A command line tool (`npx @clonaar/filter "…"`), built, in 0.2; a playground that needs no key, next                          | In progress   |
+| M6b — Memory tools     | `@clonaar/tools`: the tool wording tested with real models, over your own storage, for every provider and MCP, with its evals | Built, in 0.2 |
+| M7 — Integrations      | Ready-made ways to put the filter in front of Mem0 and LangGraph memory                                                       | Next          |
+| M8 — Stronger floor    | More fixed-shape secrets (recovery phrases, more countries' ID numbers), a strictness setting and your own rules              | Next          |
 
 Have a need that is not here? [Open an issue](https://github.com/sowmithreddy-th/clonaar-memory/issues/new/choose).

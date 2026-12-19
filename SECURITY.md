@@ -1,7 +1,7 @@
 # Security Policy
 
-Clonaar Memory stores personal information and decides who may read it, so security reports are treated as the
-highest priority.
+The filter and the memory tools decide what an assistant may tell one person about another, so security
+reports are treated as the highest priority.
 
 ## Reporting a vulnerability
 
@@ -15,12 +15,15 @@ acknowledgement within three working days and an assessment within ten.
 
 Of particular interest:
 
-- A person's `private` or `never_store` facts reaching anyone else
-- Shared facts reaching someone outside the person's Clonaar Memory, after a block, or after the person
-  stopped sharing with them
-- Anything that lets one member learn who asked about them, or what
-- Authentication or authorization bypasses in the server or the MCP connector
-- Prompt injection that changes where a fact is placed or who may read it
+- A `never_store` statement reaching a store, or a `private` one being placed `shared`, by a wording
+  that should not fool the filter
+- `ask_about_people` returning a fact the developer's store did not return for that person, or
+  anything when the relevance check failed
+- A refusal that reveals why someone cannot be asked
+- Prompt injection that changes where a fact is placed or which facts an answer carries
+
+The memory server in earlier versions is no longer developed here; reports about it are still
+welcome for the `0.1.x` Docker image and Cloudflare version.
 
 ## Supported versions
 

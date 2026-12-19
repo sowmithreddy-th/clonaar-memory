@@ -39,29 +39,18 @@ export default defineConfig({
             { label: 'Quick start', slug: 'start/quick-start' },
             { label: 'Try the filter', slug: 'start/playground' },
             { label: 'How it works', slug: 'start/how-it-works' },
-            { label: 'Your privacy', slug: 'start/privacy' },
           ],
         },
         {
           label: 'Guides',
-          items: [
-            { label: 'Run a server', slug: 'guides/run-a-server' },
-            { label: 'Connect an assistant', slug: 'guides/connect-an-assistant' },
-            { label: 'Manage your memories', slug: 'guides/manage-your-memories' },
-            { label: 'Choose a model', slug: 'guides/choose-a-model' },
-            { label: 'Troubleshooting', slug: 'guides/troubleshooting' },
-          ],
+          items: [{ label: 'Choose a model', slug: 'guides/choose-a-model' }],
         },
         {
           label: 'Reference',
           items: [
-            { label: 'Configuration', slug: 'reference/configuration' },
-            { label: 'HTTP API', slug: 'reference/http-api' },
-            { label: 'MCP connector', slug: 'reference/mcp' },
-            { label: 'Memories file', slug: 'reference/memories-file' },
             { label: 'Privacy filter', slug: 'reference/filter' },
-            { label: 'TypeScript client', slug: 'reference/typescript-client' },
-            { label: 'Python client', slug: 'reference/python-client' },
+            { label: 'Memory tools', slug: 'reference/tools' },
+            { label: 'Python', slug: 'reference/python' },
           ],
         },
         {
@@ -72,6 +61,7 @@ export default defineConfig({
             { label: 'Security model', slug: 'research/security-model' },
             { label: 'Placement benchmark', slug: 'research/placement-benchmark' },
             { label: 'Leak benchmark', slug: 'research/leak-benchmark' },
+            { label: 'Tool-calling evals', slug: 'research/tool-evals' },
           ],
         },
         {

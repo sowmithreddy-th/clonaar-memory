@@ -1,5 +1,2 @@
 * text=auto eol=lf
 pnpm-lock.yaml linguist-generated=true -diff
-# Built by scripts/release/cloudflare-deploy.mjs at each release; not read as source.
-deploy/cloudflare/clonaar-memory.js linguist-generated=true -diff
-deploy/cloudflare/package-lock.json linguist-generated=true -diff

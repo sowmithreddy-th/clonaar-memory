@@ -1,13 +1,13 @@
 [project]
 name = "clonaar-memory"
 version = "0.1.0"
-description = "A typed client for the Clonaar Memory server, and its privacy filter: shared, private or never stored, fact by fact."
+description = "Privacy-checked memory for AI assistants: a per-fact privacy filter (shared, private or never stored) and memory tools tested on real models."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["httpx>=0.27,<1"]
-keywords = ["ai-memory", "privacy", "ai-agents", "sdk", "pii", "llm"]
+keywords = ["ai-memory", "privacy", "ai-agents", "tool-use", "pii", "llm"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",

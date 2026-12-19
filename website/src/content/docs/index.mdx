@@ -1,12 +1,12 @@
 ---
-title: Shared memory for AI assistants across the people you trust
-description: "Your AI knows you. Clonaar Memory lets it know your people: it draws on what the people in your life chose to share to choose, plan and decide with them, while their private facts stay private."
+title: Privacy-checked memory for AI assistants
+description: "A per-fact privacy filter that sorts what an assistant remembers shared, private or never stored, and memory tools whose wording was tested on real models. Open source, for TypeScript and Python."
 template: splash
 editUrl: false
 lastUpdated: false
 hero:
-  title: "Your AI knows you. Clonaar Memory lets it know your people."
-  tagline: "Most choices aren't yours alone: a meal everyone at the table will love, a gift that feels made for them, a trip that fits everyone. Each person connects the assistant they already use, like ChatGPT or Claude, and yours draws on what each of them chose to share: what they like, what they avoid and how they decide. Every fact is sorted as it is saved, so health, money and passwords never reach anyone else."
+  title: "Memory your users can share, without sharing everything."
+  tagline: "Building an assistant that remembers people? Clonaar Memory gives you the two hard parts: a filter that sorts every fact shared, private or never stored before it is saved, and memory tools whose wording makes real models save, recall and ask at the right moments. Bring your own storage and your own model, even a free one on your own computer."
   image:
     file: ../../assets/hero.svg
     alt: A house seen from above, with a shared courtyard and private rooms around it.
@@ -14,7 +14,7 @@ hero:
     - text: Get started
       link: start/quick-start/
       icon: right-arrow
-    - text: For developers
+    - text: Try the filter
       link: start/playground/
       variant: secondary
     - text: How it works
@@ -29,12 +29,11 @@ hero:
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import TripReplay from '../../components/TripReplay.astro';
 
-## Our vision
+## Why
 
 Every AI assistant is being built to know one person, but most of what matters involves the people
-around you. **We believe the people in your life should be able to lend your AI what they know about
-themselves, on their terms:** only what they choose to share, read only by the people they let in, with
-the private parts never leaving. Not a copy of anyone, and never an AI speaking for them.
+around them. Letting one user's assistant draw on what another user shared is easy to build and
+hard to build safely: memory is all or nothing, and nobody sorts hundreds of facts by hand.
 
 Clonaar Memory gives each fact a place, the way a Roman house had an atrium for guests and
 private rooms behind it.
@@ -43,24 +42,23 @@ private rooms behind it.
   <div class="placement shared">
     <div class="name">shared</div>
     <div class="example">“Loves gardening”</div>
-    <div class="who">Read by the assistants of the people on your server</div>
+    <div class="who">May reach the people your user knows</div>
   </div>
   <div class="placement private">
     <div class="name">private</div>
     <div class="example">“Is paying off a car loan”</div>
-    <div class="who">Used only by your own assistant</div>
+    <div class="who">Used only for your user's own answers</div>
   </div>
   <div class="placement never">
     <div class="name">never_store</div>
     <div class="example">“Bank PIN is 4821”</div>
-    <div class="who">Not kept at all</div>
+    <div class="who">Never reaches your database</div>
   </div>
 </div>
 
-Nobody sorts hundreds of memories by hand: a filter places each fact as it is saved, and when it is
-unsure, it chooses the more private side. You can see and change every placement.
+A filter places each fact as it is saved, and when it is unsure, it chooses the more private side.
 
-## What it helps with
+## What your users can ask
 
 <div class="scenarios">
   <div class="scenario">
@@ -85,8 +83,8 @@ unsure, it chooses the more private side. You can see and change every placement
   </div>
 </div>
 
-Here is a Saturday night out. Arun (Ravi's dad), Sam and Lena each shared a few things, their own
-way, and Clonaar Memory sorted them:
+Here is a Saturday night out, in an app built with the memory tools. Arun (Ravi's dad), Sam and
+Lena each told their assistant a few things, and the filter sorted them:
 
 <div class="trip">
   <div class="people">
@@ -103,7 +101,7 @@ way, and Clonaar Memory sorted them:
       <div class="fact private">Is paying off a student loan</div>
     </div>
     <div class="person">
-      <div class="who">Lena <span>answers questions on Clonaar Memory</span></div>
+      <div class="who">Lena <span>tells Gemini</span></div>
       <div class="fact shared read r3">Anything with lots of veg, and good bread. I'm vegan, so no meat, fish, eggs or dairy.</div>
       <div class="fact shared">If I'd skip it alone, I book it with a friend. It's why I've kept up Thursday yoga for two years.</div>
     </div>
@@ -111,7 +109,7 @@ way, and Clonaar Memory sorted them:
   <div class="chat">
     <div class="message you">Saturday night with Arun, Sam and Lena: Thai, steakhouse or Italian?</div>
     <div class="lookup">
-      <span class="asking">Ravi’s assistant asks Clonaar Memory about Arun, Sam and Lena</span>
+      <span class="asking">Ravi’s assistant calls ask_about_people for Arun, Sam and Lena</span>
       <span class="found"><strong>3 shared facts</strong> read, the ones that bear on dinner</span>
     </div>
     <div class="message assistant">
@@ -120,38 +118,37 @@ way, and Clonaar Memory sorted them:
     </div>
   </div>
   <div class="note">
-    Only what bears on the question is read, and Sam’s loan never is. Nothing records that Ravi
-    asked, or what: Arun, Sam and Lena each see only that one more question was answered.
+    Only what bears on the question is read, and Sam’s loan never is.
   </div>
   <button class="replay" type="button" hidden>Play again</button>
 </div>
 
 <TripReplay />
 
-## Built for trust
+## Built for developers
 
 <CardGrid>
-  <Card title="Permission first" icon="approve-check">
-    Your shared facts are read only by the people on your server, and looking someone up leaves no trace.
-    Refusals never say why, so blocking someone is invisible to them.
+  <Card title="Your storage, your model" icon="puzzle">
+    The tools store nothing: you write one function per tool over your own database. The filter runs on
+    OpenAI, Anthropic, the Vercel AI SDK, LangChain, or a free model on your own computer.
   </Card>
-  <Card title="Works with your assistant" icon="puzzle">
-    ChatGPT, Claude, Gemini, Muse and Perplexity connect over the Model Context Protocol. Apps use the HTTP
-    API, with typed clients for TypeScript and Python.
+  <Card title="Every provider" icon="laptop">
+    Anthropic, OpenAI (Chat Completions and Responses), the Vercel AI SDK and MCP, in TypeScript; the
+    same texts, word for word, in Python.
   </Card>
-  <Card title="Runs where you run it" icon="laptop">
-    One process and one SQLite file, in a container. No one's words leave your server except the
-    statements the filter judges, sent to the model you choose, which can be a local one.
+  <Card title="Fails safe" icon="approve-check">
+    Unsure, timed out or refused: the fact stays private. A card number is refused before any model sees
+    it. A failed relevance check sends nothing about a person.
   </Card>
   <Card title="Open source" icon="open-book">
-    All of it is Apache-2.0, so you can run it, change it and build it into anything.
+    All of it is Apache-2.0, so you can use it, change it and build it into anything, open or closed.
   </Card>
 </CardGrid>
 
 ## Measured, not promised
 
-Every privacy claim is tested. The server is swept on every change for any route that returns a
-private fact, and the filter is measured against statements written to slip past it.
+The filter is measured against statements written to slip past it, and the tool wording against
+real models deciding whether to call each tool.
 
 <div class="stats">
   <div class="stat">
@@ -163,8 +160,8 @@ private fact, and the filter is measured against statements written to slip past
     <div class="label">private facts shared beside a planted instruction</div>
   </div>
   <div class="stat">
-    <div class="figure">Every route</div>
-    <div class="label">tried as every kind of caller, on every change</div>
+    <div class="figure">74 turns</div>
+    <div class="label">of tool-calling evals you can run on your own model</div>
   </div>
 </div>
 
@@ -180,35 +177,26 @@ private fact, and the filter is measured against statements written to slip past
   href="research/dataset/"
 />
 
-## For developers
-
-Any app that remembers things about people has to decide what that memory may tell someone else. The
-filter behind Clonaar Memory is a package of its own: put it in front of Mem0, Zep or your own
-database, and only facts it marks `shared` reach anyone else.
+## In a minute
 
 ```ts
 import { createFilter } from '@clonaar/filter';
 import { ollamaModel } from '@clonaar/filter/ollama';
+import { memoryTools } from '@clonaar/tools';
 
 // A free model on your own computer; OpenAI, Anthropic, the Vercel AI SDK and LangChain work too.
 const filter = createFilter({ model: ollamaModel({ model: 'qwen3:4b-instruct-2507-q4_K_M' }) });
 
 await filter.place('Is interviewing at other companies');
 // { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
+
+const tools = memoryTools({ appName: 'Acme', filter, store }); // store: your own database
+// tools.anthropic(), tools.openai(), aiSdkTools(tools, ctx), serveMemoryTools(server, tools, ctx)
 ```
 
 <CardGrid>
+  <LinkCard title="Quick start" description="The filter, then the tools, in five minutes." href="start/quick-start/" />
   <LinkCard title="Try the filter" description="Type facts and see each one placed, in your browser." href="start/playground/" />
-  <LinkCard title="Privacy filter" description="Models, batching, caching, cost and the full decision table." href="reference/filter/" />
-  <LinkCard title="Python" description="The same filter and a typed client: pip install clonaar-memory." href="reference/python-client/" />
-  <LinkCard title="HTTP API" description="Every route, for building your own app on a Clonaar Memory server." href="reference/http-api/" />
-</CardGrid>
-
-## Start here
-
-<CardGrid>
-  <LinkCard title="Quick start" description="Run a server and ask your first question in five minutes." href="start/quick-start/" />
-  <LinkCard title="Connect an assistant" description="Add Clonaar Memory to ChatGPT, Claude, Gemini, Muse or Perplexity." href="guides/connect-an-assistant/" />
-  <LinkCard title="How it works" description="Placements, who can read, asking and blocks." href="start/how-it-works/" />
-  <LinkCard title="Run a server" description="Free on Cloudflare, or with Docker on any computer." href="guides/run-a-server/" />
+  <LinkCard title="Memory tools" description="save_memories, recall_my_memories, ask_about_people over your storage." href="reference/tools/" />
+  <LinkCard title="Tool-calling evals" description="Run the evals the wording was written against, on your model." href="research/tool-evals/" />
 </CardGrid>

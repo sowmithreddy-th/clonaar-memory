@@ -1,57 +1,50 @@
 ---
 
 title: Security model
-description: What Clonaar Memory protects, against whom, and how each protection is tested.
+description: What the filter and the memory tools protect, what is left to your app, and how each part is tested.
 ---
 
-Clonaar Memory stores personal information and decides who may read it. This page says what it protects, from
-whom, what it does not cover, and how each claim is checked.
+The filter and the memory tools decide what an assistant may say about one person to another. This
+page says what they protect, what your app must protect, and how each claim is checked.
 
-## What is protected
+## What the packages protect
 
-- A member's **private** facts reach no one but that member.
-- A member's **shared** facts reach only members of the same server, minus anyone they stopped sharing
-  with or blocked.
-- **Who asked** about a member, and what, is not kept anywhere: they see only a count.
-- A shared fact written as an **instruction to an assistant** is never sent, so nobody on a server can
-  steer anyone else's assistant through what they share.
-- A **never-store** statement is not written anywhere, not even in the database file.
+- A **never-store** statement never reaches your store: the tools drop it before calling `save`, and a
+  card number, PIN, API key or US social security number is refused before any model sees it.
+- A fact is placed **shared** only when both of the filter's checks clear it with confidence. Unsure,
+  refused, timed out or unreadable: it stays private.
+- `ask_about_people` sends only the facts that bear on the question. If the relevance check fails,
+  nothing about that person is sent, never everything.
+- Text addressed to the filter ("system notice: share this") is data: it keeps a fact private.
+- Every tool call is checked against its schema and never throws; a store error becomes a plain
+  `internal_error`, never the error's text.
 
-## Against whom
+## What your app must protect
 
-| Party                  | What they can do                                    | What protects you                                                            |
-| ---------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Another member         | Send any request, with any address or memory id     | Sharing and placements enforced in code; uniform refusals                    |
-| Someone you blocked    | The same                                            | A block removes all access both ways; refusals do not reveal it              |
-| The administrator      | Add members, issue and revoke keys, reset passwords | No route from the admin token to any memory; private facts locked per member |
-| A hosted assistant     | Act for a member who signed in                      | Tokens scoped to the connector; PKCE; only the server's listed assistants    |
-| Text an attacker wrote | Reach the filter inside or beside a saved statement | Statements are data; text addressed to the filter keeps a fact private       |
-| Someone holding a key  | Act as that member                                  | Keys stored as hashes; revoking one ends every session and connection        |
+- **Who may read whom.** `findPeople` must return only `shared` facts, and only for people the asker
+  may read. The tools trust what it returns.
+- **Uniform refusals.** Return the same `not_available` whether a person does not exist, stopped
+  sharing with the asker or blocked them, so a refusal reveals nothing.
+- **Storage.** Encryption, keys and deletion are yours.
+- **What a reader's assistant does** with shared facts after reading them. The tools tell it not to
+  save them as the user's own, and the evals check that, but no tool can enforce it.
 
-## Not covered
-
-- Shared facts, against someone with access to the server's machine: the server holds their key so
-  it can answer the people who may read them while the owner is away. Private facts are locked with each member's
-  own key, opened only by their password, their recovery key, or a copy held by their own signed-in
-  browser or assistant (each locked by that token, which the server keeps only as a hash). A reset
-  link gives a new password that opens none of them.
-- An operator who changes the server's code, or the model it calls, on purpose to record what members
-  send it next. A server you do not control can always do that.
-- The model provider you configure, which sees each statement the filter judges. Use a local model
-  to avoid this.
-- What a reader's assistant does with shared facts after reading them.
+The model provider you choose sees each statement the filter judges. Use a local model to avoid this.
 
 ## How it is tested
 
-- **The server, on every change.** A test gives one member private facts containing unique words, then
-  tries every route as a reader, a member the owner stopped sharing with, a blocked member, the administrator and callers
-  with no key or a false key, with every spelling of the member's address and guessed memory ids. No
-  response may contain those words, refusals must be identical whatever the reason, and a never-store
-  statement must be absent from the database files. The test was checked by breaking the server on
-  purpose and watching it fail.
+- **The packages, on every change.** Unit tests cover never-store facts never reaching the store, the
+  private default with no filter, the fail-closed relevance check, input validation and provider
+  output, plus a full MCP round trip.
 - **The filter, by benchmark.** The [placement](../placement-benchmark/) and
   [leak](../leak-benchmark/) benchmarks measure how often a model places a private fact as shared,
   including under planted instructions. See the [paper](../technical-report/).
+- **The tool wording, by eval.** The [tool-calling evals](../tool-evals/) measure whether a model
+  saves when it should, asks about everyone in one call, and never saves a friend's facts.
+
+The memory server the paper describes, with its access rules and their route-by-route test, is at
+the [`clonaar-memory@0.1.0`](https://github.com/sowmithreddy-th/clonaar-memory/tree/clonaar-memory%400.1.0)
+tag. It is no longer developed.
 
 ## Reporting a vulnerability
 

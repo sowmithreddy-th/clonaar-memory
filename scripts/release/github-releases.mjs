@@ -1,4 +1,4 @@
-// Creates a GitHub release, with its tag, for each released part of Clonaar Memory that does not have one for
+// Creates a GitHub release, with its tag, for each released package that does not have one for
 // its current version yet. The notes come from the package's changelog. Safe to run again.
 // Needs the GitHub CLI and GH_TOKEN; used by .github/workflows/release.yml.
 
@@ -7,13 +7,10 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writeLatest } from './latest.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
-const image = (process.env.CLONAAR_IMAGE ?? 'ghcr.io/sowmithreddy-th/clonaar-memory').toLowerCase();
 const target = process.env.GITHUB_SHA ?? 'main';
-const repository = process.env.GITHUB_REPOSITORY ?? 'sowmithreddy-th/clonaar-memory';
 
 /** The changelog's section for `version`, without its heading. */
 function changes(dir, version) {
@@ -30,35 +27,10 @@ function changes(dir, version) {
 const version = (dir) => JSON.parse(read(`${dir}/package.json`)).version;
 const pythonVersion = read('python/pyproject.toml').match(/^version = "([^"]+)"/m)[1];
 
-const serverTag = `@clonaar/server@${version('packages/server')}`;
-
-// What each Clonaar Memory's daily check downloads, with the makers' announcement if there is one.
-writeLatest({
-  version: version('packages/server'),
-  url: `https://github.com/${repository}/releases/tag/${encodeURIComponent(serverTag)}`,
-});
-
 const releases = [
   {
-    tag: serverTag,
-    latest: true,
-    // Attached so the newest of each is always at .../releases/latest/download/<name>: compose.yaml
-    // for Docker, the Cloudflare version that its copies' weekly update downloads, and latest.json
-    // for every Clonaar Memory's daily check.
-    assets: ['compose.yaml', 'dist/clonaar-memory-cloudflare.zip', 'dist/latest.json'],
-    notes: [
-      changes('packages/server', version('packages/server')),
-      '### Update',
-      'Take a backup, then, in the folder with your `compose.yaml`:',
-      '```sh\ndocker compose pull\ndocker compose up --detach\n```',
-      '### Install',
-      `\`\`\`sh\nmkdir clonaar\ncd clonaar\ncurl -fsSLO https://github.com/${repository}/releases/latest/download/compose.yaml\ndocker compose up --detach\ndocker compose logs clonaar\n\`\`\``,
-      'In Windows PowerShell, type `curl.exe` instead of `curl`.',
-      `The image on its own: \`docker pull ${image}:${version('packages/server')}\``,
-    ],
-  },
-  {
     tag: `@clonaar/filter@${version('packages/filter')}`,
+    latest: true,
     notes: [
       changes('packages/filter', version('packages/filter')),
       '### Install',
@@ -66,18 +38,18 @@ const releases = [
     ],
   },
   {
-    tag: `@clonaar/client@${version('packages/client')}`,
+    tag: `@clonaar/tools@${version('packages/tools')}`,
     notes: [
-      changes('packages/client', version('packages/client')),
+      changes('packages/tools', version('packages/tools')),
       '### Install',
-      `\`\`\`sh\nnpm install @clonaar/client@${version('packages/client')}\n\`\`\``,
+      `\`\`\`sh\nnpm install @clonaar/tools@${version('packages/tools')} @clonaar/filter\n\`\`\``,
     ],
   },
   {
     tag: `clonaar-memory@${pythonVersion}`,
     notes: [
-      `The Python client, matching \`@clonaar/client\` ${pythonVersion} method for method.`,
-      changes('packages/client', pythonVersion),
+      `The Python package: the filter and the memory tools, matching \`@clonaar/filter\` ${pythonVersion}.`,
+      changes('packages/filter', pythonVersion),
       '### Install',
       `\`\`\`sh\npip install clonaar-memory==${pythonVersion}\n\`\`\``,
     ],

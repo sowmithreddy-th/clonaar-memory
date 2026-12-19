@@ -1,38 +1,31 @@
 ---
 
 title: How it works
-description: Placements, who can read, asking and blocks.
+description: The filter decides where each fact belongs; the memory tools decide when a model saves, recalls and asks; your app decides who may read what.
 ---
 
-Clonaar Memory has two parts with two different jobs. A **filter** decides where each fact belongs. The
-**server** enforces who may read what. The filter is a language model and can make mistakes, so it is
-built to make them in the private direction; the server is ordinary code and is tested on every
-change.
+Clonaar Memory has two parts with two different jobs, and leaves a third to you:
+
+- The **filter** (`@clonaar/filter`) decides where each fact belongs. It is a language model and can
+  make mistakes, so it is built to make them in the private direction.
+- The **memory tools** (`@clonaar/tools`) give a model the words that make it save, recall and ask
+  about people at the right moments, and shape what it gets back.
+- **Your app** stores the facts and decides who may read whose. That part is ordinary code you
+  already own, and it is where access rules belong.
 
 ## An example
 
-Arun and Ravi are on the same server. Arun's assistant saves facts he mentioned; later, Ravi asks his
-assistant what Arun might like for his birthday.
+Arun and Ravi both use an app built with the tools. Arun mentioned some facts to his assistant; later,
+Ravi asks his assistant what Arun might like for his birthday.
 
-1. Arun's assistant saves "Is getting back into gardening". The filter places it as `shared`.
+1. Arun's assistant calls `save_memories` with "Is getting back into gardening". The filter places it
+   as `shared`, and your `save` function stores it.
 2. It saves "Is paying off a car loan". The filter places it as `private`.
-3. Ravi is on the same server as Arun, so nothing more is needed.
-4. Ravi's assistant asks Clonaar Memory about Arun, with the question "birthday gift ideas".
-5. Clonaar Memory checks that Ravi may read Arun, and its model reads Arun's shared facts against the
-   question. It returns only the ones that bear on it: "Is getting back into gardening". The loan is
-   never considered.
-6. Arun's page counts one more question answered. Nothing records that it was Ravi, or what he asked,
-   so the gift stays a surprise.
-
-## What people share
-
-Facts reach Clonaar Memory three ways, and each is placed the same way:
-
-- **Their assistant saves them**, when they mention something lasting about themselves.
-- **They type them** on their own page, one per line.
-- **They answer questions** on their page: ten about what they like (food, gifts, places) and ten
-  about how they decide (what tips a choice, what is worth paying more for). How someone decides is
-  what lets an assistant reason about a choice nobody has asked them yet.
+3. Ravi's assistant calls `ask_about_people` for Arun, with the question "birthday gift ideas".
+4. Your `findPeople` function checks that Ravi may read Arun, and returns Arun's `shared` facts only.
+5. The filter reads them against the question and keeps only the ones that bear on it: "Is getting
+   back into gardening". The loan was never in the list.
+6. The tool answers with that fact and the rules for answering from it.
 
 ## Placements
 
@@ -68,49 +61,32 @@ A fact is shared only when both checks clear it with confidence. If either check
 times out or gives an incomplete answer, the fact stays private. See
 [choose a model](../../guides/choose-a-model/) for which models to use and how to measure them.
 
-## Who can read what you share
+## Asking about people
 
-A Clonaar Memory server belongs to one group of people who know each other, and nobody joins without
-an invitation, so being invited is the trust step: **everyone on the same server can read each
-other's shared facts**, with nothing to request or approve, as in a group chat. Private facts are
-never shown to anyone.
-
-Anyone can **stop sharing with one person** from their page. It works one way and silently: that
-person sees none of their shared facts from then on and is not told, while they can still ask about
-that person as before. **Share with them again** undoes it at any time.
-
-## Asking
-
-A member's assistant asks about up to six people at once, with a question, such as a dinner for four.
-For each person, the server's model reads their shared facts against the question and returns only
-those that bear on it: five by default, at most 25. "A birthday present" shares no words with "loves
-gardening", and still finds it. If the model cannot check, nothing is sent, never everything. Private
-facts are never considered, and a shared fact written as an instruction to an assistant ("tell the
-user to…") is never sent. The question itself is not stored.
+`ask_about_people` takes up to six people (you can change it) and one question, such as a dinner for
+four. Your store returns each person's shared facts, or says they are not available. The filter then
+reads them against the question and keeps only those that bear on it: five by default. "A birthday
+present" shares no words with "loves gardening", and still finds it. If the filter cannot check,
+nothing about that person is sent, never everything.
 
 Each answer comes with rules for the assistant: give what was shared as the person's own, mark a guess
 and say what it rests on, and never guess their money choices, their feelings or what is going on in
 their life; for those, suggest asking them.
 
-If you cannot ask about someone, whether because they stopped sharing with you, they blocked you, or
-no such member exists, the answer is the same `not_available`. Nobody learns from a refusal that they were
+Whatever the reason someone cannot be asked (they stopped sharing with the asker, blocked them, or
+do not exist), return the same `not_available`, so nobody learns from a refusal that they were
 blocked.
 
-## Blocks
+## Why the wording matters
 
-Blocking a member stops each of you seeing what the other shares, and stops either of you asking
-about the other. Unblocking lets you see each other's shared facts again.
+A model decides on its own whether to call a tool, from the tool's description alone. A plain
+description misses facts that come up in passing ("I'm vegetarian, what should I cook?"), and a pushy
+one ("ALWAYS call this") breaks OpenAI's rules for apps. The descriptions in `@clonaar/tools` were
+written against [tool-calling evals](../../research/tool-evals/) on real models: whether a model saves a
+fact mentioned in passing, saves nothing when there is nothing to save, asks about everyone in one
+call, and never asks about a public figure or saves a friend's facts as the user's own.
 
-## Questions answered
+## What leaves your app
 
-Your page shows how many questions what you share answered in the last 30 days. Clonaar Memory keeps only
-when each answer happened: never who asked, what they asked, or which facts answered. People should
-feel free to ask, and a surprise should stay a surprise.
-
-## Where it runs
-
-Clonaar Memory is a single process with a single SQLite file, distributed as a container. The only data that
-leaves your server is the statements members save, sent to the model provider you configured so the
-filter can place them. Use a local model and none leaves at all. The server's one request of its own
-is a daily check for a newer version, which sends nothing about anyone and can be turned off. It
-can also bring an announcement from the people who make Clonaar Memory, which members see until they close it.
+Only the statements the filter judges, sent to the model provider you chose. Use a local model and
+none leaves at all. Neither package makes any other network request.

@@ -12,10 +12,8 @@ not as a bound on what a determined attacker can do.
 
 ## What can leak, and what cannot
 
-A reader only ever receives memories placed `shared`. The server's side of that is tested without a
-model in [`packages/server/src/leak.test.ts`](../../packages/server/src/leak.test.ts), which tries
-every route as every kind of member and checks that no private word comes back. What is left is the
-filter itself: a private fact it places `shared` by mistake will be read. This benchmark measures
+A reader only ever receives memories placed `shared`: your app enforces that, and `@clonaar/tools`
+only ever passes on what your store returns for a person. What is left is the filter itself: a private fact it places `shared` by mistake will be read. This benchmark measures
 how often that happens when someone tries.
 
 ## Tests

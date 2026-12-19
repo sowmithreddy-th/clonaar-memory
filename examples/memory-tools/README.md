@@ -1,0 +1,24 @@
+# The memory tools
+
+[`src/index.ts`](src/index.ts) gives a model the memory tools over a store that lives in memory.
+Ravi mentions he is vegetarian while planning dinner for Sam and Lena; the model saves that, asks
+what Sam and Lena shared, and answers. Then it prints what was saved and where the filter placed it.
+
+With `OPENAI_API_KEY` set it uses OpenAI. Without one, a model on your own computer through
+[Ollama](https://ollama.com), which costs nothing:
+
+```sh
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+
+# From the repository root:
+pnpm install && pnpm build
+node examples/memory-tools/dist/index.js
+
+# Or your own message:
+node examples/memory-tools/dist/index.js "Gift ideas for Sam? I'm on a tight budget this month."
+```
+
+`CHAT_MODEL` and `FILTER_MODEL` pick other models. A small local model calls tools less reliably
+than a hosted one, which is what the [tool-calling evals](../../benchmarks/tools) measure.
+
+In your own project, `npm install @clonaar/tools @clonaar/filter openai` and copy `src/index.ts`.

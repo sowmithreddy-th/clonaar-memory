@@ -10,12 +10,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",
-    "@clonaar/core": "workspace:*",
     "@clonaar/filter": "workspace:*",
-    "@clonaar/store-sqlite": "workspace:*",
     "openai": "7.73.0"
-  },
-  "devDependencies": {
-    "fast-check": "4.11.0"
   }
 }

@@ -1,4 +1,4 @@
-// Adds today's row to usage.csv: how many Clonaar Memory servers were used, and the public counts GitHub shows.
+// Adds today's row to usage.csv: the public counts GitHub, npm, PyPI and Hugging Face show.
 // Run by .github/workflows/usage.yml once a day, in a checkout of the `usage` branch; usage.csv and
 // its README live there, so the daily commits stay off main.
 //
@@ -11,7 +11,6 @@ import path from 'node:path';
 
 const folder = path.resolve(process.argv[2] ?? '.');
 const repository = process.env.GITHUB_REPOSITORY ?? 'sowmithreddy-th/clonaar-memory';
-const cloudflareRepository = `${repository}-cloudflare`;
 const token = process.env.GH_TOKEN;
 
 const COLUMNS = [
@@ -29,6 +28,7 @@ const COLUMNS = [
   'pypi_day_with_os',
   'hf_dataset_downloads_total',
   'hf_dataset_likes',
+  'npm_tools_day',
 ];
 
 const README = `# Clonaar Memory usage
@@ -40,13 +40,9 @@ keeps for this repository and its release files.
 | Column | What it counts |
 | --- | --- |
 | date | The day the row was written (UTC). |
-| servers_used | Downloads of \`latest.json\` since the row before: each server in use downloads it at most once a day for its check for a new version, so this is how many Clonaar Memory servers were used that day. Administrators can turn the check off, so it is a lower bound. |
-| checks_total | All downloads of \`latest.json\`, from every release. |
-| cloudflare_updates_total | All downloads of \`clonaar-memory-cloudflare.zip\`: each Cloudflare copy's weekly update downloads it once. |
-| docker_installs_total | All downloads of \`compose.yaml\`: people starting Clonaar Memory with Docker. |
+| servers_used, checks_total, cloudflare_updates_total, docker_installs_total, cloudflare_repo_forks | Counts of the memory server, which is no longer developed here. Empty from 2026-12-19 on. |
 | stars, forks | This repository's stars and forks. |
-| cloudflare_repo_forks | Forks of the repository the Deploy to Cloudflare button copies. Cloudflare's copies are new repositories, not forks, so this stays low. |
-| npm_filter_day, npm_client_day | npm downloads of \`@clonaar/filter\` and \`@clonaar/client\` on the day before the row's date. npm counts every download, robots and mirrors included. |
+| npm_filter_day, npm_client_day, npm_tools_day | npm downloads of \`@clonaar/filter\`, \`@clonaar/client\` and \`@clonaar/tools\` on the day before the row's date. npm counts every download, robots and mirrors included. |
 | pypi_day | PyPI downloads of \`clonaar-memory\` the day before, without known mirrors (pypistats.org). |
 | pypi_day_with_os | The part of pypi_day that reported an operating system. \`pip\` always reports one, so this is the closer count of people. |
 | hf_dataset_downloads_total, hf_dataset_likes | The Memory Sharing Benchmark on Hugging Face: all-time downloads and likes. |
@@ -68,27 +64,7 @@ async function github(route) {
   return response.json();
 }
 
-/** Every release, every page. */
-async function allReleases() {
-  const releases = [];
-  for (let page = 1; ; page++) {
-    const batch = await github(`/repos/${repository}/releases?per_page=100&page=${page}`);
-    releases.push(...batch);
-    if (batch.length < 100) {
-      return releases;
-    }
-  }
-}
-
-const releases = await allReleases();
-const downloads = (name) =>
-  releases
-    .flatMap((release) => release.assets ?? [])
-    .filter((asset) => asset.name === name)
-    .reduce((sum, asset) => sum + asset.download_count, 0);
-
 const repo = await github(`/repos/${repository}`);
-const cloudflareRepo = await github(`/repos/${cloudflareRepository}`);
 
 /** A public count, or '' when its source does not answer: one missing count never loses the row. */
 async function count(url, pick) {
@@ -124,6 +100,7 @@ const outside = [
   ),
   counted(hub.downloadsAllTime),
   counted(hub.likes),
+  await npmDay('@clonaar/tools'),
 ];
 
 const file = path.join(folder, 'usage.csv');
@@ -136,9 +113,7 @@ for (let i = 1; i < rows.length; i++) {
   rows[i] = cells.join(',');
 }
 const date = new Date().toISOString().slice(0, 10);
-const checks = downloads('latest.json');
 const previous = rows.length > 1 ? rows.at(-1).split(',') : undefined;
-const previousChecks = previous ? Number(previous[COLUMNS.indexOf('checks_total')]) : undefined;
 
 if (previous?.[0] === date) {
   console.log(`usage.csv already has a row for ${date}.`);
@@ -147,13 +122,13 @@ if (previous?.[0] === date) {
 
 const row = [
   date,
-  previousChecks === undefined ? '' : String(Math.max(0, checks - previousChecks)),
-  String(checks),
-  String(downloads('clonaar-memory-cloudflare.zip')),
-  String(downloads('compose.yaml')),
+  '',
+  '',
+  '',
+  '',
   String(repo.stargazers_count),
   String(repo.forks_count),
-  String(cloudflareRepo.forks_count),
+  '',
   ...outside,
 ];
 rows.push(row.join(','));

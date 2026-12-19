@@ -1,0 +1,16 @@
+{
+  "name": "@clonaar/benchmark-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Measures whether real models call the memory tools when they should, and leave them alone when they should not.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "node dist/run.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "@clonaar/tools": "workspace:*",
+    "openai": "7.73.0"
+  }
+}

@@ -1,114 +1,126 @@
 ---
 title: Quick start
-description: Run a Clonaar Memory server, invite someone, and let them ask about you.
+description: Place your first facts with the filter, then give a model the memory tools over your own storage.
 ---
 
-import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import { Aside, Steps } from '@astrojs/starlight/components';
 
-In about five minutes you will run a server on your computer, set it up in your browser, invite a
-second person, and see what they can read about you.
-
-<Aside>
-To put Clonaar Memory on the internet for free instead, with nothing to install, use
-[Cloudflare](../../guides/run-a-server/#on-cloudflare-free).
-</Aside>
-
-You need [Docker](https://docs.docker.com/get-docker/), or Node.js 22 and
-[pnpm](https://pnpm.io), and an API key for OpenAI or Anthropic. A model on your own computer works
-too: see [choose a model](../../guides/choose-a-model/).
+In about five minutes you will place a few facts with the privacy filter, then give a model the
+memory tools over a store that lives in memory. You need Node.js 22. For the model, either an
+OpenAI or Anthropic API key, or [Ollama](https://ollama.com) for a free model on your own computer.
 
 <Steps>
 
-1. **Get Clonaar Memory and start it.**
-
-   <Tabs syncKey="runtime">
-   <TabItem label="Docker">
+1. **Install the packages.**
 
    ```sh
-   mkdir clonaar-memory
-   cd clonaar-memory
-   curl -fsSLO https://github.com/sowmithreddy-th/clonaar-memory/releases/latest/download/compose.yaml
-   docker compose up --detach
-   docker compose logs clonaar-memory
+   npm install @clonaar/filter @clonaar/tools @anthropic-ai/sdk
    ```
 
-   This downloads one file, `compose.yaml`, and Docker fetches Clonaar Memory itself. In Windows
-   PowerShell, type `curl.exe` instead of `curl`.
+2. **Place a few facts.**
 
-   </TabItem>
-   <TabItem label="Node.js">
+   ```ts
+   import Anthropic from '@anthropic-ai/sdk';
+   import { createFilter } from '@clonaar/filter';
+   import { anthropicModel } from '@clonaar/filter/anthropic';
 
-   ```sh
-   git clone https://github.com/sowmithreddy-th/clonaar-memory.git
-   cd clonaar-memory
-   pnpm install && pnpm build
-   node packages/server/dist/main.js
+   const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
+   const filter = createFilter({
+     model: anthropicModel({ client: anthropic, model: 'claude-haiku-5-5' }),
+   });
+
+   for (const decision of await filter.placeMany([
+     'Loves thriller movies',
+     'Is paying off a car loan',
+     'Bank PIN is 4821',
+   ])) {
+     console.log(decision.placement, decision.reasons);
+   }
+   // shared []
+   // private [ { kind: 'kept_private', note: 'debt' } ]
+   // never_store [ { kind: 'never_store' } ]
    ```
 
-   </TabItem>
-   </Tabs>
+   With no key, use `ollamaModel({ model: 'qwen3:4b-instruct-2507-q4_K_M' })` from
+   `@clonaar/filter/ollama` and a longer `timeoutMs`; see [choose a model](../../guides/choose-a-model/).
 
-   The log ends with a link:
+3. **Give a model the memory tools.** Your storage is one function per tool. Here it is a list in
+   memory, with Sam as someone the user can ask about:
 
-   ```text
-   Clonaar Memory is not set up yet. To set it up, open http://localhost:8080/setup?code=K7QM-3XPA-9HTN
+   ```ts
+   import { memoryTools, type OwnFact } from '@clonaar/tools';
+
+   const mine: OwnFact[] = [];
+   const friends: Record<string, string[]> = { sam: ["Can't handle spicy food"] };
+
+   const tools = memoryTools<{ userId: string }>({
+     appName: 'Acme',
+     filter,
+     store: {
+       save: async (_user, facts) => facts.map((fact) => (mine.push(fact), { status: 'stored' as const })),
+       recall: async () => mine,
+       findPeople: async (_user, names) =>
+         names.map((name) => {
+           const shared = friends[name.toLowerCase()];
+           return shared
+             ? { status: 'found' as const, id: name.toLowerCase(), name, shared }
+             : { status: 'not_available' as const };
+         }),
+     },
+   });
    ```
 
-2. **Open the link and answer the setup page.** It asks for:
+   A real `findPeople` returns only `shared` facts, and only for people the user may read. That
+   rule is yours: see [how it works](../how-it-works/).
 
-   - a **name** for this server, such as `oak-street`. It becomes part of everyone's address, like
-     `ravi@oak-street`, and cannot change later.
-   - the **model** that sorts facts: pick a provider from the list (OpenAI, Anthropic, Google Gemini,
-     Groq, OpenRouter and others) and paste your key, or a model on your own computer. Clonaar Memory
-     checks that it works before saving it.
-   - **you**: your name, a username and a password. You become the administrator.
+4. **Run one turn.**
 
-   Leave the web address empty for now. Finishing takes you to the administration page.
-
-3. **Add a few facts about yourself.** Open **Your page** and write, one per line:
-
-   ```text
-   Is getting back into gardening and wants to grow tomatoes
-   Loves Agatha Christie novels
-   Has a doctor appointment about her blood pressure next week
-   Her bank PIN is 4821
+   ```ts
+   const messages: Anthropic.MessageParam[] = [
+     { role: 'user', content: "I'm vegetarian. Dinner with Sam tonight: what should I cook?" },
+   ];
+   for (let round = 0; round < 4; round++) {
+     const response = await anthropic.messages.create({
+       model: 'claude-sonnet-5-5',
+       max_tokens: 2000,
+       system: tools.instructions,
+       tools: tools.anthropic(),
+       messages,
+     });
+     messages.push({ role: 'assistant', content: response.content });
+     const calls = response.content.filter((block) => block.type === 'tool_use');
+     if (calls.length === 0) {
+       console.log(response.content.find((block) => block.type === 'text')?.text);
+       break;
+     }
+     const results = [];
+     for (const call of calls) {
+       const result = await tools.call(call.name, call.input, { userId: 'me' });
+       results.push({
+         type: 'tool_result' as const,
+         tool_use_id: call.id,
+         content: JSON.stringify(result.value),
+         is_error: result.isError,
+       });
+     }
+     messages.push({ role: 'user', content: results });
+   }
+   console.log(mine);
    ```
 
-   The gardening and the novels are **shared**, the appointment is **private** because it is about
-   health, and the PIN is **not saved** at all. Each private fact says why. A model can err, always
-   toward the private side, and you can move any fact yourself.
-
-   Below them, **Questions for you** asks about what you like and how you decide. Answer a few: they
-   are what other people's assistants most often need.
-
-4. **Invite someone.** On the administration page, choose **Create invite link**, then **Copy** (or
-   **Share** on a phone), and send the link to Ravi in a private message. Ravi opens it, chooses
-   their own name, username and password, and lands on their own page. You never see that
-   password. Each link works once, for whoever opens it first.
-
-   To try it alone, open the link in a private browser window.
-
-5. **That's it.** Being on the same server is enough: Ravi's page lists you under **You can ask
-   about**, and yours lists Ravi. To stop sharing with someone, use **Stop sharing** beside their
-   name under **People**.
-
-   Ravi's assistant can now ask about you and receive the gardening and the novels, and nothing
-   else. Your page counts each question your shared facts answer, but never says who asked or what.
+   Expect the model to save "Is vegetarian", ask about Sam, and suggest a vegetarian dish that is
+   not spicy; `mine` then holds the saved fact, placed by the filter. Models differ, which is what
+   the [tool-calling evals](../../research/tool-evals/) measure.
 
 </Steps>
 
-<Aside type="tip" title="Everything came back private?">
-  If the filter cannot reach the model, because the key stopped working or the service is down, it
-  cannot clear anything, so every fact stays private. Change the model on the administration page;
-  Clonaar Memory checks it before saving. More fixes are in [troubleshooting](../../guides/troubleshooting/).
+<Aside>
+OpenAI, the Vercel AI SDK and MCP work the same way: `tools.openai()`, `aiSdkTools(tools, context)`
+and `serveMemoryTools(server, tools, context)`. See the [memory tools reference](../../reference/tools/).
 </Aside>
 
-## Next steps
+## Next
 
-- [Connect your assistant](../../guides/connect-an-assistant/): ChatGPT, Claude, Gemini, Muse or
-  Perplexity, from **Your AI assistants** on your page. They need the server on the internet with
-  HTTPS.
-- [Run the server properly](../../guides/run-a-server/) before others connect from elsewhere.
-- Prefer scripts? Every step above has an [HTTP API](../../reference/http-api/), and there are
-  [TypeScript](../../reference/typescript-client/) and [Python](../../reference/python-client/)
-  clients.
+- [Tool-calling evals](../../research/tool-evals/): check the wording on the model you will use.
+- [Choose a model](../../guides/choose-a-model/): which model the filter should use, and measuring it.
+- [Python](../../reference/python/): the same filter and tool texts in Python.

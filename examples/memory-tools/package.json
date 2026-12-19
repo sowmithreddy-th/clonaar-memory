@@ -1,0 +1,16 @@
+{
+  "name": "@clonaar/example-memory-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The memory tools over a store in memory, on a model on your own computer or OpenAI.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@clonaar/filter": "workspace:*",
+    "@clonaar/tools": "workspace:*",
+    "openai": "7.73.0"
+  }
+}

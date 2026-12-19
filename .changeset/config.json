@@ -10,9 +10,9 @@
   "ignore": [
     "@clonaar/benchmark-leak",
     "@clonaar/benchmark-placement",
+    "@clonaar/benchmark-tools",
     "@clonaar/example-filter-only",
-    "@clonaar/example-gift-helper",
-    "@clonaar/example-quickstart",
+    "@clonaar/example-memory-tools",
     "@clonaar/website"
   ],
   "privatePackages": {

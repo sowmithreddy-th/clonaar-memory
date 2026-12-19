@@ -3,14 +3,12 @@ dist/
 .astro/
 
 # Copied from the repository by scripts/sync-docs.mjs on every build.
-src/content/docs/reference/http-api.md
-src/content/docs/reference/mcp.md
-src/content/docs/reference/memories-file.md
 src/content/docs/reference/filter.md
-src/content/docs/reference/typescript-client.md
-src/content/docs/reference/python-client.md
+src/content/docs/reference/tools.md
+src/content/docs/reference/python.md
 src/content/docs/research/placement-benchmark.md
 src/content/docs/research/leak-benchmark.md
 src/content/docs/research/dataset.md
+src/content/docs/research/tool-evals.md
 src/content/docs/project/roadmap.md
 src/content/docs/project/releasing.md

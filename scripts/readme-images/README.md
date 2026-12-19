@@ -1,32 +1,9 @@
 # README pictures
 
-`pnpm readme-images` makes every picture in the README, light and dark, from a real Clonaar Memory built in
-memory. Nothing is staged:
+`pnpm readme-images` draws the banner at the top of the README, light and dark, and the picture a
+link to the website shows in chats (`website/public/og.png`). It needs Chrome or Edge.
 
-- Arun (Ravi's dad), Sam and Lena each save their facts through the MCP connector, and Clonaar Memory's real filter places
-  them.
-- Being on the same server is enough: Ravi can ask about them at once.
-- For each of Ravi's two questions (where to eat, how to fit exercise in), his assistant looks up
-  everyone in it with one real `ask_about_people` call.
-- Each reply is written by a model from exactly what Clonaar Memory returned and the answering rules that
-  came with it.
-- Arun's page (Ravi's dad) is the server's own HTML, with the parts not being shown hidden.
-
-With `OPENAI_API_KEY` set, the filter runs on `gpt-5.4-mini`, the model a real Clonaar Memory uses, and the
-replies on `gpt-5.4`, standing in for each person's own assistant: a few cents a run. Without a key,
-both run on a local [Ollama](https://ollama.com) model (`gemma4:e4b`), which costs nothing but takes
-about half an hour on a laptop's processor. `CLONAAR_DEMO_MODEL` and `CLONAAR_DEMO_ANSWER_MODEL` pick
-other models. What the models decided is kept in `verdicts.json` and `answer.json`, so a rebuild
-needs no model at all and comes out the same. Delete them to have everything decided again.
-
-You need `pnpm build` first, Chrome or Edge (set `CHROME` if it is not found), and Python with
-Pillow (`pip install pillow`).
-
-| File          | What it does                                                |
-| ------------- | ----------------------------------------------------------- |
-| `scene.mjs`   | Builds Ravi's people in a real Clonaar Memory               |
-| `banner.mjs`  | The banner, and the picture a link to the website shows     |
-| `demo.mjs`    | The frames of the demo                                      |
-| `browser.mjs` | Screenshots with a headless Chrome or Edge                  |
-| `finish.py`   | Trims the page pictures and joins the demo frames into GIFs |
-| `build.mjs`   | Runs all of it and writes `docs/images/`                    |
+The demo and member-page pictures the README once showed came from the memory server, which is no
+longer developed here. Their builder is at the
+[`clonaar-memory@0.1.0`](https://github.com/sowmithreddy-th/clonaar-memory/tree/clonaar-memory%400.1.0/scripts/readme-images)
+tag.

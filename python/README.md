@@ -1,89 +1,24 @@
 # clonaar-memory
 
-A typed Python client for the [Clonaar Memory](https://github.com/sowmithreddy-th/clonaar-memory) server, for apps and
-agents, and the same [privacy filter](#the-privacy-filter-in-your-own-app) the server runs. It has
-one dependency, [httpx](https://www.python-httpx.org), and comes in a normal and an async version
-with the same methods. Requires Python 3.11 or later.
+Privacy-checked memory for AI assistants, in Python: the [privacy filter](#the-privacy-filter) that
+sorts every fact about a person shared, private or never stored, and the [memory tools](#the-memory-tools)
+whose wording was tested on real models. The same filter and the same tool texts as the npm packages
+[`@clonaar/filter`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/filter) and
+[`@clonaar/tools`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools), word for
+word. One dependency, [httpx](https://www.python-httpx.org). Requires Python 3.11 or later.
 
 ```sh
 pip install clonaar-memory
 ```
 
-> Version 0.1: the API may still change before 1.0.
+> Version 0.2: the API may still change before 1.0. Version 0.1 also held a client for the Clonaar
+> Memory server, which is no longer developed; pin `clonaar-memory==0.1.*` if you use it.
 
-## Acting for a member
-
-```python
-from clonaar_memory import ClonaarMemory
-
-# Reads CLONAAR_BASE_URL and CLONAAR_TOKEN (the member's access key, cmk_…) when not passed.
-with ClonaarMemory(base_url="https://clonaar.example", token="cmk_...") as clonaar:
-    # Save what the member said about themselves. The server places each fact.
-    clonaar.memories.save(["Is training for the Chicago marathon in October"])
-
-    # Read what someone on this server has shared.
-    answer = clonaar.ask("mom", question="birthday gift ideas")
-    for memory in answer.memories:
-        print(memory.text)
-```
-
-The async client is the same with `await`:
-
-```python
-from clonaar_memory import AsyncClonaarMemory
-
-async with AsyncClonaarMemory() as clonaar:
-    answer = await clonaar.ask("mom", question="birthday gift ideas")
-```
-
-| Area       | Methods                                                                                |
-| ---------- | -------------------------------------------------------------------------------------- |
-| The member | `me()`                                                                                 |
-| Memories   | `memories.save`, `memories.list`, `memories.set_placement`, `memories.delete`          |
-| Sharing    | `sharing.overview()`, `sharing.stop(person)`, `sharing.resume(person)`                 |
-| Blocks     | `blocks.list`, `blocks.add`, `blocks.remove`                                           |
-| Asking     | `ask(person, question=..., limit=...)`                                                 |
-| Assistants | `connections.list`, `connections.remove`                                               |
-
-Results are frozen dataclasses, and dates are timezone-aware `datetime` objects. People are named by
-handle (`mom`) or address (`mom@clonaar.example`).
-
-## Errors
-
-Every failure is a `ClonaarMemoryApiError` with a `code` and the HTTP `status`:
-
-```python
-from clonaar_memory import ClonaarMemoryApiError
-
-try:
-    clonaar.ask("uncle")
-except ClonaarMemoryApiError as error:
-    if error.code == "not_available":
-        ...  # Not allowed, blocked or not a member: the server never says which.
-```
-
-`network` means the server could not be reached or did not answer as Clonaar Memory does; its `status` is 0
-when no answer came. Requests are abandoned after `timeout` seconds (30 by default); saving waits for the server's model
-to place each fact, so with a small model on a laptop, raise it (`timeout=600`). To set proxies,
-retries or other connection options, pass your own `httpx.Client` (or `httpx.AsyncClient`) as
-`http_client`.
-
-## Administration
-
-```python
-from clonaar_memory import ClonaarMemoryAdmin
-
-# Reads CLONAAR_BASE_URL and CLONAAR_ADMIN_TOKEN when not passed.
-with ClonaarMemoryAdmin() as admin:
-    admin.add_member("mom", "Mom")
-    key = admin.issue_token("mom")  # shown once: give it to Mom
-```
-
-## The privacy filter, in your own app
+## The privacy filter
 
 New in version 0.2.
 
-`clonaar_memory.filter` is the filter the server runs, in Python, with no server needed. It places
+`clonaar_memory.filter` places
 each statement about a person as `shared`, `private` or `never_store`, with the reasons. The prompts
 are the npm package [`@clonaar/filter`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/filter)'s,
 word for word, and a test keeps them that way.
@@ -118,18 +53,44 @@ for decision in privacy.place_many(facts):
 - **Cache:** `cache=MemoryVerdictCache()`, or your own `get`/`set` store. Keys and stored verdicts
   are the same as the TypeScript filter's, so the two can share one store.
 
+## The memory tools
+
+New in version 0.2.
+
+`clonaar_memory.tools` gives a model the words for `save_memories`, `recall_my_memories`,
+`ask_about_people`, `list_people` and `list_my_memories`, written against
+[tool-calling evals](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/benchmarks/tools) on
+real models. You run each call against your own storage; put every fact through the filter before
+you save it, and send `answering_rules(name)` with every answer about a person.
+
+```python
+import anthropic
+from clonaar_memory.tools import answering_rules, memory_tools
+
+tools = memory_tools("Acme", offer=["save", "recall", "ask"])
+response = anthropic.Anthropic().messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=2000,
+    system=tools.instructions,
+    tools=tools.anthropic(),  # or tools.openai(), tools.openai_responses()
+    messages=[{"role": "user", "content": "I'm vegetarian. What should I cook tonight?"}],
+)
+```
+
+[The TypeScript guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools#readme)
+shows what each tool should send back, which TypeScript does for you with `memoryTools(...).call`.
+
 ## Development
 
-The tests run against the real server, so build it first at the repository root with
-`pnpm install && pnpm build`. Then, in this folder, with [uv](https://docs.astral.sh/uv/):
+In this folder, with [uv](https://docs.astral.sh/uv/):
 
 ```sh
 uv run pytest
 uv run ruff format . && uv run ruff check . && uv run mypy
 ```
 
-The normal and async clients are written by `scripts/generate.py`: change that file and run it, not
-the generated `_client.py` and `_async_client.py`.
+`filter/prompts.json` and `tools/texts.json` are written from the TypeScript packages; never edit them
+by hand.
 
 ## License
 

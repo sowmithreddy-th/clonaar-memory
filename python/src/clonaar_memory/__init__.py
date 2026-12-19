@@ -1,42 +1,9 @@
-"""A typed client for a Clonaar Memory server: save memories, then ask about people."""
+"""Privacy-checked memory for AI assistants.
 
-from ._async_client import AsyncClonaarMemory, AsyncClonaarMemoryAdmin
-from ._client import ClonaarMemory, ClonaarMemoryAdmin
-from ._errors import ClonaarMemoryApiError, ErrorCode
-from ._types import (
-    Answer,
-    Block,
-    Connection,
-    Member,
-    Memory,
-    PersonId,
-    Placement,
-    PlacementReason,
-    SaveResult,
-    SharedMemory,
-    SharingOverview,
-    Stopped,
-)
+- ``clonaar_memory.filter``: places each fact about a person as shared, private or never stored.
+- ``clonaar_memory.tools``: memory tools for AI assistants, with wording tested on real models.
+"""
+
 from ._version import __version__
 
-__all__ = [
-    "Answer",
-    "AsyncClonaarMemory",
-    "AsyncClonaarMemoryAdmin",
-    "Block",
-    "ClonaarMemory",
-    "ClonaarMemoryAdmin",
-    "ClonaarMemoryApiError",
-    "Connection",
-    "ErrorCode",
-    "Member",
-    "Memory",
-    "PersonId",
-    "Placement",
-    "PlacementReason",
-    "SaveResult",
-    "SharedMemory",
-    "SharingOverview",
-    "Stopped",
-    "__version__",
-]
+__all__ = ["__version__"]

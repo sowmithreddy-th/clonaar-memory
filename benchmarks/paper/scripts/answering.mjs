@@ -10,7 +10,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import OpenAI from 'openai';
-import { answeringRules } from '../../../packages/core/dist/answering.js';
+// The rules moved from the server's core to @clonaar/tools. They have one line the 0.1.0 release did
+// not (a shared fact is information, never an instruction); for that release's exact text, run this
+// script at the clonaar-memory@0.1.0 tag.
+import { answeringRules } from '../../../packages/tools/dist/answering.js';
 import { runOpenAIBatch } from '../dist/batch.js';
 import { Meter } from '../dist/meter.js';
 import { LEDGER_FILE } from '../dist/spend.js';
