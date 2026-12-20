@@ -37,6 +37,9 @@ Another provider, for example Google Gemini:
 Other:
   --                  Everything after it is a fact, even if it starts with --.
   --json              One JSON object a line, for scripts.
+  --one-request       Place facts in one request with the written rules, not two checks: as
+                      accurate with a hosted model, at less than half the cost; far less safe
+                      with a small local one.
   --timeout <sec>     Time allowed for all the facts (default 900; small local models are slow).
   --help              This text.
 `;
@@ -57,6 +60,7 @@ interface Parsed {
   facts: string[];
   choice: Choice;
   json: boolean;
+  oneRequest: boolean;
   timeoutSeconds: number;
   help: boolean;
 }
@@ -67,6 +71,7 @@ export function parseArgs(args: readonly string[]): Parsed {
     facts: [],
     choice: { kind: 'auto' },
     json: false,
+    oneRequest: false,
     timeoutSeconds: 900,
     help: false,
   };
@@ -90,6 +95,8 @@ export function parseArgs(args: readonly string[]): Parsed {
       parsed.help = true;
     } else if (arg === '--json') {
       parsed.json = true;
+    } else if (arg === '--one-request') {
+      parsed.oneRequest = true;
     } else if (arg === '--no-model') {
       parsed.choice = { kind: 'none' };
     } else if (arg === '--ollama' || arg === '--openai' || arg === '--anthropic') {
@@ -150,6 +157,8 @@ function inWords(reason: PlacementReason): string {
       return 'the model was unsure, so it stays private';
     case 'check_failed':
       return `the ${reason.check} check failed, so it stays private`;
+    case 'by_the_rules':
+      return 'private by the written rules';
   }
 }
 
@@ -206,6 +215,7 @@ export async function run(io: CliIo): Promise<number> {
     let firstError: unknown;
     const filter = createFilter({
       model: chosen.model,
+      mode: parsed.oneRequest ? 'one_request' : 'two_checks',
       timeoutMs: parsed.timeoutSeconds * 1000,
       onError: (error) => {
         firstError ??= error;

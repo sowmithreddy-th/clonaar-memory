@@ -30,5 +30,8 @@ RELEVANCE_PROMPT: str = _DATA["relevance_prompt"]
 RELATION_PROMPT: str = _DATA["relation_prompt"]
 """Asks how facts a person just saved relate to the ones they saved before."""
 
+RULES_PROMPT: str = _DATA["rules_prompt"]
+"""The one-request mode's prompt: the written rules, and one placement per statement."""
+
 SENSITIVE_CATEGORIES: tuple[str, ...] = tuple(_DATA["sensitive_categories"])
 """The GDPR special categories (Article 9) plus criminal offences (Article 10)."""

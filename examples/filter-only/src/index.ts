@@ -28,6 +28,8 @@ function inWords(reason: PlacementReason): string {
       return 'the model was unsure, so it stays private';
     case 'check_failed':
       return `the ${reason.check} check failed, so it stays private`;
+    case 'by_the_rules':
+      return 'private by the written rules';
   }
 }
 

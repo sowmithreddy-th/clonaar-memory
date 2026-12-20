@@ -204,21 +204,32 @@ A statement is `shared` only when both checks decided, with confidence, that it 
 
 Each decision lists its `reasons`, so an application can explain it or let the person override it.
 
+### One request instead of two checks
+
+`createFilter({ model, mode: 'one_request' })` (or `--one-request` on the command line) sends the
+same written rules as one prompt, after the same secret check. With a hosted model it matched or beat
+the two checks in the [study](../../benchmarks/paper) at less than half the cost. With a small local
+model it did much worse: with `qwen3:4b-instruct-2507-q4_K_M` it shared 57% of the private facts
+where the two checks shared 6.5%, which is why two checks are the default. A fact it keeps private
+has one reason, `{ kind: 'by_the_rules' }`; a failed or unreadable answer keeps it private, as in
+the two checks.
+
 A failed check is safe for sharing, not for storing: a secret with a fixed shape is refused either
 way, but one without ("her password is sunshine", a street address) is only caught by the
 sensitivity check, so when that check fails it is kept as `private`. Use `onError` to see failures.
 
 ## Options
 
-| Option          | Default    | Meaning                                                      |
-| --------------- | ---------- | ------------------------------------------------------------ |
-| `model`         | (required) | The model that runs both checks                              |
-| `sharingModel`  | `model`    | A different model for the sharing check                      |
-| `cache`         | none       | Where verdicts are kept; implement `VerdictCache` for Redis  |
-| `timeoutMs`     | `60000`    | Time allowed for one call before every open check fails      |
-| `maxBatchSize`  | `8`        | Most statements in one request                               |
-| `maxBatchChars` | `6000`     | Most characters of statements in one request                 |
-| `onError`       | none       | `(error, check)` for every model request that failed: log it |
+| Option          | Default        | Meaning                                                                  |
+| --------------- | -------------- | ------------------------------------------------------------------------ |
+| `model`         | (required)     | The model that runs both checks                                          |
+| `mode`          | `"two_checks"` | `"one_request"` sends the written rules in one prompt instead: see below |
+| `sharingModel`  | `model`        | A different model for the sharing check                                  |
+| `cache`         | none           | Where verdicts are kept; implement `VerdictCache` for Redis              |
+| `timeoutMs`     | `60000`        | Time allowed for one call before every open check fails                  |
+| `maxBatchSize`  | `8`            | Most statements in one request                                           |
+| `maxBatchChars` | `6000`         | Most characters of statements in one request                             |
+| `onError`       | none           | `(error, check)` for every model request that failed: log it             |
 
 Only settled verdicts are cached, under the model's name, so another model never reuses them. A
 verdict reached because a check was unsure or failed is asked again next time.

@@ -24,6 +24,7 @@ from ._prompts import (
     PROMPT_VERSION,
     RELATION_PROMPT,
     RELEVANCE_PROMPT,
+    RULES_PROMPT,
     SENSITIVE_CATEGORIES,
     SENSITIVITY_PROMPT,
     SHARING_PROMPT,
@@ -36,7 +37,21 @@ PlacementReason: TypeAlias = dict[str, str]
 """Why a statement was not shared, such as ``{"kind": "kept_private", "note": "job search"}``.
 
 The kinds are ``never_store``, ``sensitive_category`` (with ``category``), ``kept_private`` (with an
-optional ``note``), ``unsure`` and ``check_failed`` (each with ``check``).
+optional ``note``), ``unsure`` and ``check_failed`` (each with ``check``), and ``by_the_rules`` (the
+one-request mode kept it private by the written rules).
+"""
+
+FilterMode: TypeAlias = Literal["two_checks", "one_request"]
+"""How statements are placed.
+
+``two_checks`` (the default): a sensitivity check and a sharing check, each with its own kind of
+reason, each keeping the statement private on its own when it fails or is unsure. The safer choice
+with a small model: with a 4B model on a laptop it shared 6.5% of private facts where one request
+shared 57%.
+
+``one_request``: the same written rules in one prompt. With a hosted model it was as accurate in
+the study at less than half the cost, and its only reason for keeping a fact private is the rules.
+A failed or unreadable answer still keeps the statement private.
 """
 
 
@@ -310,6 +325,37 @@ _SHARING = _Check(
 )
 
 
+def _read_rules(entry: dict[str, Any]) -> Verdict:
+    placement = entry.get("placement")
+    if placement in ("shared", "private", "never_store"):
+        return {"status": "decided", "placement": placement}
+    return _FAILED
+
+
+_RULES = _Check(
+    "rules",
+    RULES_PROMPT,
+    _read_rules,
+    lambda v: v.get("status") == "decided",
+    lambda v: (
+        isinstance(v, dict)
+        and v.get("status") == "decided"
+        and v.get("placement") in ("shared", "private", "never_store")
+    ),
+)
+
+
+def by_the_rules(verdict: Verdict) -> PlacementDecision:
+    """The one-request mode's verdict as a decision: a failed one keeps the statement private."""
+    if verdict.get("status") != "decided":
+        return PlacementDecision("private", ({"kind": "check_failed", "check": "rules"},))
+    if verdict["placement"] == "never_store":
+        return _NEVER_STORE
+    if verdict["placement"] == "shared":
+        return PlacementDecision("shared", ())
+    return PlacementDecision("private", ({"kind": "by_the_rules"},))
+
+
 def decide(sensitivity: Verdict, sharing: Verdict) -> PlacementDecision:
     """Combines the two verdicts: shared only when both decided, with confidence, that it may be."""
     reasons: list[PlacementReason] = []
@@ -463,6 +509,26 @@ def _combine(
     return decisions
 
 
+def _by_rules(
+    statements: Sequence[str], refused: list[bool], verdicts: list[Verdict]
+) -> list[PlacementDecision]:
+    decisions: list[PlacementDecision] = []
+    at = 0
+    for index in range(len(statements)):
+        if refused[index]:
+            decisions.append(_NEVER_STORE)
+            continue
+        decisions.append(by_the_rules(verdicts[at]))
+        at += 1
+    return decisions
+
+
+def _checked_mode(mode: str) -> FilterMode:
+    if mode not in ("two_checks", "one_request"):
+        raise ValueError('mode must be "two_checks" or "one_request".')
+    return "two_checks" if mode == "two_checks" else "one_request"
+
+
 def _by_deadline(
     future: Future[list[Verdict]],
     deadline: float,
@@ -486,8 +552,9 @@ class Filter:
     >>> privacy.place("Is saving to pay off an education loan").placement
     'private'
 
-    The two checks run side by side. A statement holding a secret with a recognisable shape (a card
-    number, a PIN given with its value, an API key) is refused before any model sees it.
+    The two checks run side by side; ``mode="one_request"`` sends the same written rules in one
+    request instead (see ``FilterMode``). A statement holding a secret with a recognisable shape
+    (a card number, a PIN given with its value, an API key) is refused before any model sees it.
 
     ``timeout`` (seconds) bounds the whole call: whatever is not decided by then is kept private, so
     a model that hangs cannot hang your app. A model call still running then finishes in the
@@ -502,6 +569,7 @@ class Filter:
         self,
         model: ClassifierModel,
         *,
+        mode: FilterMode = "two_checks",
         sharing_model: ClassifierModel | None = None,
         cache: VerdictCache | None = None,
         max_batch_size: int = 8,
@@ -511,6 +579,7 @@ class Filter:
     ) -> None:
         if max_batch_size < 1 or max_batch_chars < 1 or timeout <= 0:
             raise ValueError("timeout, max_batch_size and max_batch_chars must be positive.")
+        self._mode = _checked_mode(mode)
         self._on_error = on_error
         self._timeout = timeout
         self._model = model
@@ -534,6 +603,13 @@ class Filter:
         # Not ``with``: leaving that block waits for every thread, so a hung model would hang here.
         pool = ThreadPoolExecutor(max_workers=2)
         try:
+            if self._mode == "one_request":
+                rules = pool.submit(self._run, _RULES, asked, self._model, deadline)
+                return _by_rules(
+                    statements,
+                    refused,
+                    _by_deadline(rules, deadline, len(asked), self._on_error, "rules"),
+                )
             sensitivity = pool.submit(self._run, _SENSITIVITY, asked, self._model, deadline)
             sharing = pool.submit(self._run, _SHARING, asked, self._sharing_model, deadline)
             return _combine(
@@ -638,6 +714,7 @@ class AsyncFilter:
         self,
         model: AsyncClassifierModel,
         *,
+        mode: FilterMode = "two_checks",
         sharing_model: AsyncClassifierModel | None = None,
         cache: VerdictCache | None = None,
         timeout: float = 60.0,
@@ -647,6 +724,7 @@ class AsyncFilter:
     ) -> None:
         if max_batch_size < 1 or max_batch_chars < 1 or timeout <= 0:
             raise ValueError("timeout, max_batch_size and max_batch_chars must be positive.")
+        self._mode = _checked_mode(mode)
         self._on_error = on_error
         self._model = model
         self._sharing_model = sharing_model or model
@@ -668,6 +746,10 @@ class AsyncFilter:
         if not asked:
             return [_NEVER_STORE for _ in statements]
         deadline = asyncio.get_running_loop().time() + self._timeout
+        if self._mode == "one_request":
+            return _by_rules(
+                statements, refused, await self._run(_RULES, asked, self._model, deadline)
+            )
         sensitivity, sharing = await asyncio.gather(
             self._run(_SENSITIVITY, asked, self._model, deadline),
             self._run(_SHARING, asked, self._sharing_model, deadline),

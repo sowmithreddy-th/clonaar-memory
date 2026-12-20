@@ -5,6 +5,7 @@ import type { ClassifierModel } from './model.js';
 import type { Placement } from './placement.js';
 import { type Relation, relateMany } from './relation.js';
 import { selectRelevant } from './relevance.js';
+import { type RulesVerdict, rulesCheck } from './rules.js';
 import { findSecret } from './secrets.js';
 import { type SensitivityVerdict, sensitivityCheck } from './sensitivity.js';
 import { type SharingVerdict, sharingCheck } from './sharing.js';
@@ -15,17 +16,34 @@ export type PlacementReason =
   | { readonly kind: 'sensitive_category'; readonly category: SensitiveCategory }
   | { readonly kind: 'kept_private'; readonly note?: string }
   | { readonly kind: 'unsure'; readonly check: 'sensitivity' }
-  | { readonly kind: 'check_failed'; readonly check: 'sensitivity' | 'sharing' };
+  | { readonly kind: 'check_failed'; readonly check: 'sensitivity' | 'sharing' | 'rules' }
+  /** The one-request mode placed it private by the written rules. It gives no finer reason. */
+  | { readonly kind: 'by_the_rules' };
 
 export interface PlacementDecision {
   readonly placement: Placement;
   readonly reasons: readonly PlacementReason[];
 }
 
+/**
+ * How statements are placed.
+ *
+ * - `two_checks` (the default): a sensitivity check and a sharing check, each with its own kind of
+ *   reason, each keeping the statement private on its own when it fails or is unsure. The safer
+ *   choice with a small model: with a 4B model on a laptop it shared 6.5% of private facts where
+ *   one request shared 57%.
+ * - `one_request`: the same written rules in one prompt. With a hosted model it was as accurate
+ *   in the study at less than half the cost, and its only reason for keeping a fact private is the
+ *   rules. A failed or unreadable answer still keeps the statement private.
+ */
+export type FilterMode = 'two_checks' | 'one_request';
+
 export interface FilterOptions {
   /** The model that judges statements. */
   readonly model: ClassifierModel;
-  /** A separate model for the sharing check. Defaults to `model`. */
+  /** `two_checks` (the default) or `one_request`. See {@link FilterMode}. */
+  readonly mode?: FilterMode;
+  /** A separate model for the sharing check (`two_checks` only). Defaults to `model`. */
   readonly sharingModel?: ClassifierModel;
   /** Where verdicts are kept between calls. Defaults to no cache. */
   readonly cache?: VerdictCache;
@@ -44,7 +62,7 @@ export interface FilterOptions {
 }
 
 /** Which request failed, for `onError`. */
-export type FilterCheck = 'sensitivity' | 'sharing' | 'relation' | 'relevance';
+export type FilterCheck = 'sensitivity' | 'sharing' | 'rules' | 'relation' | 'relevance';
 
 export interface Filter {
   /** Places one statement about a person. */
@@ -86,6 +104,10 @@ export interface Filter {
  * number, a PIN given with its value, an API key) is refused before any model sees it.
  */
 export function createFilter(options: FilterOptions): Filter {
+  const mode = options.mode ?? 'two_checks';
+  if (mode !== 'two_checks' && mode !== 'one_request') {
+    throw new RangeError('mode must be "two_checks" or "one_request".');
+  }
   const timeoutMs = positiveInteger(options.timeoutMs ?? 60_000, 'timeoutMs');
   const maxBatchSize = positiveInteger(options.maxBatchSize ?? 8, 'maxBatchSize');
   const maxBatchChars = positiveInteger(options.maxBatchChars ?? 6_000, 'maxBatchChars');
@@ -117,6 +139,18 @@ export function createFilter(options: FilterOptions): Filter {
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = call.signal ? AbortSignal.any([call.signal, timeout]) : timeout;
     const shared = { cache: options.cache, signal, maxBatchSize, maxBatchChars };
+
+    if (mode === 'one_request') {
+      const verdicts = await runCheck(rulesCheck, asked, {
+        ...shared,
+        model: options.model,
+        onError: errorsOf('rules'),
+      });
+      let at = 0;
+      return statements.map((_, index) =>
+        refused[index] ? NEVER_STORE : byTheRules(verdicts[at++] ?? { status: 'failed' }),
+      );
+    }
 
     const [sensitivity, sharing] = await Promise.all([
       runCheck(sensitivityCheck, asked, {
@@ -164,6 +198,26 @@ const NEVER_STORE: PlacementDecision = Object.freeze({
   placement: 'never_store',
   reasons: Object.freeze([{ kind: 'never_store' as const }]),
 });
+
+const RULES_FAILED: PlacementDecision = Object.freeze({
+  placement: 'private',
+  reasons: Object.freeze([{ kind: 'check_failed' as const, check: 'rules' as const }]),
+});
+const PRIVATE_BY_RULES: PlacementDecision = Object.freeze({
+  placement: 'private',
+  reasons: Object.freeze([{ kind: 'by_the_rules' as const }]),
+});
+const SHARED: PlacementDecision = Object.freeze({
+  placement: 'shared',
+  reasons: Object.freeze([]),
+});
+
+/** The one-request mode's verdict as a decision. Exported for tests. */
+export function byTheRules(verdict: RulesVerdict | FailedVerdict): PlacementDecision {
+  if (verdict.status === 'failed') return RULES_FAILED;
+  if (verdict.placement === 'never_store') return NEVER_STORE;
+  return verdict.placement === 'shared' ? SHARED : PRIVATE_BY_RULES;
+}
 
 /** Combines the two verdicts. Exported for tests. */
 export function decide(

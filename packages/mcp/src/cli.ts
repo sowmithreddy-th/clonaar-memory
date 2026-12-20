@@ -51,6 +51,9 @@ The model that places each fact:
   --openai[=model]        OpenAI, with the key in OPENAI_API_KEY.
   --anthropic[=model]     Anthropic, with the key in ANTHROPIC_API_KEY.
   --no-model              No model: secrets are still refused, and every other fact is kept private.
+  --one-request           Place each fact in one request with the written rules, not two checks:
+                          as accurate with a hosted model at less than half the cost, far less
+                          safe with a small local one.
   With none of these: OpenAI if OPENAI_API_KEY is set, else Anthropic if ANTHROPIC_API_KEY is set,
   else Ollama if it is running, else no model.
 
@@ -86,12 +89,19 @@ interface Parsed {
   demo: boolean;
   /** Import without asking first. */
   yes: boolean;
+  oneRequest: boolean;
   choice: ModelChoice;
 }
 
 /** Reads the command line. Throws an Error with a sentence for the person when it is wrong. */
 export function parseArgs(args: readonly string[]): Parsed {
-  const parsed: Parsed = { command: 'serve', demo: false, yes: false, choice: { kind: 'auto' } };
+  const parsed: Parsed = {
+    command: 'serve',
+    demo: false,
+    yes: false,
+    oneRequest: false,
+    choice: { kind: 'auto' },
+  };
   const commands = new Set(['serve', 'list', 'export', 'import', 'remove']);
   for (let index = 0; index < args.length; index++) {
     const arg = args[index] as string;
@@ -100,6 +110,7 @@ export function parseArgs(args: readonly string[]): Parsed {
     else if (flag === '--version' || flag === '-v') parsed.command = 'version';
     else if (flag === '--demo') parsed.demo = true;
     else if (flag === '--yes' || flag === '-y') parsed.yes = true;
+    else if (flag === '--one-request') parsed.oneRequest = true;
     else if (flag === '--no-model') parsed.choice = { kind: 'none' };
     else if (flag === '--ollama' || flag === '--openai' || flag === '--anthropic') {
       const kind = flag.slice(2) as 'ollama' | 'openai' | 'anthropic';
@@ -152,6 +163,7 @@ async function modelFilter(parsed: Parsed, io: McpCliIo): Promise<Filter | undef
   io.err(`Placing facts with ${found.label}.`);
   return createFilter({
     model: found.model,
+    mode: parsed.oneRequest ? 'one_request' : 'two_checks',
     // A small model on a laptop processor is slow; a hosted one rarely needs a minute.
     timeoutMs: found.model.name.startsWith('ollama:') ? 300_000 : 60_000,
     onError: (error, check) => {

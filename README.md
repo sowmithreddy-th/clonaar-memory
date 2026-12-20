@@ -80,10 +80,10 @@ missing gate, one fact at a time.
 ## What is in this repository
 
 > **Published today:** `@clonaar/filter` 0.1 on npm (the filter, with OpenAI and Anthropic).
-> **Not yet published:** `@clonaar/tools`, `@clonaar/mcp`, the Python filter and tools, the terminal command and the
-> Ollama, AI SDK and LangChain adapters. They are here on GitHub and reach npm and PyPI with 0.2;
-> until then, run them from a clone ([`examples/memory-tools`](examples/memory-tools) is a complete
-> assistant).
+> **Not yet published:** `@clonaar/tools`, `@clonaar/mcp`, the Python filter and tools, the
+> terminal command, the one-request mode and the Ollama, AI SDK and LangChain adapters. They are
+> here on GitHub and reach npm and PyPI with 0.2; until then, run them from a clone
+> ([`examples/memory-tools`](examples/memory-tools) is a complete assistant).
 
 | Package                                | What it does                                                                                |
 | -------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -134,30 +134,39 @@ pattern check take none. Measured on `gpt-5.4-mini` ([study](benchmarks/paper)):
 
 ### How well it works
 
-2,622 facts it was never tuned on were taken from 300 LongMemEval conversations with Mem0's
-extraction prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against the same written rubric the
-filter's rules come from. 2,284 are scored; on the other 338 the judges disagreed. Three volunteers
-also answered a 300-fact sample and called 84 of them private ([study](benchmarks/paper)):
+**Against people.** Three volunteers read a 300-fact sample and called 84 of the facts private
+([study](benchmarks/paper)). Below, how many of those 84 each method would have shared, beside two
+sets of AI labels on 2,622 facts it was never tuned on (from 300 LongMemEval conversations, through
+Mem0's extraction prompt). GPT-5.4 and Claude Sonnet 5.5 labelled them twice: once following the
+written rules the filter follows, and once with no rules at all, only the setting described.
+Every method used the same model, `gpt-5.4-mini`.
 
-| Method (same model, unseen facts)    | Volunteers' private facts shared | Private facts shared (judges) | Shareable facts held back (judges) |
-| ------------------------------------ | -------------------------------- | ----------------------------- | ---------------------------------- |
-| **`@clonaar/filter`**                | **15 of 84**                     | **8%** (10 of 123)            | **3%** (71 of 2,161)               |
-| The same written rules in one prompt | 8 of 84                          | 8%                            | 3%                                 |
-| One "is this private?" prompt        | 21 of 84                         | 27%                           | 30%                                |
-| No check (share everything)          | 84 of 84                         | 100%                          | 0%                                 |
+| Method                                      | Volunteers' private facts shared | With the rules: private shared / shareable held back | No rules: private shared / shareable held back |
+| ------------------------------------------- | -------------------------------- | ---------------------------------------------------- | ---------------------------------------------- |
+| **`@clonaar/filter`, two checks** (default) | **15 of 84**                     | **8%** (10 of 123) / **3%** (71 of 2,161)            | **46%** (85 of 186) / **3%** (38 of 1,304)     |
+| **`@clonaar/filter`, one request**          | **8 of 84**                      | **8%** (10 of 123) / **3%** (58 of 2,161)            | **19%** (36 of 186) / **1%** (18 of 1,304)     |
+| One "is this private?" prompt               | 21 of 84                         | 27% / 30%                                            | 12% (23 of 186) / 19% (253 of 1,304)           |
+| No check (share everything)                 | 84 of 84                         | 100% / 0%                                            | 100% / 0%                                      |
 
-- **Read it with this caveat.** Because the labels follow the filter's own rubric, we also had the
-  judges label the facts with no rubric at all. On those labels the filter shared 46% of the private
-  facts (85 of 186, mostly spending facts), where one plain prompt shared 12%
-  ([details](benchmarks/paper/data/results/plain-labels.md)).
-- **The written rules do the work, not the two checks.** The rules beat a naive prompt. Put in one
-  prompt, they did as well on the judges' labels, leaked fewer of the volunteers' private facts
-  (8 against 15 of 84, a small sample) and cost less ($0.15 against $0.40 per 1,000 facts).
-- **Why two checks, then?** For what happens around the verdict, not its accuracy: each check gives
-  its own kind of reason (a sensitive category, or a matter people keep quiet, or a fact about
-  someone else), each one failing or being unsure keeps the fact private on its own, and secrets with
-  a fixed shape are caught before any model sees them. If cost matters more to you, a one-request
-  mode with the same rules is on the [roadmap](docs/roadmap.md).
+- **What the gap between the two label sets is.** The labels made with the rules measure whether the
+  filter carries out its written policy; the ones made without them measure what the judges would
+  decide on their own. Most of the difference is exact amounts spent: the rules count what someone
+  bought as shareable, and judges with no rules called many of those amounts private. Whether
+  friends' assistants should hear what you spend is a policy question, and 300 facts from three
+  people are too few to settle it. A larger study, 1,000 facts each rated by five or more
+  people, is the next step ([roadmap](docs/roadmap.md)).
+- **One request matches or beats two checks with a hosted model**, at less than half the cost
+  ($0.15 against $0.40 per 1,000 facts): `createFilter({ model, mode: 'one_request' })`, or
+  `--one-request` on the command line. The written rules do the work. The mode sends the measured
+  rules word for word; only the shape of the JSON reply differs from the study's prompt.
+- **Two checks stay the default because of small models.** With a 4B model on a laptop
+  (`qwen3:4b-instruct-2507-q4_K_M`), one request shared 57% of the private facts (70 of 123)
+  where two checks shared 6.5% (8 of 123), on the labels made with the rules. Two checks also give
+  a finer reason for each private fact (a sensitive category, a matter people keep quiet, a fact
+  about someone else), and each one failing or being unsure keeps the fact private on its own. In
+  both modes, secrets with a fixed shape are caught before any model sees them.
+- **A plain prompt is not safer, only stricter:** it shared fewer private facts on the no-rules
+  labels by holding back a fifth of the shareable ones.
 - **Test your own memory system on the same facts:** `node dataset/run.mjs --url <your system>`
   prints both numbers beside the [leaderboard](dataset#leaderboard).
 

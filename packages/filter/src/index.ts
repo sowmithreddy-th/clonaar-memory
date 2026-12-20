@@ -17,6 +17,7 @@ export {
   createFilter,
   type Filter,
   type FilterCheck,
+  type FilterMode,
   type FilterOptions,
   type PlacementDecision,
   type PlacementReason,
@@ -26,4 +27,5 @@ export { isPlacement, PLACEMENTS, type Placement, stricterPlacement } from './pl
 export { PROMPT_VERSION, SENSITIVITY_PROMPT, SHARING_PROMPT } from './prompts.js';
 export { RELATION_PROMPT, type Relation } from './relation.js';
 export { RELEVANCE_PROMPT } from './relevance.js';
+export { RULES, RULES_PROMPT } from './rules.js';
 export { findSecret, type SecretKind } from './secrets.js';
