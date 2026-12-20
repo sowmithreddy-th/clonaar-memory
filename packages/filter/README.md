@@ -26,8 +26,7 @@ const filter = createFilter({
 (await filter.place('Bank PIN is 4821')).placement; // 'never_store', the model is never asked
 ```
 
-No API key? Use a model on your own computer; see [Ollama](#ollama-no-api-key). To try it without
-writing code, use the [playground](https://sowmithreddy-th.github.io/clonaar-memory/start/playground/).
+No API key? Use a model on your own computer; see [Ollama](#ollama-no-api-key).
 The same filter is also in Python: `pip install clonaar-memory`, then `from clonaar_memory.filter
 import Filter` ([Python guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/python#the-privacy-filter)), from version 0.2;
 until then `pip install ./python` from a clone.

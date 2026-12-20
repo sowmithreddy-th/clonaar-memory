@@ -37,7 +37,6 @@ export default defineConfig({
           items: [
             { label: 'Introduction', slug: 'start/introduction' },
             { label: 'Quick start', slug: 'start/quick-start' },
-            { label: 'Try the filter', slug: 'start/playground' },
             { label: 'How it works', slug: 'start/how-it-works' },
           ],
         },

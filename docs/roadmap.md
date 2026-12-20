@@ -17,8 +17,8 @@ evals. The server from M2 and M3 stays at the `clonaar-memory@0.1.0` tag and is 
 
 | Milestone              | Scope                                                                                                                                                              | Status        |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| M5 — Filter anywhere   | Ollama, Vercel AI SDK and LangChain models; the filter in Python and in the browser; a playground; a no-key example                                                | Built, in 0.2 |
-| M6 — Try it in seconds | A command line tool (`npx @clonaar/filter "…"`), built, in 0.2; a playground that needs no key, next                                                               | In progress   |
+| M5 — Filter anywhere   | Ollama, Vercel AI SDK and LangChain models; the filter in Python and in the browser; a no-key example                                                              | Built, in 0.2 |
+| M6 — Try it in seconds | A command line tool (`npx @clonaar/filter "…"`)                                                                                                                    | Built, in 0.2 |
 | M6b — Memory tools     | `@clonaar/tools`: the tool wording tested with real models, for every provider and MCP, with its evals; ready-made stores in memory and SQLite; the same in Python | Built, in 0.2 |
 | M7 — Integrations      | Ready-made ways to put the filter in front of Mem0 and LangGraph memory                                                                                            | Next          |
 | M7b — One request      | A cheaper mode that runs the same written rules as one prompt: as accurate in the study, at less than half the cost                                                | Next          |

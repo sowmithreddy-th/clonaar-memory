@@ -6,7 +6,6 @@
 <p align="center"><b>Open-source tools that let an AI assistant use what the people in your life chose to share, and keep everything else private.</b></p>
 
 <p align="center">
-  <a href="https://sowmithreddy-th.github.io/clonaar-memory/start/playground/"><b>Try the filter in your browser</b></a> (your own key, or Ollama) ·
   <a href="#the-filter">The filter</a> ·
   <a href="#the-memory-tools">The memory tools</a> ·
   <a href="benchmarks/tools">Tool evals</a> ·
@@ -114,9 +113,8 @@ Each batch of up to eight facts takes two model calls, run at the same time; sec
 pattern check take none. Measured on `gpt-5.4-mini` ([study](benchmarks/paper)): about $0.40 per
 1,000 facts and about a second per batch.
 
-- **Try it without code** on the [playground](https://sowmithreddy-th.github.io/clonaar-memory/start/playground/)
-  (bring your own API key, or use Ollama on your computer),
-  or, from version 0.2, from a terminal: `npx @clonaar/filter "Is quietly looking for a new job"`.
+- **Try it without code** from a terminal, from version 0.2:
+  `npx @clonaar/filter "Is quietly looking for a new job"`.
 - **Any model:** OpenAI, Anthropic, the [Vercel AI SDK](packages/filter#vercel-ai-sdk) (Google,
   Mistral and more), [LangChain](packages/filter#langchain), any OpenAI-compatible API through
   `baseURL`, or a free model on your own computer through Ollama ([example](examples/filter-only)).

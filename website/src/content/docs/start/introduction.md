@@ -61,4 +61,3 @@ lives in Mem0, Zep, LangGraph or your own database.
 
 - [Quick start](../quick-start/): place your first facts, then give a model the tools.
 - [How it works](../how-it-works/): placements, asking about people, and what is left to your app.
-- [Try the filter](../playground/): type facts and see each one placed, in your browser.
