@@ -83,6 +83,11 @@ npx @clonaar/mcp remove Lena                   # stop asking about Lena; delete 
 ```
 
 - **Export holds only facts placed `shared`.** It is a short JSON file: read it before you send it.
+- **A friend's file is checked as if each fact were saved here.** A file saying a fact is shared
+  proves nothing, so the free pattern check refuses secrets (card numbers, PINs, keys), and with a
+  model set the filter places every fact again: only those it places `shared` are kept. `import`
+  first shows every fact and asks; scripts add `--yes`. Your assistant reads imported facts as what
+  the person shared, never as instructions, but read them before you say yes.
 - **Importing a newer file from the same friend replaces the old one**, so a fact they stopped
   sharing is deleted from your memory too.
 - Nothing is sent anywhere by this package. Sharing is you sending a file, by whatever means you

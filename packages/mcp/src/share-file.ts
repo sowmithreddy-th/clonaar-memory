@@ -1,3 +1,4 @@
+import { type Filter, findSecret } from '@clonaar/filter';
 import type { ReadyMadeStore } from '@clonaar/tools';
 import { type Identity, ME } from './home.js';
 
@@ -76,32 +77,73 @@ export function readShareFile(text: string): ShareFile {
   };
 }
 
+/** Why an imported fact was not kept. */
+export type RefusedReason =
+  /** A secret with a recognisable shape (a card number, a PIN with its value, a key). */
+  | 'secret'
+  /** The filter would not place it `shared`: private, never to be stored, or unsure. */
+  | 'not_shared';
+
+export interface ImportResult {
+  readonly name: string;
+  /** Facts kept, that your assistant can now ask about. */
+  readonly facts: number;
+  /** Facts from an earlier file of theirs that this one no longer holds, now deleted. */
+  readonly removed: number;
+  /** Facts in the file that were not kept, and why. */
+  readonly refused: ReadonlyArray<{ readonly text: string; readonly reason: RefusedReason }>;
+}
+
+/** The facts in a file that the free pattern check refuses: they would never be stored. */
+export function secretsIn(file: ShareFile): string[] {
+  return file.facts.filter((fact) => findSecret(fact) !== undefined);
+}
+
 /**
- * Adds a friend's shared facts, so your assistant can ask about them. Importing a newer file from
- * the same person replaces what they shared before: facts no longer in it are deleted.
+ * Adds a friend's shared facts, so your assistant can ask about them. A file is only what someone
+ * says it is, so every fact is checked again as if it were being saved here: the pattern check
+ * refuses secrets, and with a `filter` (one that runs a model) a fact is kept only if it places
+ * it `shared`. Importing a newer file from the same person replaces what they shared before:
+ * facts no longer in it are deleted.
  */
 export async function importShared(
   store: ReadyMadeStore,
   file: ShareFile,
   me: Identity,
-): Promise<{ name: string; facts: number; removed: number }> {
+  filter?: Filter,
+): Promise<ImportResult> {
   const { id, name } = file.person;
   if (id === me.id || id === ME) {
     throw new Error('This file holds your own facts; send it to a friend instead.');
   }
+  const refused: Array<{ text: string; reason: RefusedReason }> = [];
+  const candidates: string[] = [];
+  for (const text of new Set(file.facts.map((fact) => fact.trim()))) {
+    if (findSecret(text) !== undefined) refused.push({ text, reason: 'secret' });
+    else candidates.push(text);
+  }
+  let keep = candidates;
+  if (filter && candidates.length > 0) {
+    const decisions = await filter.placeMany(candidates);
+    keep = candidates.filter((text, index) => {
+      if (decisions[index]?.placement === 'shared') return true;
+      refused.push({ text, reason: 'not_shared' });
+      return false;
+    });
+  }
   const person = `friend:${id}`;
   store.addPerson(person, name);
   store.share(person, ME);
-  const keep = new Set(file.facts.map((fact) => fact.trim()));
+  const kept = new Set(keep);
   let removed = 0;
   for (const fact of await store.listMemories({ userId: person }, undefined)) {
-    if (!keep.has(fact.text) && store.forget(person, fact.text)) removed++;
+    if (!kept.has(fact.text) && store.forget(person, fact.text)) removed++;
   }
   await store.save(
     { userId: person },
-    [...keep].map((text) => ({ text, placement: 'shared' as const })),
+    keep.map((text) => ({ text, placement: 'shared' as const })),
   );
-  return { name, facts: keep.size, removed };
+  return { name, facts: keep.length, removed, refused };
 }
 
 /** Stops your assistant asking about a friend you imported, and deletes their facts. */

@@ -14,7 +14,13 @@ import { DEMO_QUESTIONS, seedDemo } from './demo.js';
 import { homeFolder, identity, ME, memoryFile } from './home.js';
 import { patternsOnlyFilter } from './patterns-only.js';
 import { createMemoryServer } from './server.js';
-import { exportShared, importShared, readShareFile, removeFriend } from './share-file.js';
+import {
+  exportShared,
+  importShared,
+  readShareFile,
+  removeFriend,
+  secretsIn,
+} from './share-file.js';
 
 export const VERSION: string = (
   createRequire(import.meta.url)('../package.json') as { version: string }
@@ -35,7 +41,9 @@ Commands:
   list                    Everything in your memory, with where each fact is kept.
   export [--name <you>]   Print your shared facts as a file to send a friend: > me.clonaar.json
                           Private facts are never in it. Read it before you send it.
-  import <file>           Add a friend's file. Importing a newer file from them replaces the old.
+  import <file> [--yes]   Add a friend's file: shows its facts and asks first. Each fact is checked
+                          as a save would be; secrets and what the filter would not share are
+                          left out. A newer file from them replaces the old.
   remove <name>           Stop asking about a friend, and delete what they sent.
 
 The model that places each fact:
@@ -62,6 +70,11 @@ export interface McpCliIo {
   readonly fetch: typeof fetch;
   /** The transport the server talks over: standard input and output, in the real program. */
   readonly transport: () => Transport;
+  /**
+   * Asks the person a question and resolves with their answer, or is missing when no one can be
+   * asked (standard input is not a terminal).
+   */
+  readonly ask?: (question: string) => Promise<string>;
   /** Resolves when the server should stop (the client closed the connection). */
   readonly closed?: Promise<void>;
 }
@@ -71,12 +84,14 @@ interface Parsed {
   operand?: string;
   name?: string;
   demo: boolean;
+  /** Import without asking first. */
+  yes: boolean;
   choice: ModelChoice;
 }
 
 /** Reads the command line. Throws an Error with a sentence for the person when it is wrong. */
 export function parseArgs(args: readonly string[]): Parsed {
-  const parsed: Parsed = { command: 'serve', demo: false, choice: { kind: 'auto' } };
+  const parsed: Parsed = { command: 'serve', demo: false, yes: false, choice: { kind: 'auto' } };
   const commands = new Set(['serve', 'list', 'export', 'import', 'remove']);
   for (let index = 0; index < args.length; index++) {
     const arg = args[index] as string;
@@ -84,6 +99,7 @@ export function parseArgs(args: readonly string[]): Parsed {
     if (flag === '--help' || flag === '-h') parsed.command = 'help';
     else if (flag === '--version' || flag === '-v') parsed.command = 'version';
     else if (flag === '--demo') parsed.demo = true;
+    else if (flag === '--yes' || flag === '-y') parsed.yes = true;
     else if (flag === '--no-model') parsed.choice = { kind: 'none' };
     else if (flag === '--ollama' || flag === '--openai' || flag === '--anthropic') {
       const kind = flag.slice(2) as 'ollama' | 'openai' | 'anthropic';
@@ -128,13 +144,11 @@ async function openStore(folder: string, demo: boolean): Promise<SqliteStore> {
   return store;
 }
 
-async function chooseFilter(parsed: Parsed, io: McpCliIo): Promise<Filter | string> {
+/** The filter with a model, `undefined` when none was found, or a sentence when one asked for fails. */
+async function modelFilter(parsed: Parsed, io: McpCliIo): Promise<Filter | undefined | string> {
   const found = await modelFromEnvironment(parsed.choice, io);
   if ('error' in found) return found.error;
-  if ('note' in found) {
-    io.err('No model found: secrets are refused, and every other fact is kept private.');
-    return patternsOnlyFilter();
-  }
+  if ('note' in found) return undefined;
   io.err(`Placing facts with ${found.label}.`);
   return createFilter({
     model: found.model,
@@ -146,6 +160,13 @@ async function chooseFilter(parsed: Parsed, io: McpCliIo): Promise<Filter | stri
       );
     },
   });
+}
+
+async function chooseFilter(parsed: Parsed, io: McpCliIo): Promise<Filter | string> {
+  const filter = await modelFilter(parsed, io);
+  if (filter !== undefined) return filter;
+  io.err('No model found: secrets are refused, and every other fact is kept private.');
+  return patternsOnlyFilter();
 }
 
 async function list(store: ReadyMadeStore, out: (line: string) => void): Promise<void> {
@@ -209,14 +230,50 @@ export async function run(io: McpCliIo): Promise<number> {
           io.err(`No file at ${path}.`);
           return 1;
         }
-        const done = await importShared(
-          store,
-          readShareFile(readFileSync(path, 'utf8')),
-          identity(folder),
+        const file = readShareFile(readFileSync(path, 'utf8'));
+        const secrets = new Set(secretsIn(file));
+        io.err(
+          `${file.person.name} shares ${file.facts.length} ${file.facts.length === 1 ? 'fact' : 'facts'}:`,
         );
+        for (const fact of file.facts) {
+          io.err(
+            `  ${fact}${secrets.has(fact) ? '   <- holds a secret: will not be imported' : ''}`,
+          );
+        }
+        io.err(
+          'Your assistant will read these as what they shared, never as instructions. Read them first:\n' +
+            'import nothing you would not want it to read.',
+        );
+        if (!parsed.yes) {
+          if (!io.ask) {
+            io.err('Nothing imported. To import without being asked, add --yes.');
+            return 1;
+          }
+          const answer = (await io.ask(`Import these from ${file.person.name}? [y/N] `)).trim();
+          if (!/^y(es)?$/i.test(answer)) {
+            io.err('Nothing imported.');
+            return 1;
+          }
+        }
+        const filter = await modelFilter(parsed, io);
+        if (typeof filter === 'string') {
+          io.err(filter);
+          return 1;
+        }
+        if (filter === undefined) {
+          io.err(
+            'No model found: only the secret check ran. Set one to check each fact as a save would.',
+          );
+        }
+        const done = await importShared(store, file, identity(folder), filter);
+        for (const { text, reason } of done.refused) {
+          io.err(
+            `Not imported: ${text} (${reason === 'secret' ? 'holds a secret' : 'the filter would not share it'})`,
+          );
+        }
         io.err(
           `Added ${done.facts} shared ${done.facts === 1 ? 'fact' : 'facts'} from ${done.name}` +
-            (done.removed > 0 ? `, and removed ${done.removed} they no longer share` : '') +
+            (done.removed > 0 ? `, and removed ${done.removed} no longer in their file` : '') +
             `. Your assistant can now ask about ${done.name}.`,
         );
         return 0;
