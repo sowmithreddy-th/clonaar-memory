@@ -9,7 +9,7 @@
     "start": "node dist/run.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.20.0",
+    "@anthropic-ai/sdk": "1.22.0",
     "@clonaar/tools": "workspace:*",
     "openai": "7.73.0"
   }
