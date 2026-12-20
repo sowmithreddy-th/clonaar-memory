@@ -211,6 +211,10 @@ export function createSqliteStore(options: SqliteStoreOptions): SqliteStore {
       return transaction(() => {
         const key = ensure(userId);
         return toSave.map((fact): SaveOutcome => {
+          const removed =
+            fact.replaces === undefined
+              ? 0
+              : Number(sql.forget.run(key, sameText(fact.replaces)).changes);
           const { changes } = sql.save.run(
             key,
             fact.text,
@@ -218,7 +222,10 @@ export function createSqliteStore(options: SqliteStoreOptions): SqliteStore {
             fact.placement,
             savedAt,
           );
-          return Number(changes) > 0 ? { status: 'stored' } : { status: 'already' };
+          if (Number(changes) === 0) return { status: 'already' };
+          return removed > 0
+            ? { status: 'stored', replaced: fact.replaces as string }
+            : { status: 'stored' };
         });
       });
     },

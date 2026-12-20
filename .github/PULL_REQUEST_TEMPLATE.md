@@ -11,4 +11,4 @@
 - [ ] `pnpm build`, `pnpm test` and `pnpm lint` pass
 - [ ] A changeset is added if a published package changed
 - [ ] Tests and examples use invented people only
-- [ ] I agree to the [Contributor License Agreement](../CLA.md)
+- [ ] Every commit is signed off (`git commit -s`), per the [Developer Certificate of Origin](../DCO.md)

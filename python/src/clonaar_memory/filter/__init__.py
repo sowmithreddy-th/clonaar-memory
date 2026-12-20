@@ -19,6 +19,7 @@ from ._filter import (
     MemoryVerdictCache,
     PlacementDecision,
     PlacementReason,
+    Relation,
     VerdictCache,
     decide,
     verdict_key,
@@ -34,6 +35,7 @@ from ._models import (
 )
 from ._prompts import (
     PROMPT_VERSION,
+    RELATION_PROMPT,
     RELEVANCE_PROMPT,
     SENSITIVE_CATEGORIES,
     SENSITIVITY_PROMPT,
@@ -43,6 +45,7 @@ from ._secrets import SecretKind, find_secret
 
 __all__ = [
     "PROMPT_VERSION",
+    "RELATION_PROMPT",
     "RELEVANCE_PROMPT",
     "SENSITIVE_CATEGORIES",
     "SENSITIVITY_PROMPT",
@@ -60,6 +63,7 @@ __all__ = [
     "OpenAICompatibleModel",
     "PlacementDecision",
     "PlacementReason",
+    "Relation",
     "SecretKind",
     "VerdictCache",
     "decide",

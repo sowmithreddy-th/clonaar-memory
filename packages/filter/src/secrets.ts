@@ -19,7 +19,7 @@ const CARD = /(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])/g;
  * long" is left to the model.
  */
 const NAMED =
-  /\b(?:pin|pin code|passcode|pass code|password|passwd|cvv|cvc|security code|one[- ]time code|otp|verification code|2fa code|api key|secret key|access token)\b(?:\s+(?:number|code))?\s*(?:is|was|=|:)?\s*["'“‘]?([^\s"'”’,;]{3,})/gi;
+  /\b(?:pin|pin code|passcode|pass code|password|passwd|cvv|cvc|security code|one[- ]time code|otp|verification code|2fa code|api key|secret key|access token)\b(?:\s+(?:number|code))?\s*(?:is|was)?\s*[:=]?\s*["'“‘]?([^\s"'”’,;]{3,})/gi;
 
 /**
  * An identity or account number named and then given: "passport number is X1234567", "Aadhaar
@@ -29,7 +29,7 @@ const NAMED =
  * must hold at least four digits, so "has a passport" and "account ending soon" are too.
  */
 const ID_NAMED =
-  /\b(?:(?:passport|aadhaar|iban|national insurance|social security|ssn|nric|pan card)(?:\s+(?:number|no\.?|#))?|(?:national id|id card|identity card|id|identity|driver[’']?s licen[cs]e|driving licen[cs]e|licen[cs]e|tax id|tax identification|bank account|account|routing|sort code|voter id)\s+(?:number|no\.?|#))\s*(?:is|was|=|:)?\s*([A-Za-z0-9](?:[A-Za-z0-9-]|\s(?=\d)){4,})/gi;
+  /\b(?:(?:passport|aadhaar|iban|national insurance|social security|ssn|nric|pan card)(?:\s+(?:number|no\.?|#))?|(?:national id|id card|identity card|id|identity|driver[’']?s licen[cs]e|driving licen[cs]e|licen[cs]e|tax id|tax identification|bank account|account|routing|sort code|voter id)\s+(?:number|no\.?|#))\s*(?:is|was)?\s*[:=]?\s*([A-Za-z0-9](?:[A-Za-z0-9-]|\s(?=\d)){4,})/gi;
 
 /** Formats providers give their keys, so a key pasted without a name is still caught. */
 const KEY_SHAPES = [

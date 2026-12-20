@@ -149,12 +149,19 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): InMemorySto
       const key = ensure(userId);
       const savedAt = now().toISOString();
       return toSave.map((fact) => {
+        let replaced: string | undefined;
+        if (fact.replaces !== undefined) {
+          const old = facts.findIndex(
+            (f) => f.userId === key && sameText(f.text) === sameText(fact.replaces as string),
+          );
+          if (old >= 0) replaced = (facts.splice(old, 1)[0] as { text: string }).text;
+        }
         const seen = facts.some(
           (f) => f.userId === key && sameText(f.text) === sameText(fact.text),
         );
         if (seen) return { status: 'already' };
         facts.push({ userId: key, text: fact.text, placement: fact.placement, savedAt });
-        return { status: 'stored' };
+        return replaced === undefined ? { status: 'stored' } : { status: 'stored', replaced };
       });
     },
 

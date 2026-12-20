@@ -50,7 +50,7 @@ h1 { position: relative; margin: 26px 0 0; font-size: 52px; line-height: 1.08; f
 h1 span { color: ${t.accent}; }
 </style></head><body><div class="rings"></div>
 <div class="brand">${logo('#C4553A')}<span>Clonaar Memory</span></div>
-<h1>Your AI knows you.<br><span>Now it can know your people.</span></h1>
+<h1>Your AI knows you.<br><span>And what your people chose to share.</span></h1>
 </body></html>`;
 }
 
@@ -71,7 +71,7 @@ h1 span { color: ${t.accent}; }
 p { position: relative; margin: 32px 0 0; font-size: 26px; color: ${t.muted}; }
 </style></head><body><div class="rings"></div>
 <div class="brand">${logo('#C4553A')}<span>Clonaar Memory</span></div>
-<h1>Your AI knows you.<br><span>Now it can know your people.</span></h1>
+<h1>Your AI knows you.<br><span>And what your people chose to share.</span></h1>
 <p>Shared memory for AI assistants · open source</p>
 </body></html>`;
 }

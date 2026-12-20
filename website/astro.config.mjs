@@ -16,7 +16,7 @@ export default defineConfig({
     starlight({
       title: 'Clonaar Memory',
       description:
-        'Your AI knows you. Clonaar Memory lets it know your people: it draws on what your family and friends chose to share to plan, decide and get things right for each of them, while their private facts stay private.',
+        'Your AI knows you. Clonaar Memory lets it also draw on what your people chose to share, to plan, decide and get things right for each of them, while their private facts stay private.',
       logo: { src: './src/assets/logo.svg' },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: repository }],

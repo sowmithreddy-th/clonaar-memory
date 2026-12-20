@@ -198,13 +198,13 @@ await server.connect(new StdioServerTransport());
 Each tool is turned on by one function in `store`. Write only the ones your app can do: a tool
 whose function is missing is not offered to the model, and is not mentioned in `tools.instructions`.
 
-| Function       | Turns on             | Called when                                                                 | Receives                                                                           | Returns                                                                                                                                                                                                                                        |
-| -------------- | -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `save`         | `save_memories`      | The user shares a lasting fact about themselves, even in passing            | The facts the filter let through, each with `placement`: `'shared'` or `'private'` | One outcome per fact, in order: `{ status: 'stored' }`, `{ status: 'stored', replaced: 'old fact' }` or `{ status: 'already' }`                                                                                                                |
-| `recall`       | `recall_my_memories` | A plan, recommendation or choice depends on the user                        | The user's request, in the model's words                                           | The user's facts that bear on it, most relevant first: `{ text, placement, savedAt? }`                                                                                                                                                         |
-| `findPeople`   | `ask_about_people`   | The answer depends on people the user knows: a gift, a meal, a trip, advice | The names as the user gave them, at most `maxPeople` (6)                           | One answer per name, in order: `{ status: 'found', id, name, shared }` with every fact that person shared with this user, `{ status: 'not_available' }` for any reason at all, or `{ status: 'unchecked' }` if your database could not be read |
-| `listPeople`   | `list_people`        | The user asks who they can ask about                                        | Nothing                                                                            | `[{ id, name }]`                                                                                                                                                                                                                               |
-| `listMemories` | `list_my_memories`   | The user asks what is kept about them                                       | `'shared'`, `'private'` or `undefined` for both                                    | `[{ text, placement, savedAt? }]`, newest first                                                                                                                                                                                                |
+| Function       | Turns on             | Called when                                                                 | Receives                                                                                                 | Returns                                                                                                                                                                                                                                        |
+| -------------- | -------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `save`         | `save_memories`      | The user shares a lasting fact about themselves, even in passing            | The facts the filter let through, each with `placement` (`'shared'` or `'private'`) and maybe `replaces` | One outcome per fact, in order: `{ status: 'stored' }`, `{ status: 'stored', replaced: 'old fact' }` or `{ status: 'already' }`                                                                                                                |
+| `recall`       | `recall_my_memories` | A plan, recommendation or choice depends on the user                        | The user's request, in the model's words                                                                 | The user's facts that bear on it, most relevant first: `{ text, placement, savedAt? }`                                                                                                                                                         |
+| `findPeople`   | `ask_about_people`   | The answer depends on people the user knows: a gift, a meal, a trip, advice | The names as the user gave them, at most `maxPeople` (6)                                                 | One answer per name, in order: `{ status: 'found', id, name, shared }` with every fact that person shared with this user, `{ status: 'not_available' }` for any reason at all, or `{ status: 'unchecked' }` if your database could not be read |
+| `listPeople`   | `list_people`        | The user asks who they can ask about                                        | Nothing                                                                                                  | `[{ id, name }]`                                                                                                                                                                                                                               |
+| `listMemories` | `list_my_memories`   | The user asks what is kept about them                                       | `'shared'`, `'private'` or `undefined` for both                                                          | `[{ text, placement, savedAt? }]`, newest first                                                                                                                                                                                                |
 
 The full types are `MemoryStore`, `SaveOutcome`, `OwnFact` and `PersonLookup`, exported from the
 package. `save` and `findPeople` must return exactly one answer per item; if they do not, the call
@@ -244,7 +244,8 @@ For each person named, in order:
 ```
 
 - **Only what bears on the question.** With a filter, a model reads each person's shared facts
-  against the question and keeps at most 5 (`maxFacts`): "a birthday present" shares no words with
+  against the question and keeps the first 5 that bear on it (`maxFacts`), in your store's order
+  (the ready-made stores: newest first): "a birthday present" shares no words with
   "loves gardening", and still finds it. If that check fails, nothing is sent and the result says
   the person could not be checked.
 - **The rules travel with the facts.** `how_to_answer` tells the model to give what was shared as
@@ -256,10 +257,14 @@ For each person named, in order:
 
 ## What these tools do not do
 
-- The tools keep nothing themselves; the store does. Updates ("moved to Denver" replacing "lives in
-  Chicago") and deletion are its job. The ready-made stores catch repeats; the save description tells
-  the model that the app sets an earlier fact aside, so return `{ status: 'already' }` or
-  `{ status: 'stored', replaced }` when yours does.
+- The tools keep nothing themselves; the store does. With a filter and `listMemories`, every save
+  is compared with the user's 100 newest facts (one more model call): a repeat is not saved again,
+  and a fact that changes an earlier one ("Moved to Denver" after "Lives in Chicago") reaches `save`
+  with `replaces: 'Lives in Chicago'`. Remove that fact and return `{ status: 'stored', replaced }`;
+  the ready-made stores do. If the comparison fails, the fact is saved as it is and nothing is
+  removed. Deleting facts is your app's job.
+- Each person's shared facts go to the model in one request; with thousands of them, give
+  `findPeople` a limit or your own search first.
 - Without a filter every fact is saved private, and `ask_about_people` sends each person's first
   `maxFacts` facts in your store's order.
 - The filter is not perfect ([measured](../../benchmarks/paper)). Do not make it the only guard for

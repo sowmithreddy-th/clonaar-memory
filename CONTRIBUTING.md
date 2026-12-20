@@ -10,10 +10,16 @@ request needs before it can be merged.
 - Security problems must not be reported in public issues. See [SECURITY.md](SECURITY.md).
 - All participants are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Contributor License Agreement
+## Sign your commits
 
-Contributions require agreeing to the [Contributor License Agreement](CLA.md). You will be asked to agree
-on your first pull request. You keep the copyright to your contribution.
+Every commit carries a sign-off, the [Developer Certificate of Origin](DCO.md): a line saying you wrote
+the change, or have the right to submit it, under the project's license. `git commit -s` adds it:
+
+```text
+Signed-off-by: Your Name <you@example.com>
+```
+
+You keep the copyright to your contribution, and it is licensed under Apache-2.0, like the rest.
 
 ## Setup
 
@@ -90,4 +96,4 @@ These are not up for debate in individual pull requests:
 
 ## Licensing of contributions
 
-All contributions are licensed under the Apache License 2.0.
+All contributions are licensed under the Apache License 2.0, the license they are made under (inbound = outbound).

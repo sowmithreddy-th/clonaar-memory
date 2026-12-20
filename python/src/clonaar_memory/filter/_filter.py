@@ -22,6 +22,7 @@ from typing import Any, Literal, Protocol, TypeAlias
 from ._models import AsyncClassifierModel, ClassifierModel
 from ._prompts import (
     PROMPT_VERSION,
+    RELATION_PROMPT,
     RELEVANCE_PROMPT,
     SENSITIVE_CATEGORIES,
     SENSITIVITY_PROMPT,
@@ -138,6 +139,58 @@ def _parse_numbered(text: str, count: int) -> list[dict[str, Any]] | None:
 
 def _number(statements: Sequence[str]) -> str:
     return "\n\n".join(f"[{index + 1}] {statement}" for index, statement in enumerate(statements))
+
+
+# --- How new facts relate to earlier ones ------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Relation:
+    """How a new fact relates to the person's earlier ones. ``same``: it says what earlier fact
+    ``earlier`` says. ``updates``: it changes that fact, which it replaces. ``separate``:
+    anything else, including any failure or doubt, so a true fact is never lost by mistake."""
+
+    relation: Literal["same", "updates", "separate"]
+    earlier: int | None = None
+
+
+_SEPARATE = Relation("separate")
+
+
+def _relation_request(statements: Sequence[str], earlier: Sequence[str]) -> str:
+    def one_line(text: str) -> str:
+        return re.sub(r"\s+", " ", text).strip()
+
+    lines = [f"EARLIER {index + 1}: {one_line(text)}" for index, text in enumerate(earlier)]
+    lines.append("")
+    lines += [f"NEW {index + 1}: {one_line(text)}" for index, text in enumerate(statements)]
+    return "\n".join(lines)
+
+
+def _read_relations(reply: str, count: int, earlier: int) -> list[Relation]:
+    results = (_parse_object(reply) or {}).get("results")
+    if not isinstance(results, list):
+        return [_SEPARATE] * count
+    out: list[Relation] = []
+    for index in range(count):
+        entry = next(
+            (r for r in results if isinstance(r, dict) and r.get("new") == index + 1),
+            results[index] if index < len(results) else None,
+        )
+        relation = entry.get("relation") if isinstance(entry, dict) else None
+        number = entry.get("earlier") if isinstance(entry, dict) else None
+        if isinstance(number, float) and number.is_integer():
+            number = int(number)
+        if (
+            relation in ("same", "updates")
+            and isinstance(number, int)
+            and not isinstance(number, bool)
+            and 1 <= number <= earlier
+        ):
+            out.append(Relation(relation, number - 1))
+        else:
+            out.append(_SEPARATE)
+    return out
 
 
 # --- Which shared facts bear on a question -----------------------------------------------------
@@ -477,6 +530,24 @@ class Filter:
             _record(check, plan, batch, verdicts, self._cache)
         return plan.results
 
+    def relate_many(self, statements: Sequence[str], earlier: Sequence[str]) -> list[Relation]:
+        """How each of ``statements`` relates to the person's ``earlier`` facts, in one request:
+        ``same`` as one, ``updates`` one, or ``separate``. Any failure or doubt is
+        ``separate``."""
+        if not statements or not earlier:
+            return [_SEPARATE] * len(statements)
+        pool = ThreadPoolExecutor(max_workers=1)
+        try:
+            future = pool.submit(
+                self._model.complete, RELATION_PROMPT, _relation_request(statements, earlier)
+            )
+            reply = future.result(timeout=self._timeout)
+        except Exception:
+            return [_SEPARATE] * len(statements)
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+        return _read_relations(reply, len(statements), len(earlier))
+
     def select_relevant(
         self, question: str, facts: Sequence[str], max_facts: int
     ) -> list[int] | None:
@@ -569,6 +640,21 @@ class AsyncFilter:
                     verdicts = [(single or [_FAILED])[0] for single in singles]
             _record(check, plan, batch, verdicts, self._cache)
         return plan.results
+
+    async def relate_many(
+        self, statements: Sequence[str], earlier: Sequence[str]
+    ) -> list[Relation]:
+        """The async version of ``Filter.relate_many``."""
+        if not statements or not earlier:
+            return [_SEPARATE] * len(statements)
+        try:
+            reply = await asyncio.wait_for(
+                self._model.complete(RELATION_PROMPT, _relation_request(statements, earlier)),
+                self._timeout,
+            )
+        except Exception:
+            return [_SEPARATE] * len(statements)
+        return _read_relations(reply, len(statements), len(earlier))
 
     async def select_relevant(
         self, question: str, facts: Sequence[str], max_facts: int

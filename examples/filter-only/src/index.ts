@@ -17,8 +17,8 @@ const facts = process.argv.slice(2).length
   : [
       'Loves thriller movies',
       'Is paying off a car loan',
-      'Is interviewing at other companies',
-      'Has a dog named Biscuit',
+      'Is quietly looking for a new job',
+      'Is learning the cello',
       'Bank PIN is 4821',
     ];
 

@@ -8,34 +8,6 @@ assistants are only told what is meant for them.
 
 ## Try it in a minute
 
-From a terminal, with nothing to install (new in version 0.2):
-
-```sh
-npx @clonaar/filter "Loves thriller movies" "Is interviewing at other companies" "Bank PIN is 4821"
-```
-
-```text
-  shared      Loves thriller movies
-  private     Is interviewing at other companies  (job search)
-  never_store Bank PIN is 4821  (must never be stored)
-```
-
-It uses OpenAI when `OPENAI_API_KEY` is set, else Anthropic when `ANTHROPIC_API_KEY` is set,
-else a model on this computer through [Ollama](https://ollama.com), so no key and nothing leaves the
-machine. `--openai`, `--anthropic` and `--ollama` choose one. Another provider with an
-OpenAI-compatible API, such as Google Gemini, Groq, OpenRouter, Mistral or DeepSeek, takes its
-address, the model's name and its key in `CLONAAR_MODEL_API_KEY`:
-
-```sh
-CLONAAR_MODEL_API_KEY=<your key> npx @clonaar/filter --openai <model name> \
-  --base-url https://generativelanguage.googleapis.com/v1beta/openai/ "Is interviewing at other companies"
-```
-
-Add `--json` for scripts,
-or pipe in one fact a line; `--help` lists the rest.
-
-In your code:
-
 ```sh
 npm install @clonaar/filter openai
 ```
@@ -57,15 +29,44 @@ const filter = createFilter({
 No API key? Use a model on your own computer; see [Ollama](#ollama-no-api-key). To try it without
 writing code, use the [playground](https://sowmithreddy-th.github.io/clonaar-memory/start/playground/).
 The same filter is also in Python: `pip install clonaar-memory`, then `from clonaar_memory.filter
-import Filter` ([Python guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/python#the-privacy-filter)).
+import Filter` ([Python guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/python#the-privacy-filter)), from version 0.2;
+until then `pip install ./python` from a clone.
+
+### From a terminal (version 0.2, coming soon)
+
+With nothing to install:
+
+```sh
+npx @clonaar/filter "Loves thriller movies" "Is quietly looking for a new job" "Bank PIN is 4821"
+```
+
+```text
+  shared      Loves thriller movies
+  private     Is quietly looking for a new job  (job search)
+  never_store Bank PIN is 4821  (must never be stored)
+```
+
+It uses OpenAI when `OPENAI_API_KEY` is set, else Anthropic when `ANTHROPIC_API_KEY` is set,
+else a model on this computer through [Ollama](https://ollama.com), so no key and nothing leaves the
+machine. `--openai`, `--anthropic` and `--ollama` choose one. Another provider with an
+OpenAI-compatible API, such as Google Gemini, Groq, OpenRouter, Mistral or DeepSeek, takes its
+address, the model's name and its key in `CLONAAR_MODEL_API_KEY`:
+
+```sh
+CLONAAR_MODEL_API_KEY=<your key> npx @clonaar/filter --openai <model name> \
+  --base-url https://generativelanguage.googleapis.com/v1beta/openai/ "Is quietly looking for a new job"
+```
+
+Add `--json` for scripts,
+or pipe in one fact a line; `--help` lists the rest.
 
 ## Placements
 
-| Placement     | Meaning                                    | Example                     |
-| ------------- | ------------------------------------------ | --------------------------- |
-| `shared`      | The people they share with may be told it  | "Loves gardening"           |
-| `private`     | Only the person's own assistant may use it | "Is interviewing elsewhere" |
-| `never_store` | It must not be kept at all                 | "Bank PIN is 4821"          |
+| Placement     | Meaning                                    | Example                    |
+| ------------- | ------------------------------------------ | -------------------------- |
+| `shared`      | The people they share with may be told it  | "Loves gardening"          |
+| `private`     | Only the person's own assistant may use it | "Is looking for a new job" |
+| `never_store` | It must not be kept at all                 | "Bank PIN is 4821"         |
 
 ## Usage
 
@@ -79,7 +80,7 @@ const filter = createFilter({
   cache: new MemoryVerdictCache(),
 });
 
-const decision = await filter.place('Is interviewing at other companies');
+const decision = await filter.place('Is quietly looking for a new job');
 // { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
 ```
 
@@ -153,12 +154,17 @@ const filter = createFilter({
 #### Before saving to your own memory
 
 The filter does not store anything; it decides. Put it in front of whatever memory you already keep
-(Mem0, Zep, a database) and save each fact with its placement:
+(Mem0, Zep, a database) and save each fact with its placement. With Mem0, pass `infer: false`, so it
+keeps the fact as it was placed instead of extracting new facts from it:
 
 ```ts
 const [decision] = await filter.placeMany([fact]);
 if (decision.placement !== 'never_store') {
-  await memory.add(fact, { userId, metadata: { shareable: decision.placement === 'shared' } });
+  await memory.add(fact, {
+    userId,
+    infer: false,
+    metadata: { shareable: decision.placement === 'shared' },
+  });
 }
 ```
 
@@ -171,7 +177,7 @@ Two checks run on every statement:
 1. **Sensitivity.** Does it touch a special category of personal data under Article 9 or 10 of the
    GDPR (health, religion, politics, sexuality, union membership, ethnic origin, genetic or biometric
    data, criminal offences)? Does it hold something that must never be stored, such as a password,
-   an identity number, a street address or a child's age?
+   an identity number, a street address, or that the person themselves is under 18?
 2. **Sharing.** Would the person mind the people they share with hearing it from an AI: a job search,
    money or relationship trouble, something they asked to keep quiet? And, as a separate answer the
    model must always give, is the statement mainly about another person's own life?
@@ -215,7 +221,7 @@ again next time.
 
 ## Two more things the filter does
 
-The memory tools use `selectRelevant`; both work on their own:
+The memory tools use both, and each works on its own (in Python: `relate_many`, `select_relevant`):
 
 - **`relateMany(statements, earlier)`** says how each new statement relates to ones the person
   already has: `same` as one, `updates` one ("Moved to Delhi" after "Lives in Pune"), or

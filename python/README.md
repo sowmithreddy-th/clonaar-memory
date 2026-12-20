@@ -13,7 +13,7 @@ prompts, words, checks and results. One dependency, [httpx](https://www.python-h
 > [`clonaar-memory@0.1.0`](https://github.com/sowmithreddy-th/clonaar-memory/tree/clonaar-memory%400.1.0) tag).
 
 ```sh
-pip install clonaar-memory
+pip install ./python   # from a clone of the repository, until 0.2 is on PyPI
 ```
 
 The API may still change before 1.0.
@@ -87,7 +87,8 @@ response = anthropic.Anthropic().messages.create(
 )
 for block in response.content:
     if block.type == "tool_use":
-        # context: who is asking, from your own sign-in
+        # context: who is asking, from your own sign-in. It is whatever your store expects;
+        # the ready-made stores take the user id as a string (TypeScript passes { userId }).
         result = tools.call(block.name, block.input, "ravi")
         # send result.value back as the tool_result (is_error=result.is_error)
 ```

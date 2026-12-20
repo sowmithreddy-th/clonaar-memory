@@ -1,11 +1,11 @@
 ---
-title: "Your AI knows you. Now it can know your people."
-description: "Your AI knows you. Now it can know your people. Open-source tools that let an AI assistant use what the people in your life chose to share, and keep everything else private."
+title: "Your AI knows you. And what your people chose to share."
+description: "Your AI knows you. And what your people chose to share. Open-source tools that let an AI assistant use what the people in your life chose to share, and keep everything else private."
 template: splash
 editUrl: false
 lastUpdated: false
 hero:
-  title: "Your AI knows you. Now it can know your people."
+  title: "Your AI knows you. And what your people chose to share."
   tagline: "Open-source tools that let an AI assistant use what the people in your life chose to share, and keep everything else private."
   image:
     file: ../../assets/hero.svg
@@ -195,7 +195,7 @@ import { createMemoryStore, memoryTools } from '@clonaar/tools';
 // A free model on your own computer; OpenAI, Anthropic, the Vercel AI SDK and LangChain work too.
 const filter = createFilter({ model: ollamaModel({ model: 'qwen3:4b-instruct-2507-q4_K_M' }) });
 
-await filter.place('Is interviewing at other companies');
+await filter.place('Is quietly looking for a new job');
 // { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
 
 const store = createMemoryStore(); // or createSqliteStore(), or your own database

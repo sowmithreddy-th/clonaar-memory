@@ -217,12 +217,23 @@ class InMemoryStore(_ReadyMade):
             saved_at = timestamp(self.now())
             outcomes: list[SaveOutcome] = []
             for fact in facts:
+                replaced: str | None = None
+                if "replaces" in fact:
+                    old = same_text(fact["replaces"])
+                    for index, f in enumerate(self._facts):
+                        if f.user_id == key and same_text(f.text) == old:
+                            replaced = self._facts.pop(index).text
+                            break
                 wanted = same_text(fact["text"])
                 if any(f.user_id == key and same_text(f.text) == wanted for f in self._facts):
                     outcomes.append(SaveOutcome(status="already"))
                     continue
                 self._facts.append(_Fact(key, fact["text"], fact["placement"], saved_at))
-                outcomes.append(SaveOutcome(status="stored"))
+                outcomes.append(
+                    SaveOutcome(status="stored", replaced=replaced)
+                    if replaced is not None
+                    else SaveOutcome(status="stored")
+                )
             return outcomes
 
 
@@ -419,6 +430,13 @@ class SqliteStore(_ReadyMade):
             key = self._ensure(context)
             outcomes: list[SaveOutcome] = []
             for fact in facts:
+                removed = 0
+                if "replaces" in fact:
+                    removed = self._run(
+                        "DELETE FROM facts WHERE user_id = ? AND text_key = ?",
+                        key,
+                        same_text(fact["replaces"]),
+                    ).rowcount
                 cursor = self._run(
                     "INSERT INTO facts (user_id, text, text_key, placement, saved_at) "
                     "VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, text_key) DO NOTHING",
@@ -428,5 +446,10 @@ class SqliteStore(_ReadyMade):
                     fact["placement"],
                     saved_at,
                 )
-                outcomes.append(SaveOutcome(status="stored" if cursor.rowcount > 0 else "already"))
+                if cursor.rowcount <= 0:
+                    outcomes.append(SaveOutcome(status="already"))
+                elif removed > 0:
+                    outcomes.append(SaveOutcome(status="stored", replaced=fact["replaces"]))
+                else:
+                    outcomes.append(SaveOutcome(status="stored"))
             return outcomes

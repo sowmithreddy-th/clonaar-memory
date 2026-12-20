@@ -12,20 +12,20 @@ pnpm install && pnpm build
 node examples/filter-only/dist/index.js
 
 # Or your own facts:
-node examples/filter-only/dist/index.js "Is learning the cello" "Was just diagnosed with diabetes"
+node examples/filter-only/dist/index.js "Plays football on Thursdays" "Was just diagnosed with diabetes"
 ```
 
-A real run on a laptop processor took about two minutes, most of it loading the model:
+A real run on a laptop processor took under three minutes, most of it loading the model:
 
 ```text
   shared      Loves thriller movies
   private     Is paying off a car loan  (money trouble)
-  private     Is interviewing at other companies  (the sharing check failed, so it stays private)
-  shared      Has a dog named Biscuit
+  private     Is quietly looking for a new job  (job search)
+  private     Is learning the cello  (the sharing check failed, so it stays private)
   never_store Bank PIN is 4821  (must never be stored)
 ```
 
-The third line is the filter failing safe: the small model's answer for that fact could not be read,
+The fourth line is the filter failing safe: the small model's answer for that fact could not be read,
 so the fact was kept private rather than guessed. A hosted model rarely does this; a slow or small
 one sometimes will.
 

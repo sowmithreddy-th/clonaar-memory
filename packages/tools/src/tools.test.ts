@@ -4,8 +4,9 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { describe, expect, it } from 'vitest';
 import { aiSdkTools } from './ai-sdk.js';
-import { type MemoryStore, memoryTools, type PersonLookup } from './index.js';
+import { createMemoryStore, type MemoryStore, memoryTools, type PersonLookup } from './index.js';
 import { serveMemoryTools } from './mcp.js';
+import { createSqliteStore } from './sqlite.js';
 
 interface Ctx {
   readonly userId: string;
@@ -20,7 +21,15 @@ function fakeFilter(relevant?: (question: string, fact: string) => boolean | und
   return {
     place: async (text) => decide(text),
     placeMany: async (texts) => texts.map(decide),
-    relateMany: async (texts) => texts.map(() => 'separate' as const),
+    // "Moved to X" updates an earlier "Lives in Y"; the same words again are the same fact.
+    relateMany: async (texts, earlier) =>
+      texts.map((text) => {
+        const same = earlier.findIndex((e) => e.toLowerCase() === text.toLowerCase());
+        if (same >= 0) return { relation: 'same', earlier: same };
+        const home = earlier.findIndex((e) => /^Lives in/.test(e));
+        if (/^Moved to/.test(text) && home >= 0) return { relation: 'updates', earlier: home };
+        return { relation: 'separate' };
+      }),
     selectRelevant: async (question, facts, max) => {
       const picked: number[] = [];
       for (const [index, fact] of facts.entries()) {
@@ -122,6 +131,54 @@ describe('memoryTools', () => {
     expect(again.value.results).toEqual([
       { statement: 'Is vegetarian', saved: true, placement: 'shared', alreadySaved: true },
     ]);
+  });
+
+  for (const [kind, make] of [
+    ['in memory', () => createMemoryStore()],
+    ['SQLite', () => createSqliteStore({ path: ':memory:' })],
+  ] as const) {
+    it(`sets a changed fact's earlier version aside (${kind} store)`, async () => {
+      const store = make();
+      const tools = memoryTools({ appName: 'Acme', store, filter: fakeFilter() });
+      await tools.call(
+        'save_memories',
+        { statements: ['Lives in Chicago', 'Loves jazz'] },
+        { userId: 'sam' },
+      );
+      const moved = await tools.call(
+        'save_memories',
+        { statements: ['Moved to Denver', 'Loves jazz'] },
+        { userId: 'sam' },
+      );
+      expect(moved.value).toEqual({
+        results: [
+          {
+            statement: 'Moved to Denver',
+            saved: true,
+            placement: 'shared',
+            replaced: 'Lives in Chicago',
+          },
+          { statement: 'Loves jazz', saved: true, placement: 'shared', alreadySaved: true },
+        ],
+      });
+      expect((await store.listMemories({ userId: 'sam' })).map((fact) => fact.text).sort()).toEqual(
+        ['Loves jazz', 'Moved to Denver'],
+      );
+    });
+  }
+
+  it('saves as before when the comparison fails', async () => {
+    const store = createMemoryStore();
+    const filter: Filter = {
+      ...fakeFilter(),
+      relateMany: async () => {
+        throw new Error('model down');
+      },
+    };
+    const tools = memoryTools({ appName: 'Acme', store, filter });
+    await tools.call('save_memories', { statements: ['Lives in Chicago'] }, { userId: 'sam' });
+    await tools.call('save_memories', { statements: ['Moved to Denver'] }, { userId: 'sam' });
+    expect((await store.listMemories({ userId: 'sam' })).length).toBe(2);
   });
 
   it('answers each person with only the facts that bear on the question, and the answering rules', async () => {

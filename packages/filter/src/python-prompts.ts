@@ -1,5 +1,6 @@
 import { SENSITIVE_CATEGORIES } from './categories.js';
 import { PROMPT_VERSION, SENSITIVITY_PROMPT, SHARING_PROMPT } from './prompts.js';
+import { RELATION_PROMPT } from './relation.js';
 import { RELEVANCE_PROMPT } from './relevance.js';
 
 /**
@@ -15,6 +16,7 @@ export function pythonPrompts(): string {
       sensitivity_prompt: SENSITIVITY_PROMPT,
       sharing_prompt: SHARING_PROMPT,
       relevance_prompt: RELEVANCE_PROMPT,
+      relation_prompt: RELATION_PROMPT,
       sensitive_categories: SENSITIVE_CATEGORIES.map((category) => category.key),
     },
     null,

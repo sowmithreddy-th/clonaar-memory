@@ -1,12 +1,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
-  <img alt="Clonaar Memory. Your AI knows you. Now it can know your people." src="docs/images/banner-light.png" width="100%">
+  <img alt="Clonaar Memory. Your AI knows you. And what your people chose to share." src="docs/images/banner-light.png" width="100%">
 </picture>
 
 <p align="center"><b>Open-source tools that let an AI assistant use what the people in your life chose to share, and keep everything else private.</b></p>
 
 <p align="center">
-  <a href="https://sowmithreddy-th.github.io/clonaar-memory/start/playground/"><b>Try the filter in your browser</b></a> ·
+  <a href="https://sowmithreddy-th.github.io/clonaar-memory/start/playground/"><b>Try the filter in your browser</b></a> (your own key, or Ollama) ·
   <a href="#the-filter">The filter</a> ·
   <a href="#the-memory-tools">The memory tools</a> ·
   <a href="benchmarks/tools">Tool evals</a> ·
@@ -17,7 +17,6 @@
 <p align="center">
   <a href="https://github.com/sowmithreddy-th/clonaar-memory/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sowmithreddy-th/clonaar-memory/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.npmjs.com/package/@clonaar/filter"><img alt="npm" src="https://img.shields.io/npm/v/@clonaar/filter?label=%40clonaar%2Ffilter"></a>
-  <a href="https://pypi.org/project/clonaar-memory/"><img alt="PyPI" src="https://img.shields.io/pypi/v/clonaar-memory"></a>
   <a href="https://doi.org/10.20944/preprints202612.2043.v1"><img alt="Paper DOI" src="https://img.shields.io/badge/paper-10.20944%2Fpreprints202612.2043.v1-b24a2f"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
 </p>
@@ -27,11 +26,11 @@ Python. Before a fact about someone is saved, the filter places it `shared`, `pr
 `never_store`, with a reason, so another person's assistant hears what was meant for them and
 nothing else:
 
-| Fact                                 | Placed        | Why                                                |
-| ------------------------------------ | ------------- | -------------------------------------------------- |
-| "Loves thriller movies"              | `shared`      | an everyday taste                                  |
-| "Is interviewing at other companies" | `private`     | job search                                         |
-| "Bank PIN is 4821"                   | `never_store` | caught by a pattern check before any model sees it |
+| Fact                               | Placed        | Why                                                |
+| ---------------------------------- | ------------- | -------------------------------------------------- |
+| "Loves thriller movies"            | `shared`      | an everyday taste                                  |
+| "Is quietly looking for a new job" | `private`     | job search                                         |
+| "Bank PIN is 4821"                 | `never_store` | caught by a pattern check before any model sees it |
 
 - **Use the filter alone** if you keep memory about people (Mem0, Zep, LangGraph or your own
   database) and need a gate on what other people may read.
@@ -106,7 +105,7 @@ const filter = createFilter({
 (await filter.place('Loves thriller movies')).placement; // 'shared'
 (await filter.place('Bank PIN is 4821')).placement; // 'never_store', the model is never asked
 
-await filter.place('Is interviewing at other companies');
+await filter.place('Is quietly looking for a new job');
 // { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
 ```
 
@@ -115,8 +114,9 @@ Each batch of up to eight facts takes two model calls, run at the same time; sec
 pattern check take none. Measured on `gpt-5.4-mini` ([study](benchmarks/paper)): about $0.40 per
 1,000 facts and about a second per batch.
 
-- **Try it without code** on the [playground](https://sowmithreddy-th.github.io/clonaar-memory/start/playground/),
-  or, from version 0.2, from a terminal: `npx @clonaar/filter "Is interviewing at other companies"`.
+- **Try it without code** on the [playground](https://sowmithreddy-th.github.io/clonaar-memory/start/playground/)
+  (bring your own API key, or use Ollama on your computer),
+  or, from version 0.2, from a terminal: `npx @clonaar/filter "Is quietly looking for a new job"`.
 - **Any model:** OpenAI, Anthropic, the [Vercel AI SDK](packages/filter#vercel-ai-sdk) (Google,
   Mistral and more), [LangChain](packages/filter#langchain), any OpenAI-compatible API through
   `baseURL`, or a free model on your own computer through Ollama ([example](examples/filter-only)).
@@ -124,23 +124,26 @@ pattern check take none. Measured on `gpt-5.4-mini` ([study](benchmarks/paper)):
 
 ### How well it works
 
-On 2,622 facts it was never tuned on, taken from 300 LongMemEval conversations with Mem0's extraction
-prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against the same written rubric the filter's
-rules come from ([study](benchmarks/paper)):
+2,622 facts it was never tuned on were taken from 300 LongMemEval conversations with Mem0's
+extraction prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against the same written rubric the
+filter's rules come from. 2,284 are scored; on the other 338 the judges disagreed. Three volunteers
+also answered a 300-fact sample and called 84 of them private ([study](benchmarks/paper)):
 
-| Method (same model, unseen facts)    | Private facts shared (leaks) | Shareable facts held back |
-| ------------------------------------ | ---------------------------- | ------------------------- |
-| **`@clonaar/filter`**                | **8%** (10 of 123)           | **3%** (71 of 2,161)      |
-| The same written rules in one prompt | 8%                           | 3%                        |
-| One "is this private?" prompt        | 27%                          | 30%                       |
-| No check (share everything)          | 100%                         | 0%                        |
+| Method (same model, unseen facts)    | Private facts shared (leaks) | Shareable facts held back | Volunteers' private facts shared |
+| ------------------------------------ | ---------------------------- | ------------------------- | -------------------------------- |
+| **`@clonaar/filter`**                | **8%** (10 of 123)           | **3%** (71 of 2,161)      | **15 of 84**                     |
+| The same written rules in one prompt | 8%                           | 3%                        | 8 of 84                          |
+| One "is this private?" prompt        | 27%                          | 30%                       | 21 of 84                         |
+| No check (share everything)          | 100%                         | 0%                        | 84 of 84                         |
 
 - **Read it with this caveat.** Because the labels follow the filter's own rubric, we also had the
   judges label the facts with no rubric at all. On those labels the filter shared 46% of the private
   facts (85 of 186, mostly spending facts), where one plain prompt shared 12%
   ([details](benchmarks/paper/data/results/plain-labels.md)).
 - **The written rules do the work.** They beat a naive prompt; the filter's two checks are not what
-  makes the difference on these numbers. What the filter adds is safe failure: secrets caught before
+  makes the difference on these numbers, and the rules in one prompt cost less ($0.15 against $0.40
+  per 1,000 facts) and leaked fewer of the volunteers' private facts. What the filter adds is safe
+  failure: secrets caught before
   any model sees them, unsure or failed checks kept private, and a reason for every decision.
 - **Test your own memory system on the same facts:** `node dataset/run.mjs --url <your system>`
   prints both numbers beside the [leaderboard](dataset#leaderboard).
@@ -229,10 +232,12 @@ answering from it:
 
 Why not a plain memory tool:
 
-- **Called at the right moments.** The wording was written against [two evals](benchmarks/tools) on
-  real models: it saves a fact mentioned in passing, stays quiet on small talk, asks about everyone a
-  plan is for in one call, and leaves alone public figures and people who are only a detail ("when
-  does Rahul's flight land?"). Run them on your model.
+- **Written for the right moments.** The wording was written against [two evals](benchmarks/tools)
+  on real models: save a fact mentioned in passing, stay quiet on small talk, ask about everyone a
+  plan is for in one call, and leave alone public figures and people who are only a detail ("when
+  does Rahul's flight land?"). No results are published yet; run them on your model.
+- **A changed fact replaces the old one.** "Moved to Denver" sets "Lives in Chicago" aside: the
+  filter compares each new fact with the user's earlier ones (one more model call per save).
 - **Only what bears on the question.** A model matches by meaning: "a birthday present" finds "loves
   gardening".
 - **The rules travel with the facts.** `how_to_answer` keeps what was shared, a guess with its reason
@@ -244,8 +249,9 @@ Why not a plain memory tool:
   saved private.
 
 [The full guide](packages/tools) covers OpenAI, the Vercel AI SDK, MCP and the stores. Two examples
-run from a clone with no API key: [`examples/memory-tools`](examples/memory-tools), a whole assistant
-in one file, and [`examples/filter-only`](examples/filter-only), the filter alone.
+run from a clone with no API key, on Ollama and a 4B model (a download of about 2.5 GB; a first run
+takes minutes on a laptop): [`examples/memory-tools`](examples/memory-tools), a whole assistant in
+one file, and [`examples/filter-only`](examples/filter-only), the filter alone.
 
 ## Research
 

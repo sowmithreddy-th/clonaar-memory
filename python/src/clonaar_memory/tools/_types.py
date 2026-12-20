@@ -14,6 +14,9 @@ class FactToSave(TypedDict):
 
     text: str
     placement: Placement
+    replaces: NotRequired[str]
+    """An earlier fact of the user's, word for word, that this one changes: remove it and report it
+    as ``replaced``. Set only when the filter judged so and the store has ``list_memories``."""
 
 
 class SaveOutcome(TypedDict):

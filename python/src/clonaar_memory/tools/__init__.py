@@ -97,6 +97,10 @@ def answering_rules(name: str) -> str:
     return text.replace("{name}", name)
 
 
+_EARLIER_FACTS = 100
+"""How many of the user's newest facts a new one is compared with, in one model request."""
+
+
 async def _resolve(value: Any) -> Any:
     return await value if inspect.isawaitable(value) else value
 
@@ -190,7 +194,8 @@ class MemoryTools:
 
     def _is_async(self) -> bool:
         methods = [getattr(self.store, method, None) for method in _METHODS.values()]
-        methods.append(getattr(self.filter, "place_many", None))
+        for method in ("place_many", "relate_many", "select_relevant"):
+            methods.append(getattr(self.filter, method, None))
         return any(inspect.iscoroutinefunction(method) for method in methods if method)
 
     async def _run(self, name: str, tool_input: Any, context: Any, *, parallel: bool) -> ToolResult:
@@ -241,11 +246,17 @@ class MemoryTools:
             placements = [decision.placement for decision in decisions]
         else:
             placements = ["private"] * len(statements)
-        keep = [
+        placed = [
             FactToSave(text=text, placement=placement)
             for text, placement in zip(statements, placements, strict=True)
             if placement != "never_store"
         ]
+        relations = await self._relate_to_earlier(context, [f["text"] for f in placed])
+        keep: list[FactToSave] = []
+        for fact, relation in zip(placed, relations, strict=True):
+            if relation == "same":
+                continue
+            keep.append(FactToSave(**fact, replaces=relation) if relation else fact)
         outcomes = list(await _resolve(self.store.save(context, keep))) if keep else []
         if len(outcomes) != len(keep):
             raise RuntimeError(
@@ -253,9 +264,15 @@ class MemoryTools:
             )
         results: list[dict[str, Any]] = []
         kept = iter(zip(keep, outcomes, strict=True))
+        same = iter(relations)
         for text, placement in zip(statements, placements, strict=True):
             if placement == "never_store":
                 results.append({"statement": text, "saved": False, "reason": "must not be stored"})
+                continue
+            if next(same) == "same":
+                results.append(
+                    {"statement": text, "saved": True, "placement": placement, "alreadySaved": True}
+                )
                 continue
             fact, outcome = next(kept)
             entry: dict[str, Any] = {
@@ -269,6 +286,35 @@ class MemoryTools:
                 entry["replaced"] = outcome["replaced"]
             results.append(entry)
         return {"results": results}
+
+    async def _relate_to_earlier(self, context: Any, texts: list[str]) -> list[str | None]:
+        """How each fact relates to the user's newest earlier ones: ``"same"`` (already kept), the
+        earlier fact it replaces, or ``None``. Needs the filter and ``list_memories``; any failure
+        means ``None``, so every fact is saved as it was before this check existed."""
+        none: list[str | None] = [None] * len(texts)
+        relate = getattr(self.filter, "relate_many", None)
+        listing = getattr(self.store, "list_memories", None)
+        if relate is None or listing is None or not texts:
+            return none
+        try:
+            earlier = [f["text"] for f in list(await _resolve(listing(context)))[:_EARLIER_FACTS]]
+            if not earlier:
+                return none
+            relations = list(await _resolve(relate(texts, earlier)))
+        except Exception:
+            return none
+        out: list[str | None] = []
+        for index in range(len(texts)):
+            relation = relations[index] if index < len(relations) else None
+            kind = getattr(relation, "relation", None)
+            at = getattr(relation, "earlier", None)
+            if kind == "same":
+                out.append("same")
+            elif kind == "updates" and isinstance(at, int) and 0 <= at < len(earlier):
+                out.append(earlier[at])
+            else:
+                out.append(None)
+        return out
 
     async def _ask(
         self, context: Any, people: list[str], question: str, parallel: bool

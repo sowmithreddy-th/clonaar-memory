@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from clonaar_memory.filter import AsyncFilter, Filter, PlacementDecision
+from clonaar_memory.filter import AsyncFilter, Filter, PlacementDecision, Relation
 from clonaar_memory.tools import (
     FactToSave,
     InMemoryStore,
@@ -390,3 +390,61 @@ def test_the_async_filter_picks_the_same() -> None:
 
     picked = asyncio.run(AsyncFilter(AsyncFake()).select_relevant("Dinner?", ["Is vegan"], 5))
     assert picked == [0]
+
+
+class _RelatingFilter(_KeywordFilter):
+    """'Moved to X' updates an earlier 'Lives in Y'; the same words again are the same fact."""
+
+    def relate_many(self, texts: Sequence[str], earlier: Sequence[str]) -> list[Relation]:
+        out = []
+        for text in texts:
+            same = [i for i, e in enumerate(earlier) if e.lower() == text.lower()]
+            home = [i for i, e in enumerate(earlier) if e.startswith("Lives in")]
+            if same:
+                out.append(Relation("same", same[0]))
+            elif text.startswith("Moved to") and home:
+                out.append(Relation("updates", home[0]))
+            else:
+                out.append(Relation("separate"))
+        return out
+
+
+@pytest.mark.parametrize(("_name", "make"), STORES)
+def test_a_changed_fact_sets_its_earlier_version_aside(_name: str, make: Callable[[], Any]) -> None:
+    store = make()
+    tools = memory_tools("Acme", store=store, filter=_RelatingFilter())
+    tools.call("save_memories", {"statements": ["Lives in Chicago", "Loves jazz"]}, "sam")
+    moved = tools.call("save_memories", {"statements": ["Moved to Denver", "Loves jazz"]}, "sam")
+    assert moved.value["results"] == [
+        {
+            "statement": "Moved to Denver",
+            "saved": True,
+            "placement": "shared",
+            "replaced": "Lives in Chicago",
+        },
+        {"statement": "Loves jazz", "saved": True, "placement": "shared", "alreadySaved": True},
+    ]
+    assert sorted(f["text"] for f in store.list_memories("sam")) == [
+        "Loves jazz",
+        "Moved to Denver",
+    ]
+    if isinstance(store, SqliteStore):
+        store.close()
+
+
+def test_the_filter_relates_new_facts_to_earlier_ones_and_fails_to_separate() -> None:
+    reply = json.dumps(
+        {
+            "results": [
+                {"new": 1, "relation": "updates", "earlier": 1},
+                {"new": 2, "relation": "same", "earlier": 9},
+            ]
+        }
+    )
+    model = _FakeModel(reply)
+    relations = Filter(model).relate_many(["Moved to Denver", "Likes tea"], ["Lives in Chicago"])
+    assert relations == [Relation("updates", 0), Relation("separate")]
+    assert "EARLIER 1: Lives in Chicago" in model.asked[0]
+    assert "NEW 2: Likes tea" in model.asked[0]
+    failed = Filter(_FakeModel(RuntimeError("down"))).relate_many(["a"], ["b"])
+    assert failed == [Relation("separate")]

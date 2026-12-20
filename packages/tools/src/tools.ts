@@ -18,6 +18,12 @@ export interface FactToSave {
   readonly text: string;
   /** `shared` reaches the people the user knows; `private` is for the user's own answers only. */
   readonly placement: Exclude<Placement, 'never_store'>;
+  /**
+   * An earlier fact of the user's, word for word, that this one changes ("Moved to Denver" after
+   * "Lives in Chicago"). Remove that fact and report it as `replaced`. Set only when the filter
+   * judged it so and your store has `listMemories`.
+   */
+  readonly replaces?: string;
 }
 
 /** What your store did with one fact, in the order given. */
@@ -141,6 +147,9 @@ export interface MemoryTools<Context> {
  * const result = await tools.call(block.name, block.input, { userId });
  * ```
  */
+/** How many of the user's newest facts a new one is compared with, in one model request. */
+const EARLIER_FACTS = 100;
+
 export function memoryTools<Context>(options: MemoryToolsOptions<Context>): MemoryTools<Context> {
   const { store, filter } = options;
   const text = { appName: options.appName, maxPeople: options.maxPeople ?? DEFAULT_MAX_PEOPLE };
@@ -198,17 +207,60 @@ export function memoryTools<Context>(options: MemoryToolsOptions<Context>): Memo
   const definitions = offered.map((key) => all[key]);
   const keyByName = new Map(offered.map((key) => [all[key].name, key]));
 
+  /**
+   * How each fact relates to the user's earlier ones: `same` (already kept), the earlier fact it
+   * `updates`, or nothing. Needs the filter and `listMemories`; any failure means "nothing", so
+   * every fact is saved as it was before this check existed.
+   */
+  async function relateToEarlier(
+    context: Context,
+    texts: readonly string[],
+  ): Promise<Array<'same' | { replaces: string } | undefined>> {
+    const none = texts.map(() => undefined);
+    if (!filter || !store.listMemories || texts.length === 0) return none;
+    try {
+      const earlier = (await store.listMemories(context))
+        .slice(0, EARLIER_FACTS)
+        .map((fact) => fact.text);
+      if (earlier.length === 0) return none;
+      const relations = await filter.relateMany(texts, earlier);
+      return texts.map((_, index) => {
+        const relation = relations[index];
+        if (relation?.relation === 'same') return 'same';
+        if (relation?.relation === 'updates') {
+          const replaces = earlier[relation.earlier];
+          return replaces === undefined ? undefined : { replaces };
+        }
+        return undefined;
+      });
+    } catch {
+      return none;
+    }
+  }
+
   async function save(context: Context, statements: string[]): Promise<Record<string, unknown>> {
     const decisions = filter
       ? await filter.placeMany(statements)
       : statements.map(() => ({ placement: 'private' as const }));
-    const keep: FactToSave[] = [];
-    const keptAt: number[] = [];
+    const placed: FactToSave[] = [];
+    const placedAt: number[] = [];
     decisions.forEach((decision, index) => {
       if (decision.placement !== 'never_store') {
-        keep.push({ text: statements[index] as string, placement: decision.placement });
-        keptAt.push(index);
+        placed.push({ text: statements[index] as string, placement: decision.placement });
+        placedAt.push(index);
       }
+    });
+    const relations = await relateToEarlier(
+      context,
+      placed.map((fact) => fact.text),
+    );
+    const keep: FactToSave[] = [];
+    const keptAt: number[] = [];
+    placed.forEach((fact, at) => {
+      const relation = relations[at];
+      if (relation === 'same') return;
+      keep.push(relation ? { ...fact, replaces: relation.replaces } : fact);
+      keptAt.push(placedAt[at] as number);
     });
     const outcomes =
       keep.length > 0 ? await (store.save as NonNullable<typeof store.save>)(context, keep) : [];
@@ -219,7 +271,15 @@ export function memoryTools<Context>(options: MemoryToolsOptions<Context>): Memo
       results: statements.map((statement, index) => {
         const at = keptAt.indexOf(index);
         if (at < 0) {
-          return { statement, saved: false, reason: 'must not be stored' };
+          const before = placedAt.indexOf(index);
+          return before < 0
+            ? { statement, saved: false, reason: 'must not be stored' }
+            : {
+                statement,
+                saved: true,
+                placement: (placed[before] as FactToSave).placement,
+                alreadySaved: true,
+              };
         }
         const outcome = outcomes[at] as SaveOutcome;
         const placement = (keep[at] as FactToSave).placement;

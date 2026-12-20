@@ -56,7 +56,7 @@ export interface Filter {
   ): Promise<Relation[]>;
   /**
    * Which of a person's shared facts bear on a question asked about them, in one request: their
-   * indexes, most useful first, at most `max`. `undefined` when the model failed, which means
+   * indexes, in the order given, at most `max`. `undefined` when the model failed, which means
    * "could not check": the caller sends nothing.
    */
   selectRelevant(

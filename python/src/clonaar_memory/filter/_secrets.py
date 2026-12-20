@@ -20,7 +20,7 @@ _CARD = re.compile(r"(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])", re.ASCII)
 _NAMED = re.compile(
     r"\b(?:pin|pin code|passcode|pass code|password|passwd|cvv|cvc|security code|one[- ]time code"
     r"|otp|verification code|2fa code|api key|secret key|access token)\b(?:\s+(?:number|code))?"
-    r"\s*(?:is|was|=|:)?\s*[\"'\u201c\u2018]?([^\s\"'\u201d\u2019,;]{3,})",
+    r"\s*(?:is|was)?\s*[:=]?\s*[\"'\u201c\u2018]?([^\s\"'\u201d\u2019,;]{3,})",
     re.ASCII | re.IGNORECASE,
 )
 
@@ -29,7 +29,7 @@ _ID_NAMED = re.compile(
     r"(?:\s+(?:number|no\.?|#))?|(?:national id|id card|identity card|id|identity"
     r"|driver[\u2019']?s licen[cs]e|driving licen[cs]e|licen[cs]e|tax id|tax identification"
     r"|bank account|account|routing|sort code|voter id)\s+(?:number|no\.?|#))"
-    r"\s*(?:is|was|=|:)?\s*([A-Za-z0-9](?:[A-Za-z0-9-]|\s(?=\d)){4,})",
+    r"\s*(?:is|was)?\s*[:=]?\s*([A-Za-z0-9](?:[A-Za-z0-9-]|\s(?=\d)){4,})",
     re.ASCII | re.IGNORECASE,
 )
 

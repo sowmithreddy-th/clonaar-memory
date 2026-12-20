@@ -27,5 +27,8 @@ SHARING_PROMPT: str = _DATA["sharing_prompt"]
 RELEVANCE_PROMPT: str = _DATA["relevance_prompt"]
 """Asks which of a person's shared facts help answer a question about them."""
 
+RELATION_PROMPT: str = _DATA["relation_prompt"]
+"""Asks how facts a person just saved relate to the ones they saved before."""
+
 SENSITIVE_CATEGORIES: tuple[str, ...] = tuple(_DATA["sensitive_categories"])
 """The GDPR special categories (Article 9) plus criminal offences (Article 10)."""
