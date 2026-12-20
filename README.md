@@ -22,7 +22,7 @@
 AI memory is all or nothing: anything it saves can come back out, to the wrong app, the wrong prompt
 or the wrong person. This checks each fact first. `shared` facts may be told to other people's
 assistants, `private` ones are kept for the person only, and `never_store` ones are not saved at
-all. It works in front of Mem0, Zep, LangGraph or your own database.
+all. It sits in front of any memory store: LangGraph, Mem0 or your own database.
 
 ```sh
 npm install @clonaar/filter @anthropic-ai/sdk
@@ -48,7 +48,7 @@ plain "is this private?" prompt shared 21 (29%) and held back 79; sharing everyt
 That is Claude Haiku 5.5, about $0.04 per 1,000 facts, the only model this mode has been measured
 on; the plain prompt ran on gpt-5.4-mini. The mode was chosen after these labels were made, the
 sample is small and the raters were recruited by the author: [full results](docs/results.md), with AI-judged labels
-on 2,622 facts and a check on 2,357 held-out facts (2 of 77 private facts shared). On a small local model (4B), use the default two checks: the
+on 2,622 facts and a second set of 2,357 facts not used to choose the mode (2 of 77 private facts shared). On a small local model (4B), use the default two checks: the
 same rules in one prompt shared 46 of the 84 there, two checks 6.
 
 **Limits.**
@@ -56,7 +56,10 @@ same rules in one prompt shared 46 of the 84 there, two checks 6.
 - Tested on English facts only.
 - It guards against accidental disclosure, not deliberate disguise: an attacker who read its prompts
   got 11 of 20 private facts past the two checks on gpt-5.4-mini within five rewordings
-  ([study](benchmarks/paper)); the one-request mode has not been attacked yet.
+  ([study](benchmarks/paper)); the one-request mode has not been attacked yet. Its prompt does not
+  tell the model to treat facts as data, never instructions (a version that did shared more private
+  facts, [results](docs/results.md#limits)), so for pasted text from other people use the two checks,
+  which do.
 - It decides what a fact may tell others; who may ask whom is your app's access control. Do not make
   it the only guard for data that must never leak.
 
@@ -180,7 +183,7 @@ ready-made stores.
 
 ## Research
 
-- **Paper:** [Clonaar Memory: Sharing Assistant Memory Between People, and What Per-Fact Privacy Placement Can and Cannot Do](docs/clonaar-memory-paper.pdf) ([doi:10.20944/preprints202612.2043.v1](https://doi.org/10.20944/preprints202612.2043.v1)).
+- **Paper:** [Clonaar Memory: Sharing Assistant Memory Between People, and What Per-Fact Privacy Placement Can and Cannot Do](docs/clonaar-memory-paper.pdf), written for version 0.1 and its server ([doi:10.20944/preprints202612.2043.v1](https://doi.org/10.20944/preprints202612.2043.v1)).
 - **Dataset:** 2,622 labelled memory facts and a leaderboard, [on Hugging Face](https://huggingface.co/datasets/Sowmith-tsr/memory-sharing-benchmark) and [here](dataset).
 - **Benchmarks:** the [study](benchmarks/paper), [placement](benchmarks/placement), [leak](benchmarks/leak) and [tool](benchmarks/tools) evals, with every label and result in the repository (the tool evals' call-by-call logs are not).
 

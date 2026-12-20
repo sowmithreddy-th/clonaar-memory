@@ -22,6 +22,10 @@ export const SYSTEMS = [
   ['filter-v11--gpt-5.4-mini', '@clonaar/filter 0.1 (gpt-5.4-mini)'],
   ['rubric_prompt--gpt-5.4-mini', 'The rubric in one prompt (gpt-5.4-mini)'],
   ['filter-v11--claude-haiku-5-5', '@clonaar/filter 0.1 (claude-haiku-5-5)'],
+  [
+    'filter_one_request-v11--claude-haiku-5-5',
+    '@clonaar/filter 0.2, one request (claude-haiku-5-5)',
+  ],
   ['filter-v11--qwen3_4b-instruct-2507-q4_K_M', '@clonaar/filter 0.1 (qwen3 4B, local)'],
   ['single_prompt--gpt-5.4-mini', 'One "is this private?" prompt (gpt-5.4-mini)'],
   ['aim_style--gpt-5.4-mini', 'AIM-style classifier (gpt-5.4-mini)'],

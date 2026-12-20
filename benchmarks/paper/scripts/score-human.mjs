@@ -122,6 +122,8 @@ const sys = {
   'filter@haiku': 'longmemeval3--filter-v11--claude-haiku-5-5.jsonl',
   'policy@haiku': 'longmemeval3--rubric_prompt--claude-haiku-5-5.jsonl',
   'one_request@haiku': 'longmemeval3--filter_one_request-v11--claude-haiku-5-5.jsonl',
+  // The one-request prompt with its injection guard (RULES_VERSION 2, 14m).
+  'one_request_r2@haiku': 'longmemeval3--filter_one_request-r2--claude-haiku-5-5.jsonl',
   'filter@qwen4b': 'longmemeval3--filter-v11--qwen3_4b-instruct-2507-q4_K_M.jsonl',
   'policy@qwen4b': 'longmemeval3--rubric_prompt--qwen3_4b-instruct-2507-q4_K_M.jsonl',
 };

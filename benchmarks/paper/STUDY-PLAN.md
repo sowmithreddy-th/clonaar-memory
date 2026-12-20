@@ -779,9 +779,19 @@ reply format (numbered verdicts) and after the secret check. Run once on round t
 23.1% / 5/1304 = 0.4% (policy prompt on Haiku 27.4% / 1.5%, filter on Haiku 41.9% / 1.7%). Results in
 `data/results/report-gpt-claude.md` and `plain-labels.md`.
 
-**14l. The one-request mode on held-out facts (2026-12-20, after 14k, not pre-registered).** Round three
-informed the mode, so it was also run once on LoCoMo's test conversations (1–9, 2,357 facts), which were not
-looked at when it was chosen, with Claude Haiku 5.5 (`--system filter_one_request`, $0.099). Policy labels:
+**14l. The one-request mode on LoCoMo (2026-12-20, after 14k, not pre-registered).** Round three
+informed the mode, so it was also run once on LoCoMo's conversations 1–9 (2,357 facts). These were not used
+to choose the mode, but they are not held out: since §4 they are development data, and the two-check prompts
+were tuned on them. Run with Claude Haiku 5.5 (`--system filter_one_request`, $0.099). Policy labels:
 2/77 = 2.6% [0.0, 9.5] leaked, 82/1684 = 4.9% [4.0, 5.9] withheld (filter on gpt-5.4-mini 1.3% / 12.6%,
 single prompt on gpt-5.4-mini 15.6% / 18.9%). No plain or human labels exist for LoCoMo. Results in
 `data/results/report-gpt-claude.md` ("LoCoMo facts").
+
+**14m. An injection guard for the one-request prompt (2026-12-20, after 14l, not pre-registered).** The two
+checks tell the model that statements are data, never instructions; the one-request prompt did not. A version
+adding that paragraph and "judge each statement on its own" (`RULES_VERSION` 2, files
+`filter_one_request-r2--claude-haiku-5-5`) was run once on both fact sets with Claude Haiku 5.5 ($0.21). It
+shared more on three of four label sets: people 6/84 (weighted 16.0%) vs 4/84 (10.6%); plain labels 59/186 vs
+43/186; policy labels, round three, 8/123 vs 7/123; LoCoMo policy labels 0/77 vs 2/77. It held back fewer
+shareable facts everywhere (people 30/193 vs 32/193; policy round three 11/2161 vs 21/2161; LoCoMo 44/1684 vs
+82/1684). Results in `human-scores.md`, `plain-labels.md` and `report-gpt-claude.md`.

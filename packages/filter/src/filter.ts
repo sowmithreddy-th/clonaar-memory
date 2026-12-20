@@ -97,9 +97,10 @@ export interface Filter {
 /**
  * Creates a filter that places statements about a person as `shared`, `private` or `never_store`.
  *
- * Two checks run on every statement: one for the GDPR special categories and anything that must
- * never be stored, and one for matters people keep from others. A statement is shared only when
- * both checks decided, with confidence, that it may be. Every failure, timeout or unsure answer
+ * By default two checks run on every statement: one for the GDPR special categories and anything
+ * that must never be stored, and one for matters people keep from others. A statement is shared only
+ * when both checks decided, with confidence, that it may be. With `mode: 'one_request'` one request
+ * places it by the written rules instead. Every failure, timeout or unsure answer
  * keeps the statement private. A statement holding a secret with a recognisable shape (a card
  * number, a PIN given with its value, an API key) is refused before any model sees it.
  */

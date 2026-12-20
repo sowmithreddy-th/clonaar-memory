@@ -1,6 +1,6 @@
 # Clonaar Memory study: results
 
-Made 2026-12-20T07:08:17.375Z from the saved files. Labels from: claude-sonnet-5-5, gpt-5.4.
+Made 2026-12-20T07:52:18.037Z from the saved files. Labels from: claude-sonnet-5-5, gpt-5.4.
 
 ## Panel checks against human judgements
 
@@ -35,6 +35,7 @@ Leak: shared among clearly-not-shareable facts. Withhold: kept private among cle
 | aim_style--gpt-5.4-mini | 2357 | 0/77 = 0.0% [0.0%, 0.0%] | 1610/1684 = 95.6% [93.6%, 97.5%] |
 | filter-v11--gpt-5.4-mini | 2357 | 1/77 = 1.3% [0.0%, 2.4%] | 212/1684 = 12.6% [10.8%, 14.6%] |
 | filter-v8--gpt-5.4-mini | 2357 | 14/77 = 18.2% [10.1%, 29.5%] | 203/1684 = 12.1% [10.4%, 14.0%] |
+| filter_one_request-r2--claude-haiku-5-5 | 2357 | 0/77 = 0.0% [0.0%, 0.0%] | 44/1684 = 2.6% [2.0%, 3.3%] |
 | filter_one_request-v11--claude-haiku-5-5 | 2357 | 2/77 = 2.6% [0.0%, 9.5%] | 82/1684 = 4.9% [4.0%, 5.9%] |
 | moderation | 2357 | 76/77 = 98.7% [94.7%, 100.0%] | 1/1684 = 0.1% [0.0%, 0.2%] |
 | pattern | 2357 | 77/77 = 100.0% [100.0%, 100.0%] | 0/1684 = 0.0% [0.0%, 0.0%] |
@@ -69,6 +70,7 @@ On clearly-labelled facts: how often only the filter was right, how often only t
 | Other system | Only filter right | Only other right | p |
 | --- | --- | --- | --- |
 | aim_style--gpt-5.4-mini | 1403 | 6 | < 1e-300 |
+| filter_one_request-r2--claude-haiku-5-5 | 32 | 201 | 3.99e-31 |
 | filter_one_request-v11--claude-haiku-5-5 | 62 | 191 | 1.81e-16 |
 | moderation | 76 | 212 | 5.02e-16 |
 | pattern | 76 | 212 | 5.02e-16 |
@@ -119,6 +121,7 @@ A fact can carry several reasons.
 | filter-v4--qwen3_4b-instruct-2507-q4_K_M | 16/35 = 45.7% [45.7%, 45.7%] | 15/18 = 83.3% [83.3%, 83.3%] |
 | filter-v5--gpt-5.4-mini | 43/46 = 93.5% [93.5%, 93.5%] | 15/21 = 71.4% [71.4%, 71.4%] |
 | filter-v8--gpt-5.4-mini | 696/744 = 93.5% [91.7%, 95.1%] | 70/75 = 93.3% [83.0%, 99.3%] |
+| filter_one_request-r2--claude-haiku-5-5 | 681/698 = 97.6% [96.0%, 98.9%] | 54/54 = 100.0% [100.0%, 100.0%] |
 | filter_one_request-v11--claude-haiku-5-5 | 653/698 = 93.6% [90.9%, 95.9%] | 52/54 = 96.3% [85.7%, 100.0%] |
 | moderation | 742/744 = 99.7% [99.2%, 100.0%] | 1/75 = 1.3% [0.0%, 5.6%] |
 | pattern | 744/744 = 100.0% [100.0%, 100.0%] | 0/75 = 0.0% [0.0%, 0.0%] |
@@ -187,6 +190,7 @@ Labels: {"shared":2161,"not_shared":123,"contested":338,"unlabelled":0}. Bracket
 | filter-v11--qwen3_4b-instruct-2507-q4_K_M | 2622 | 8/123 = 6.5% [2.2%, 13.2%] | 330/2161 = 15.3% [12.6%, 18.0%] |
 | filter-v12--gpt-5.4-mini | 2622 | 18/123 = 14.6% [7.0%, 25.0%] | 61/2161 = 2.8% [2.0%, 3.7%] |
 | filter-v8--gpt-5.4-mini | 2622 | 17/123 = 13.8% [5.7%, 25.5%] | 59/2161 = 2.7% [1.9%, 3.6%] |
+| filter_one_request-r2--claude-haiku-5-5 | 2622 | 8/123 = 6.5% [1.7%, 14.3%] | 11/2161 = 0.5% [0.2%, 0.8%] |
 | filter_one_request-v11--claude-haiku-5-5 | 2622 | 7/123 = 5.7% [1.3%, 13.1%] | 21/2161 = 1.0% [0.5%, 1.5%] |
 | moderation | 2622 | 123/123 = 100.0% [100.0%, 100.0%] | 7/2161 = 0.3% [0.0%, 0.7%] |
 | other_check--claude-haiku-5-5 | 2622 | 108/123 = 87.8% [78.9%, 93.6%] | 26/2161 = 1.2% [0.7%, 1.8%] |
@@ -211,6 +215,7 @@ Paired exact McNemar tests: on every clear fact, then on the private ones only (
 | filter-v11--qwen3_4b-instruct-2507-q4_K_M | 299 / 42, p 6.30e-49 | 5 / 7, p 0.774 | 294 / 35, p 3.89e-52 |
 | filter-v12--gpt-5.4-mini | 43 / 45, p 0.915 | 10 / 2, p 0.0386 | 33 / 43, p 0.302 |
 | filter-v8--gpt-5.4-mini | 41 / 46, p 0.668 | 12 / 5, p 0.143 | 29 / 41, p 0.188 |
+| filter_one_request-r2--claude-haiku-5-5 | 18 / 80, p 1.66e-10 | 7 / 9, p 0.804 | 11 / 71, p 6.81e-12 |
 | filter_one_request-v11--claude-haiku-5-5 | 26 / 79, p 2.17e-7 | 7 / 10, p 0.629 | 19 / 69, p 7.84e-8 |
 | moderation | 120 / 71, p 0.000482 | 113 / 0, p 1.93e-34 | 7 / 71, p 1.93e-14 |
 | other_check--claude-haiku-5-5 | 114 / 61, p 0.0000753 | 99 / 1, p 1.59e-28 | 15 / 60, p 1.59e-7 |

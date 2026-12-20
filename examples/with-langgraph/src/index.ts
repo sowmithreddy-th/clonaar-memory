@@ -16,7 +16,7 @@ if (!('model' in found)) {
 const local = found.label.endsWith('(Ollama)');
 const filter = createFilter({
   model: found.model,
-  // One request is as accurate with a hosted model; a small local model needs the two checks.
+  // One request was measured on Claude Haiku 5.5 only; a small local model needs the two checks.
   mode: local ? 'two_checks' : 'one_request',
   timeoutMs: local ? 15 * 60_000 : 60_000,
 });

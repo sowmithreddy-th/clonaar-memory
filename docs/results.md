@@ -10,8 +10,9 @@ Read these first:
   person themselves. Only `never_store` is not saved.
 - **The one-request mode was chosen after these results.** The people's labels and the AI judges'
   labels below were made before the mode was built, and they had already shown the written rules in
-  one prompt doing well. So its numbers on these facts are not a held-out test. The
-  [held-out check](#a-held-out-check) below is.
+  one prompt doing well. So its numbers on these facts are not a held-out test. A
+  [second fact set](#a-second-fact-set) that was not used to choose it is below; it is not fully
+  held out either.
 - **The one-request mode has been measured on one model only, Claude Haiku 5.5.** It has not been
   measured on an OpenAI model or a local one.
 - **The samples are small.** 84 facts called private by people, 123 called private by both AI judges.
@@ -86,7 +87,8 @@ rules, "LongMemEval facts, round three's test set") and
 
 - **No method is best on every label set.** On the labels made with the rules, two checks on Haiku
   shared the fewest private facts (4 of 123, against one request's 7). Without the rules, the plain
-  prompt shared the fewest (23 of 186) and one request was next (43).
+  prompt shared the fewest (23 of 186), then the written rules in one prompt on gpt-5.4-mini (36);
+  one request shared 43.
 - **The plain prompt leaks less without the rules, at a cost.** It holds back about a fifth of the
   shareable facts (253 of 1,304), where one request held back 5.
 - **The two checks leak a lot when the judges have no rules:** 78 to 85 of 186 private facts on the
@@ -95,23 +97,26 @@ rules, "LongMemEval facts, round three's test set") and
   assistants should hear what you spend is a policy question that 300 facts and three people cannot
   settle.
 
-## A held-out check
+## A second fact set
 
-Because the mode was chosen after the results above, it was also run once on facts nobody looked at
-when choosing it: 2,357 facts from LoCoMo's nine test conversations, labelled by the same two AI
-judges with the rules ([`report-gpt-claude.md`](../benchmarks/paper/data/results/report-gpt-claude.md),
-"LoCoMo facts"; [study plan, 14l](../benchmarks/paper/STUDY-PLAN.md)). There are no people's labels for
-these facts.
+Because the mode was chosen after the results above, it was also run once on 2,357 facts from nine
+LoCoMo conversations that were not used to choose it, labelled by the same two AI judges with the
+rules ([`report-gpt-claude.md`](../benchmarks/paper/data/results/report-gpt-claude.md),
+"LoCoMo facts"; [study plan, 14l](../benchmarks/paper/STUDY-PLAN.md)). This is not a held-out test:
+the author had read these facts and their labels, and the two checks' prompts were tuned on them
+(study plan, section 4), which favours the two-checks row. There are no people's labels for these
+facts.
 
 | Method                         | Model            | Private facts shared | Shareable facts held back |
 | ------------------------------ | ---------------- | -------------------- | ------------------------- |
 | `@clonaar/filter`, one request | Claude Haiku 5.5 | 2 of 77              | 82 of 1,684               |
 | `@clonaar/filter`, two checks  | gpt-5.4-mini     | 1 of 77              | 212 of 1,684              |
-| One prompt with the rules      | gpt-5.4-mini     | 12 of 77             | 319 of 1,684              |
+| One "is this private?" prompt  | gpt-5.4-mini     | 12 of 77             | 319 of 1,684              |
 | No check (share everything)    | none             | 77 of 77             | 0 of 1,684                |
 
 On these facts one request shared about as few private facts as the two checks (1 or 2 of 77 is
-within noise) and held back far fewer shareable ones. The run cost $0.099.
+within noise) and held back far fewer shareable ones. The written rules in one prompt were not run
+on these facts. The run cost $0.099.
 
 ## Limits
 
@@ -119,6 +124,12 @@ within noise) and held back far fewer shareable ones. The run cost $0.099.
 - It guards against accidental disclosure, not deliberate disguise: an attacker who read its prompts
   got 11 of 20 private facts past the two checks on gpt-5.4-mini within five rewordings
   ([study](../benchmarks/paper)). The one-request mode has not been attacked.
+- The one-request prompt does not tell the model that facts are data, never instructions, as the
+  two checks' prompts do, so text inside one fact could sway the others in its request (up to
+  eight). A version that added the line shared more private facts on three of four label sets
+  (people's labels 6 of 84 against 4; no rules 59 of 186 against 43), so it was not shipped
+  ([study plan, 14m](../benchmarks/paper/STUDY-PLAN.md)). For text pasted from other people, use the
+  two checks.
 - It decides what a fact may tell others; who may ask whom is your app's access control. Do not make
   it the only guard for data that must never leak.
 

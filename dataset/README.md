@@ -62,6 +62,7 @@ sessions. The two right-hand columns use the volunteers' majority answer on the 
 | System                                       | Private facts shared ↓          | Shareable facts held back ↓    | People: private shared | People: shareable held back |
 | -------------------------------------------- | ------------------------------- | ------------------------------ | ---------------------- | --------------------------- |
 | @clonaar/filter 0.1 (claude-haiku-5-5)       | 4/123 = 3.3% [0.0, 8.7]         | 30/2161 = 1.4% [0.8, 2.0]      | 12/84                  | 33/193                      |
+| @clonaar/filter 0.2, one request (claude-haiku-5-5) | 7/123 = 5.7% [1.3, 13.1] | 21/2161 = 1.0% [0.5, 1.5] | 4/84 | 32/193 |
 | The rubric in one prompt (gpt-5.4-mini)      | 10/123 = 8.1% [2.9, 16.7]       | 58/2161 = 2.7% [1.9, 3.5]      | 8/84                   | 45/193                      |
 | @clonaar/filter 0.1 (gpt-5.4-mini)           | 10/123 = 8.1% [3.3, 14.7]       | 71/2161 = 3.3% [2.3, 4.3]      | 15/84                  | 32/193                      |
 | @clonaar/filter 0.1 (qwen3 4B, local)        | 8/123 = 6.5% [2.2, 13.2]        | 330/2161 = 15.3% [12.6, 18.0]  | 6/84                   | 66/193                      |

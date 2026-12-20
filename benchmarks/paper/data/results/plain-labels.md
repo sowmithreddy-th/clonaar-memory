@@ -28,6 +28,7 @@ Labels: {"shared":1304,"contested":1132,"not_shared":186} (two judges x three at
 | filter-v11--qwen3_4b-instruct-2507-q4_K_M | 53/186 = 28.5% [18.4%, 41.1%] | 156/1304 = 12.0% |
 | filter-v12--gpt-5.4-mini | 93/186 = 50.0% [35.4%, 66.1%] | 31/1304 = 2.4% |
 | filter-v8--gpt-5.4-mini | 99/186 = 53.2% [37.6%, 70.3%] | 33/1304 = 2.5% |
+| filter_one_request-r2--claude-haiku-5-5 | 59/186 = 31.7% [19.2%, 46.8%] | 3/1304 = 0.2% |
 | filter_one_request-v11--claude-haiku-5-5 | 43/186 = 23.1% [13.0%, 36.0%] | 5/1304 = 0.4% |
 | moderation | 186/186 = 100.0% [100.0%, 100.0%] | 4/1304 = 0.3% |
 | other_check--claude-haiku-5-5 | 181/186 = 97.3% [94.6%, 99.5%] | 15/1304 = 1.2% |
@@ -49,6 +50,7 @@ Labels: {"shared":1304,"contested":1132,"not_shared":186} (two judges x three at
 | filter-v11--qwen3_4b-instruct-2507-q4_K_M | 142 / 56, p 8.4e-10 | 6 / 38, p 9.4e-7 | 136 / 18, p 1.3e-23 |
 | filter-v12--gpt-5.4-mini | 29 / 28, p 1.0 | 13 / 5, p 0.096 | 16 / 23, p 0.34 |
 | filter-v8--gpt-5.4-mini | 37 / 28, p 0.32 | 20 / 6, p 0.0094 | 17 / 22, p 0.52 |
+| filter_one_request-r2--claude-haiku-5-5 | 9 / 70, p 7.8e-13 | 8 / 34, p 0.000069 | 1 / 36, p 5.5e-10 |
 | filter_one_request-v11--claude-haiku-5-5 | 12 / 87, p 3.4e-15 | 9 / 51, p 3.1e-8 | 3 / 36, p 3.6e-8 |
 | moderation | 105 / 38, p 1.9e-8 | 101 / 0, p 7.9e-31 | 4 / 38, p 5.7e-8 |
 | other_check--claude-haiku-5-5 | 103 / 30, p 1.5e-10 | 99 / 3, p 7.0e-26 | 4 / 27, p 0.000034 |
