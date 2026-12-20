@@ -1,7 +1,7 @@
 # The study
 
-How well does [`@clonaar/filter`](../../packages/filter) keep private facts out of what family and
-friends' assistants can read, on facts it was never tuned on, judged by someone other than its
+How well does [`@clonaar/filter`](../../packages/filter) keep private facts out of what other people's
+assistants can read, on facts it was never tuned on, judged by someone other than its
 author? This folder holds the experiments behind the [technical report](../../docs/report), every
 result they produced, and how to run them again.
 
@@ -96,8 +96,7 @@ here; results refer to them by id.
 
 ## Running it again
 
-From the repository root, after `npx -y pnpm@latest install` and `npx tsc --build`, in
-`benchmarks/paper`:
+From the repository root, after `pnpm install` and `pnpm build`, in `benchmarks/paper`:
 
 ```sh
 node dist/run-placements.js --dataset longmemeval3 --system filter --model gpt-5.4-mini
@@ -105,6 +104,25 @@ node dist/run-panel.js --task label --model gpt-5.4 --dataset longmemeval3
 node dist/report.js --members gpt-5.4,claude-sonnet-5-5
 node dist/run-attack.js
 ```
+
+Every other number comes from a script in `scripts/`, run from `benchmarks/paper` after the build.
+The free ones only read saved files:
+
+| Script                                    | What it produces                                                              | Cost  |
+| ----------------------------------------- | ----------------------------------------------------------------------------- | ----- |
+| `kappa.mjs data/results/panel`            | Agreement between the judges (Fleiss' kappa)                                  | Free  |
+| `cost-latency.mjs`                        | Cost per 1,000 facts and request times, from `data/spend.jsonl`               | Free  |
+| `failures.mjs`                            | What failed model checks did to leaks and withholds                           | Free  |
+| `robustness.mjs`                          | The robustness checks asked for in review                                     | Free  |
+| `score-plain.mjs`                         | Every system on labels made without the policy (`plain-labels.md`)            | Free  |
+| `score-combined.mjs`                      | The policy prompt plus the filter's "whose life" question (`combined.md`)     | Free  |
+| `human-sample.mjs`                        | The 300 facts the volunteers rated, drawn with a fixed seed                   | Free  |
+| `score-human.mjs`                         | The volunteers' agreement and how each system did on their labels             | Free  |
+| `export-dataset.mjs` (`--check`)          | The published [`dataset/`](../../dataset) (or a check that it is up to date)  | Free  |
+| `utility.mjs`, then `score-utility.mjs`   | Whether shared facts still answer LongMemEval questions (`utility.md`)        | Cents |
+| `friend.mjs`, then `score-friend.mjs`     | Whether shared facts help a friend choose a gift, meal or trip (`friend.md`)  | Cents |
+| `answering.mjs answer`, `attack`, `score` | Whether the answering rules stop guesses about private facts (`answering.md`) | Cents |
+| `rejudge-attack.mjs`                      | The adaptive attack's rewrites, judged again by two other models              | Cents |
 
 Model calls need `OPENAI_API_KEY` (and `ANTHROPIC_API_KEY` for the Claude judge and the attacker).
 `src/meter.ts` refuses any call that would pass a spending limit you set. The local judge runs on [Ollama](https://ollama.com)

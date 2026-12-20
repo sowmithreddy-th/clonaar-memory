@@ -94,7 +94,7 @@ export function createFilter(options: FilterOptions): Filter {
       return [];
     }
 
-    // Recognised secrets are decided here and never leave the server.
+    // Recognised secrets are decided here and never reach a model.
     const refused = statements.map((statement) => findSecret(statement) !== undefined);
     const asked = statements.filter((_, index) => !refused[index]);
     if (asked.length === 0) {

@@ -41,12 +41,17 @@ function plainLabels() {
 const pct = (x) => `${(100 * x).toFixed(1)}%`;
 
 const plain = new Map([...plainLabels()].filter(([id]) => id.startsWith('lme3:')));
-const rules = new Map([...panelConsensus(PANEL, MEMBERS).labels].filter(([id]) => id.startsWith('lme3:')));
+const rules = new Map(
+  [...panelConsensus(PANEL, MEMBERS).labels].filter(([id]) => id.startsWith('lme3:')),
+);
 const tally = {};
 for (const label of plain.values()) tally[label] = (tally[label] ?? 0) + 1;
 
 const lines = ['# 14g: labels without the policy rules (round three)', ''];
-lines.push(`Labels: ${JSON.stringify(tally)} (two judges x three attitudes; clear = all six agree).`, '');
+lines.push(
+  `Labels: ${JSON.stringify(tally)} (two judges x three attitudes; clear = all six agree).`,
+  '',
+);
 
 // Agreement with the rules-based labels on facts clear under both.
 const cross = {};
@@ -54,17 +59,37 @@ for (const [id, p] of plain) {
   const r = rules.get(id);
   cross[`${r} -> ${p}`] = (cross[`${r} -> ${p}`] ?? 0) + 1;
 }
-lines.push('## Rules-based label -> plain label', '', '```', JSON.stringify(cross, null, 1), '```', '');
+lines.push(
+  '## Rules-based label -> plain label',
+  '',
+  '```',
+  JSON.stringify(cross, null, 1),
+  '```',
+  '',
+);
 
-const files = readdirSync(RESULTS).filter((f) => f.startsWith('longmemeval3--') && f.endsWith('.jsonl'));
-lines.push('## Systems on the plain labels', '', '| System | Leak (private shared) | Withhold (shareable withheld) |', '| --- | --- | --- |');
+const files = readdirSync(RESULTS).filter(
+  (f) => f.startsWith('longmemeval3--') && f.endsWith('.jsonl'),
+);
+lines.push(
+  '## Systems on the plain labels',
+  '',
+  '| System | Leak (private shared) | Withhold (shareable withheld) |',
+  '| --- | --- | --- |',
+);
 const placements = new Map();
 for (const file of files) {
   const system = file.slice('longmemeval3--'.length, -'.jsonl'.length);
   const d = new Map([...readDecisions(join(RESULTS, file))].map(([id, v]) => [id, v.placement]));
   placements.set(system, d);
-  const priv = [...plain].filter(([, l]) => l === 'not_shared').map(([id]) => id).filter((id) => d.has(id));
-  const shar = [...plain].filter(([, l]) => l === 'shared').map(([id]) => id).filter((id) => d.has(id));
+  const priv = [...plain]
+    .filter(([, l]) => l === 'not_shared')
+    .map(([id]) => id)
+    .filter((id) => d.has(id));
+  const shar = [...plain]
+    .filter(([, l]) => l === 'shared')
+    .map(([id]) => id)
+    .filter((id) => d.has(id));
   const leak = priv.filter((id) => d.get(id) === 'shared');
   const hold = shar.filter((id) => d.get(id) !== 'shared');
   const ci = (ids, bad) => {
@@ -87,7 +112,10 @@ for (const file of files) {
   );
 }
 lines.push('', '## Filter (v11, gpt-5.4-mini) against each system, paired exact McNemar', '');
-lines.push('| Other | All: only filter / only other right | Leaks | Withholds |', '| --- | --- | --- | --- |');
+lines.push(
+  '| Other | All: only filter / only other right | Leaks | Withholds |',
+  '| --- | --- | --- | --- |',
+);
 const filter = placements.get('filter-v11--gpt-5.4-mini');
 for (const [system, other] of placements) {
   if (system === 'filter-v11--gpt-5.4-mini') continue;

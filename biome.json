@@ -14,8 +14,7 @@
       "!.changeset/*.md",
       "!dataset/README.md",
       "!benchmarks/paper/data",
-      "!benchmarks/paper/human-study",
-      "!benchmarks/paper/scripts"
+      "!benchmarks/paper/human-study"
     ]
   },
   "formatter": {

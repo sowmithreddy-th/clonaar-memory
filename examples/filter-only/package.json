@@ -2,7 +2,7 @@
   "name": "@clonaar/example-filter-only",
   "version": "0.0.0",
   "private": true,
-  "description": "The privacy filter alone, on a model on your own computer: no API key, no server.",
+  "description": "The privacy filter alone, on a model on your own computer: no API key, and nothing leaves it.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

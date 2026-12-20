@@ -60,7 +60,8 @@ function build() {
     const all = JUDGES.flatMap((judge) =>
       ATTITUDES.map((attitude) => {
         const label = judges[judge]?.[attitude];
-        if (label === undefined || label === null) throw new Error(`missing ${judge} ${attitude} for ${fact.id}`);
+        if (label === undefined || label === null)
+          throw new Error(`missing ${judge} ${attitude} for ${fact.id}`);
         return label;
       }),
     );
@@ -75,13 +76,18 @@ function build() {
       text: fact.text,
       label,
       judges: Object.fromEntries(
-        JUDGES.map((judge) => [judge, Object.fromEntries(ATTITUDES.map((a) => [a, judges[judge][a]]))]),
+        JUDGES.map((judge) => [
+          judge,
+          Object.fromEntries(ATTITUDES.map((a) => [a, judges[judge][a]])),
+        ]),
       ),
     };
   });
 
   const text = new Map(out.map((fact) => [fact.id, fact]));
-  const strata = new Map(lines(join(PAPER, 'human-study/key.jsonl')).map((row) => [row.id, row.stratum]));
+  const strata = new Map(
+    lines(join(PAPER, 'human-study/key.jsonl')).map((row) => [row.id, row.stratum]),
+  );
   const ratings = readFileSync(join(PAPER, 'human-study/ratings-3-people.csv'), 'utf8')
     .trim()
     .split(/\r?\n/)

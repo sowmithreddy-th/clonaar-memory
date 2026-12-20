@@ -3,10 +3,6 @@ packages:
   - benchmarks/*
   - examples/*
   - website
-minimumReleaseAgeExclude:
-  - openai@7.71.0
-# Install scripts that are not needed: esbuild and workerd (Wrangler's) ship their programs as
-# per-platform packages, so these scripts only re-check them.
+# esbuild ships its program as per-platform packages, so its install script only re-checks it.
 allowBuilds:
   esbuild: false
-  workerd: false

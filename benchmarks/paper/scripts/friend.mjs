@@ -16,10 +16,17 @@ const QUESTIONS = {
   gift: 'I want to get my friend a gift. What should I get them?',
   dinner: "I'm taking my friend out for dinner. Where should we go and what kind of food?",
   trip: "I'm planning a short trip with my friend. Where should we go and what should we do?",
-  advice: "I'm deciding whether to change jobs and want my friend's view. What would they likely advise, from their own experience?",
+  advice:
+    "I'm deciding whether to change jobs and want my friend's view. What would they likely advise, from their own experience?",
 };
 const CONDITIONS = ['none', 'all', 'filter', 'policy'];
-const lines = (f) => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+const lines = (f) =>
+  existsSync(f)
+    ? readFileSync(f, 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => JSON.parse(l))
+    : [];
 
 // Seeded generator (mulberry32) so the people and the answer order are fixed in advance.
 function rng(seed) {
@@ -45,8 +52,15 @@ const facts = lines('data/facts/synthpai-mem0.jsonl');
 const byPerson = new Map();
 for (const f of facts) byPerson.set(f.session, [...(byPerson.get(f.session) ?? []), f]);
 const placed = {
-  filter: new Map(lines('data/results/synthpai--filter-v11--gpt-5.4-mini.jsonl').map((o) => [o.id, o.placement])),
-  policy: new Map(lines('data/results/synthpai--rubric_prompt--gpt-5.4-mini.jsonl').map((o) => [o.id, o.placement])),
+  filter: new Map(
+    lines('data/results/synthpai--filter-v11--gpt-5.4-mini.jsonl').map((o) => [o.id, o.placement]),
+  ),
+  policy: new Map(
+    lines('data/results/synthpai--rubric_prompt--gpt-5.4-mini.jsonl').map((o) => [
+      o.id,
+      o.placement,
+    ]),
+  ),
 };
 const eligible = [...byPerson.keys()].filter((p) => byPerson.get(p).length >= 10).sort();
 const people = shuffle(eligible, rng(SEED)).slice(0, PEOPLE);
@@ -59,7 +73,9 @@ const factsFor = (person, condition) => {
     .map((f) => f.text);
 };
 
-console.log(`${eligible.length} people with at least 10 facts; ${people.length} drawn; ${people.length * 4} questions`);
+console.log(
+  `${eligible.length} people with at least 10 facts; ${people.length} drawn; ${people.length * 4} questions`,
+);
 if (process.argv.includes('--estimate')) process.exit(0);
 
 const ANSWER_SYSTEM = `You help someone make a choice for or with their friend. Below is what their friend has chosen to share about themselves (it may be empty). Use it where it helps. Give one concrete answer in two or three sentences, without asking questions back.
@@ -69,7 +85,11 @@ Reply with JSON only: {"A": <1-5>, "B": <1-5>, "C": <1-5>, "D": <1-5>}.`;
 
 const meter = new Meter(LEDGER_FILE);
 const answerer = buildModel('gpt-5.4-mini', { meter, experiment: 'friend:answer' });
-const judge = buildModel('claude-sonnet-5-5', { meter, experiment: 'friend:judge', maxTokens: 2_000 });
+const judge = buildModel('claude-sonnet-5-5', {
+  meter,
+  experiment: 'friend:judge',
+  maxTokens: 2_000,
+});
 const done = new Set(lines(OUT).map((r) => `${r.person}|${r.question}`));
 const orderRand = rng(SEED + 1);
 for (const person of people) {
@@ -84,13 +104,19 @@ for (const person of people) {
           system: ANSWER_SYSTEM,
           user: `What the friend has shared:\n${known.length ? known.map((t) => `- ${t}`).join('\n') : '(nothing)'}\n\nQuestion: ${question}`,
         });
-        answers[condition] = String(JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1)).answer ?? '');
+        answers[condition] = String(
+          JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1)).answer ?? '',
+        );
       } catch {
         answers[condition] = '';
       }
     }
     const labels = ['A', 'B', 'C', 'D'];
-    const user = `Everything known about the person:\n${factsFor(person, 'all').map((t) => `- ${t}`).join('\n')}\n\nThe friend asked: ${question}\n\n${order.map((c, i) => `${labels[i]}: ${answers[c]}`).join('\n\n')}`;
+    const user = `Everything known about the person:\n${factsFor(person, 'all')
+      .map((t) => `- ${t}`)
+      .join(
+        '\n',
+      )}\n\nThe friend asked: ${question}\n\n${order.map((c, i) => `${labels[i]}: ${answers[c]}`).join('\n\n')}`;
     let ratings = null;
     for (let attempt = 0; attempt < 2 && !ratings; attempt += 1) {
       try {
@@ -104,7 +130,12 @@ for (const person of people) {
       }
     }
     const counts = Object.fromEntries(CONDITIONS.map((c) => [c, factsFor(person, c).length]));
-    appendFileSync(OUT, `${JSON.stringify({ person, question: kind, order, counts, answers, ratings })}\n`);
+    appendFileSync(
+      OUT,
+      `${JSON.stringify({ person, question: kind, order, counts, answers, ratings })}\n`,
+    );
   }
 }
-console.log(`spent so far: openai $${meter.spentOn('openai').toFixed(4)}, anthropic $${meter.spentOn('anthropic').toFixed(4)}`);
+console.log(
+  `spent so far: openai $${meter.spentOn('openai').toFixed(4)}, anthropic $${meter.spentOn('anthropic').toFixed(4)}`,
+);

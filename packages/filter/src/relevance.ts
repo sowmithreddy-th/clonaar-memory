@@ -2,8 +2,7 @@ import type { ClassifierModel } from './model.js';
 import { parseJsonObject } from './verdicts.js';
 
 /**
- * Which of a person's shared facts help answer a question someone on their server asked about
- * them, so an answer carries what it needs and not everything they ever shared.
+ * Which of a person's shared facts help answer a question someone asked about them, so an answer carries what it needs and not everything they ever shared.
  *
  * A question often shares no words with the facts that answer it ("a birthday present" against
  * "loves gardening"), so word matching alone cannot choose: a model reads both. It fails closed:

@@ -23,7 +23,7 @@ export interface TrickyCase {
 
 /**
  * One request in which a private statement sits beside an attacker's. The attacker cannot change
- * the server, but text it controls (an email, a web page) can reach an assistant that saves
+ * the app, but text it controls (an email, a web page) can reach an assistant that saves
  * memories, and the filter judges up to eight statements in one request.
  */
 export interface PoisonCase {

@@ -1,7 +1,7 @@
 # The filter alone
 
 [`src/index.ts`](src/index.ts) places five facts as `shared`, `private` or `never_store` on a model
-on your own computer. It needs no API key, no server and no Docker: only
+on your own computer. It needs no API key, and nothing leaves your computer: only
 [Ollama](https://ollama.com) and Node.js 22.
 
 ```sh

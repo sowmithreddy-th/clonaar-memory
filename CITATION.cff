@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use Clonaar Memory in research, please cite the paper below."
-title: "Clonaar Memory: shared memory for AI agents, with a private side"
+title: "Clonaar Memory: a privacy filter and memory tools for AI assistants"
 type: software
 version: 0.1.0
 date-released: 2026-12-16

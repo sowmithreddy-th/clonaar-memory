@@ -3,7 +3,6 @@ dist/
 coverage/
 .env
 .env.*
-!.env.example
 *.log
 .DS_Store
 Thumbs.db
@@ -19,7 +18,3 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
-
-# Cloudflare: local secrets and local state
-.dev.vars
-.wrangler/

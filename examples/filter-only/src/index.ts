@@ -1,4 +1,4 @@
-// The privacy filter alone, on a model on your own computer: no API key, no server, no Docker.
+// The privacy filter alone, on a model on your own computer: no API key, and nothing leaves it.
 // Each fact is placed as shared, private or never stored, with the reason.
 
 import { createFilter, type PlacementReason } from '@clonaar/filter';
