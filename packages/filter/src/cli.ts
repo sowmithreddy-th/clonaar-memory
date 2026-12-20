@@ -17,6 +17,7 @@ Usage:
 
 The model:
   --ollama [model]    A model on this computer through Ollama: no key, nothing leaves it.
+                      (A model name is lowercase, like llama3.1; --ollama=<model> also works.)
                       Default model: ${DEFAULT_OLLAMA_MODEL}
   --openai [model]    OpenAI, with the key in OPENAI_API_KEY. Default model: ${DEFAULT_OPENAI_MODEL}
   --anthropic [model] Anthropic, with the key in ANTHROPIC_API_KEY.
@@ -33,6 +34,7 @@ Another provider, for example Google Gemini:
     --base-url https://generativelanguage.googleapis.com/v1beta/openai/ "Loves thriller movies"
 
 Other:
+  --                  Everything after it is a fact, even if it starts with --.
   --json              One JSON object a line, for scripts.
   --timeout <sec>     Time allowed for all the facts (default 900; small local models are slow).
   --help              This text.
@@ -78,7 +80,16 @@ export function parseArgs(args: readonly string[]): Parsed {
     return next !== undefined && !next.startsWith('--') ? next : undefined;
   };
   for (let index = 0; index < args.length; index++) {
-    const arg = args[index] as string;
+    const whole = args[index] as string;
+    const equals = /^--(?:ollama|openai|anthropic|base-url|timeout)=/.exec(whole);
+    const arg = equals ? whole.slice(0, equals[0].length - 1) : whole;
+    const given = equals ? whole.slice(equals[0].length) : undefined;
+    if (arg === '--') {
+      parsed.facts.push(
+        ...args.slice(index + 1).flatMap((fact) => (fact.trim() ? [fact.trim()] : [])),
+      );
+      break;
+    }
     if (arg === '--help' || arg === '-h') {
       parsed.help = true;
     } else if (arg === '--json') {
@@ -86,27 +97,31 @@ export function parseArgs(args: readonly string[]): Parsed {
     } else if (arg === '--no-model') {
       parsed.choice = { kind: 'none' };
     } else if (arg === '--ollama' || arg === '--openai' || arg === '--anthropic') {
-      const model = value(index);
-      // A model name never has spaces; a fact usually does.
-      const named = model !== undefined && !/\s/.test(model) ? model : undefined;
-      if (named !== undefined) {
-        index++;
+      let named = given;
+      if (given === undefined) {
+        // A model name has no spaces and no capital letters ("llama3.1", "gpt-5.4-mini"); a fact
+        // such as "Vegetarian" or "Loves jazz" has one or the other.
+        const model = value(index);
+        if (model !== undefined && /^[^\sA-Z]+$/.test(model)) {
+          named = model;
+          index++;
+        }
       }
       const kind = arg === '--ollama' ? 'ollama' : arg === '--openai' ? 'openai' : 'anthropic';
       parsed.choice = { kind, ...(named ? { model: named } : {}) };
     } else if (arg === '--base-url') {
-      baseUrl = value(index);
-      if (baseUrl === undefined) {
+      baseUrl = given ?? value(index);
+      if (baseUrl === undefined || baseUrl === '') {
         throw new Error('--base-url needs an address, such as http://localhost:1234/v1');
       }
-      index++;
+      if (given === undefined) index++;
     } else if (arg === '--timeout') {
-      const seconds = Number(value(index));
+      const seconds = Number(given ?? value(index));
       if (!Number.isFinite(seconds) || seconds <= 0) {
         throw new Error('--timeout needs a number of seconds, such as 120');
       }
       parsed.timeoutSeconds = seconds;
-      index++;
+      if (given === undefined) index++;
     } else if (arg.startsWith('--')) {
       throw new Error(`Unknown option ${arg}. See --help.`);
     } else if (arg.trim() !== '') {
@@ -218,6 +233,9 @@ function anthropicOverFetch(options: {
   };
 }
 
+/** Ollama models that turn text into vectors and cannot answer a question. */
+const EMBEDDING_MODEL = /embed|minilm|bge-|\bbge\b|e5-|gte-|arctic-embed|rerank/i;
+
 /** The models a running Ollama has, or undefined when none answers. */
 async function ollamaModels(io: CliIo, baseUrl: string): Promise<string[] | undefined> {
   try {
@@ -263,8 +281,8 @@ async function chooseModel(
         error: `Ollama is not running at ${ollamaBase}. Start it, or install it from https://ollama.com.`,
       };
     }
-    const name =
-      model ?? (models.includes(DEFAULT_OLLAMA_MODEL) ? DEFAULT_OLLAMA_MODEL : models[0]);
+    const chat = models.filter((name) => !EMBEDDING_MODEL.test(name));
+    const name = model ?? (chat.includes(DEFAULT_OLLAMA_MODEL) ? DEFAULT_OLLAMA_MODEL : chat[0]);
     if (name === undefined) {
       return { error: `Ollama has no models yet. Run: ollama pull ${DEFAULT_OLLAMA_MODEL}` };
     }
@@ -378,8 +396,30 @@ export async function run(io: CliIo): Promise<number> {
     if (!parsed.json) {
       io.err(`Placing ${parsed.facts.length} with ${chosen.label}…`);
     }
-    const filter = createFilter({ model: chosen.model, timeoutMs: parsed.timeoutSeconds * 1000 });
+    let firstError: unknown;
+    const filter = createFilter({
+      model: chosen.model,
+      timeoutMs: parsed.timeoutSeconds * 1000,
+      onError: (error) => {
+        firstError ??= error;
+      },
+    });
     decisions = await filter.placeMany(parsed.facts);
+    const asked = decisions.filter((decision) => decision?.placement !== 'never_store');
+    const allFailed =
+      asked.length > 0 &&
+      asked.every((decision) => decision?.reasons.some((reason) => reason.kind === 'check_failed'));
+    if (allFailed) {
+      parsed.facts.forEach((fact, index) => {
+        io.out(line(fact, decisions[index], parsed.json));
+      });
+      const why =
+        firstError instanceof Error
+          ? firstError.message
+          : String(firstError ?? 'no answer in time');
+      io.err(`The model could not be used (${why.slice(0, 300)}), so nothing was really checked.`);
+      return 1;
+    }
   } else {
     if (!parsed.json) {
       io.err(chosen.note);

@@ -29,8 +29,12 @@ export function aiSdkTools<Context>(
         inputSchema: jsonSchema(
           definition.inputSchema as unknown as Parameters<typeof jsonSchema>[0],
         ),
-        execute: async (input: unknown) =>
-          (await tools.call(definition.name, input, context)).value,
+        // A thrown error is how the AI SDK tells the model a tool failed (a tool-error part).
+        execute: async (input: unknown) => {
+          const result = await tools.call(definition.name, input, context);
+          if (result.isError) throw new Error(JSON.stringify(result.value));
+          return result.value;
+        },
       }),
     ]),
   );

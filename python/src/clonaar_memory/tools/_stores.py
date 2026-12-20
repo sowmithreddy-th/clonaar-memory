@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 
 from ._rules import (
     DEFAULT_RECALL_LIMIT,
@@ -31,6 +31,8 @@ class SnapshotFact(TypedDict):
     text: str
     placement: Placement
     savedAt: str
+    replacedBy: NotRequired[str]
+    """Set when a later fact replaced this one: kept, but out of every read."""
 
 
 class Snapshot(TypedDict):
@@ -97,12 +99,23 @@ class _ReadyMade:
         return [f for f in mine if placement is None or f["placement"] == placement]
 
 
+def _snapshot_fact(
+    user_id: str, text: str, placement: Placement, saved_at: str, replaced_by: str | None
+) -> SnapshotFact:
+    fact = SnapshotFact(userId=user_id, text=text, placement=placement, savedAt=saved_at)
+    if replaced_by is not None:
+        fact["replacedBy"] = replaced_by
+    return fact
+
+
 @dataclass
 class _Fact:
     user_id: str
     text: str
     placement: Placement
     saved_at: str
+    replaced_by: str | None = None
+    """Set when a later fact replaced this one: kept, but out of every read."""
 
 
 class InMemoryStore(_ReadyMade):
@@ -139,7 +152,15 @@ class InMemoryStore(_ReadyMade):
                 self._people[check_id(person["id"], "A person id")] = person["name"]
             for fact in from_snapshot["facts"]:
                 user = self._ensure(fact["userId"])
-                self._facts.append(_Fact(user, fact["text"], fact["placement"], fact["savedAt"]))
+                self._facts.append(
+                    _Fact(
+                        user,
+                        fact["text"],
+                        fact["placement"],
+                        fact["savedAt"],
+                        fact.get("replacedBy"),
+                    )
+                )
             for share in from_snapshot["shares"]:
                 self._add_share(self._ensure(share["from"]), self._ensure(share["to"]))
 
@@ -157,7 +178,7 @@ class InMemoryStore(_ReadyMade):
 
     def _own(self, user_id: str) -> list[OwnFact]:
         # Newest first; facts saved together keep the later one first.
-        mine = [f for f in reversed(self._facts) if f.user_id == user_id]
+        mine = [f for f in reversed(self._facts) if f.user_id == user_id and f.replaced_by is None]
         mine.sort(key=lambda f: f.saved_at, reverse=True)
         return [OwnFact(text=f.text, placement=f.placement, saved_at=f.saved_at) for f in mine]
 
@@ -182,14 +203,16 @@ class InMemoryStore(_ReadyMade):
             sharers.discard(check_id(sharer, "A person id"))
 
     def forget(self, user_id: str, text: str) -> bool:
-        """Deletes one of a person's facts. Returns whether there was such a fact."""
+        """Deletes one of a person's facts, with any copy of it set aside by a later fact. Returns
+        whether there was such a fact."""
         with self._lock:
             key = check_id(user_id, "A person id")
-            for index, fact in enumerate(self._facts):
-                if fact.user_id == key and same_text(fact.text) == same_text(text):
-                    del self._facts[index]
-                    return True
-            return False
+            wanted = same_text(text)
+            before = len(self._facts)
+            self._facts = [
+                f for f in self._facts if not (f.user_id == key and same_text(f.text) == wanted)
+            ]
+            return len(self._facts) < before
 
     def snapshot(self) -> Snapshot:
         """Everything in the store, as plain JSON: to keep, to move, or to pass back as
@@ -199,9 +222,7 @@ class InMemoryStore(_ReadyMade):
                 version=1,
                 people=[Person(id=i, name=n) for i, n in self._people.items()],
                 facts=[
-                    SnapshotFact(
-                        userId=f.user_id, text=f.text, placement=f.placement, savedAt=f.saved_at
-                    )
+                    _snapshot_fact(f.user_id, f.text, f.placement, f.saved_at, f.replaced_by)
                     for f in self._facts
                 ],
                 shares=[
@@ -211,23 +232,45 @@ class InMemoryStore(_ReadyMade):
                 ],
             )
 
+    def _in_use(self, user_id: str, text: str) -> _Fact | None:
+        wanted = same_text(text)
+        return next(
+            (
+                f
+                for f in self._facts
+                if f.user_id == user_id and f.replaced_by is None and same_text(f.text) == wanted
+            ),
+            None,
+        )
+
     def save(self, context: str, facts: list[FactToSave]) -> list[SaveOutcome]:
         with self._lock:
             key = self._ensure(context)
             saved_at = timestamp(self.now())
             outcomes: list[SaveOutcome] = []
             for fact in facts:
-                replaced: str | None = None
-                if "replaces" in fact:
-                    old = same_text(fact["replaces"])
-                    for index, f in enumerate(self._facts):
-                        if f.user_id == key and same_text(f.text) == old:
-                            replaced = self._facts.pop(index).text
-                            break
                 wanted = same_text(fact["text"])
-                if any(f.user_id == key and same_text(f.text) == wanted for f in self._facts):
-                    outcomes.append(SaveOutcome(status="already"))
+                replaced: str | None = None
+                old = self._in_use(key, fact["replaces"]) if "replaces" in fact else None
+                if old is not None and same_text(old.text) != wanted:
+                    old.replaced_by = fact["text"]
+                    replaced = old.text
+                kept = self._in_use(key, fact["text"])
+                if kept is not None:
+                    if fact["placement"] == "private":
+                        kept.placement = "private"
+                    outcomes.append(SaveOutcome(status="already", placement=kept.placement))
                     continue
+                # A fact set aside earlier and said again comes back as the newest one.
+                self._facts = [
+                    f
+                    for f in self._facts
+                    if not (
+                        f.user_id == key
+                        and f.replaced_by is not None
+                        and same_text(f.text) == wanted
+                    )
+                ]
                 self._facts.append(_Fact(key, fact["text"], fact["placement"], saved_at))
                 outcomes.append(
                     SaveOutcome(status="stored", replaced=replaced)
@@ -237,7 +280,10 @@ class InMemoryStore(_ReadyMade):
             return outcomes
 
 
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
+
+# Each step brings a file one schema version forward.
+_UPGRADES = {1: "ALTER TABLE facts ADD COLUMN replaced_by TEXT"}
 
 # The same tables as the TypeScript createSqliteStore, so one file opens from either language.
 # STRICT needs SQLite 3.37; on an older SQLite the tables are made without it.
@@ -253,6 +299,7 @@ _TABLES = (
     text_key  TEXT NOT NULL,
     placement TEXT NOT NULL CHECK (placement IN ('shared', 'private')),
     saved_at  TEXT NOT NULL,
+    replaced_by TEXT,
     UNIQUE (user_id, text_key)
   ){strict}""",
     "CREATE INDEX facts_newest ON facts (user_id, saved_at DESC, seq DESC)",
@@ -307,6 +354,11 @@ class SqliteStore(_ReadyMade):
                 for table in _TABLES:
                     self._db.execute(table.format(**fill))
                 self._db.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
+        elif version < _SCHEMA_VERSION:
+            with self._transaction():
+                for step in range(version, _SCHEMA_VERSION):
+                    self._db.execute(_UPGRADES[step])
+                self._db.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
         elif version != _SCHEMA_VERSION:
             self._db.close()
             raise RuntimeError(
@@ -343,7 +395,7 @@ class SqliteStore(_ReadyMade):
     def _own(self, user_id: str) -> list[OwnFact]:
         rows = self._run(
             "SELECT text, placement, saved_at FROM facts WHERE user_id = ? "
-            "ORDER BY saved_at DESC, seq DESC",
+            "AND replaced_by IS NULL ORDER BY saved_at DESC, seq DESC",
             user_id,
         )
         return [
@@ -382,7 +434,8 @@ class SqliteStore(_ReadyMade):
             )
 
     def forget(self, user_id: str, text: str) -> bool:
-        """Deletes one of a person's facts. Returns whether there was such a fact."""
+        """Deletes one of a person's facts, with any copy of it set aside by a later fact. Returns
+        whether there was such a fact."""
         with self._lock:
             cursor = self._run(
                 "DELETE FROM facts WHERE user_id = ? AND text_key = ?",
@@ -396,18 +449,15 @@ class SqliteStore(_ReadyMade):
         with self._lock:
             people = self._run("SELECT id, name FROM people ORDER BY rowid").fetchall()
             facts = self._run(
-                "SELECT user_id, text, placement, saved_at FROM facts ORDER BY seq"
+                "SELECT user_id, text, placement, saved_at, replaced_by FROM facts ORDER BY seq"
             ).fetchall()
             shares = self._run("SELECT from_id, to_id FROM shares").fetchall()
         return Snapshot(
             version=1,
             people=[Person(id=r["id"], name=r["name"]) for r in people],
             facts=[
-                SnapshotFact(
-                    userId=r["user_id"],
-                    text=r["text"],
-                    placement=r["placement"],
-                    savedAt=r["saved_at"],
+                _snapshot_fact(
+                    r["user_id"], r["text"], r["placement"], r["saved_at"], r["replaced_by"]
                 )
                 for r in facts
             ],
@@ -430,25 +480,51 @@ class SqliteStore(_ReadyMade):
             key = self._ensure(context)
             outcomes: list[SaveOutcome] = []
             for fact in facts:
-                removed = 0
-                if "replaces" in fact:
-                    removed = self._run(
-                        "DELETE FROM facts WHERE user_id = ? AND text_key = ?",
+                text_key = same_text(fact["text"])
+                set_aside = 0
+                if "replaces" in fact and same_text(fact["replaces"]) != text_key:
+                    set_aside = self._run(
+                        "UPDATE facts SET replaced_by = ? "
+                        "WHERE user_id = ? AND text_key = ? AND replaced_by IS NULL",
+                        fact["text"],
                         key,
                         same_text(fact["replaces"]),
                     ).rowcount
-                cursor = self._run(
+                kept = self._run(
+                    "SELECT placement FROM facts "
+                    "WHERE user_id = ? AND text_key = ? AND replaced_by IS NULL",
+                    key,
+                    text_key,
+                ).fetchone()
+                if kept is not None:
+                    placement = kept["placement"]
+                    if fact["placement"] == "private":
+                        placement = "private"
+                        self._run(
+                            "UPDATE facts SET placement = 'private' "
+                            "WHERE user_id = ? AND text_key = ? AND replaced_by IS NULL",
+                            key,
+                            text_key,
+                        )
+                    outcomes.append(SaveOutcome(status="already", placement=placement))
+                    continue
+                # A fact set aside earlier and said again comes back as the newest one.
+                self._run(
+                    "DELETE FROM facts "
+                    "WHERE user_id = ? AND text_key = ? AND replaced_by IS NOT NULL",
+                    key,
+                    text_key,
+                )
+                self._run(
                     "INSERT INTO facts (user_id, text, text_key, placement, saved_at) "
-                    "VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, text_key) DO NOTHING",
+                    "VALUES (?, ?, ?, ?, ?)",
                     key,
                     fact["text"],
-                    same_text(fact["text"]),
+                    text_key,
                     fact["placement"],
                     saved_at,
                 )
-                if cursor.rowcount <= 0:
-                    outcomes.append(SaveOutcome(status="already"))
-                elif removed > 0:
+                if set_aside > 0:
                     outcomes.append(SaveOutcome(status="stored", replaced=fact["replaces"]))
                 else:
                     outcomes.append(SaveOutcome(status="stored"))

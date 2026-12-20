@@ -7,6 +7,7 @@ export {
 export {
   createFilter,
   type Filter,
+  type FilterCheck,
   type FilterOptions,
   type PlacementDecision,
   type PlacementReason,

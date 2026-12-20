@@ -129,22 +129,25 @@ extraction prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against the same
 filter's rules come from. 2,284 are scored; on the other 338 the judges disagreed. Three volunteers
 also answered a 300-fact sample and called 84 of them private ([study](benchmarks/paper)):
 
-| Method (same model, unseen facts)    | Private facts shared (leaks) | Shareable facts held back | Volunteers' private facts shared |
-| ------------------------------------ | ---------------------------- | ------------------------- | -------------------------------- |
-| **`@clonaar/filter`**                | **8%** (10 of 123)           | **3%** (71 of 2,161)      | **15 of 84**                     |
-| The same written rules in one prompt | 8%                           | 3%                        | 8 of 84                          |
-| One "is this private?" prompt        | 27%                          | 30%                       | 21 of 84                         |
-| No check (share everything)          | 100%                         | 0%                        | 84 of 84                         |
+| Method (same model, unseen facts)    | Volunteers' private facts shared | Private facts shared (judges) | Shareable facts held back (judges) |
+| ------------------------------------ | -------------------------------- | ----------------------------- | ---------------------------------- |
+| **`@clonaar/filter`**                | **15 of 84**                     | **8%** (10 of 123)            | **3%** (71 of 2,161)               |
+| The same written rules in one prompt | 8 of 84                          | 8%                            | 3%                                 |
+| One "is this private?" prompt        | 21 of 84                         | 27%                           | 30%                                |
+| No check (share everything)          | 84 of 84                         | 100%                          | 0%                                 |
 
 - **Read it with this caveat.** Because the labels follow the filter's own rubric, we also had the
   judges label the facts with no rubric at all. On those labels the filter shared 46% of the private
   facts (85 of 186, mostly spending facts), where one plain prompt shared 12%
   ([details](benchmarks/paper/data/results/plain-labels.md)).
-- **The written rules do the work.** They beat a naive prompt; the filter's two checks are not what
-  makes the difference on these numbers, and the rules in one prompt cost less ($0.15 against $0.40
-  per 1,000 facts) and leaked fewer of the volunteers' private facts. What the filter adds is safe
-  failure: secrets caught before
-  any model sees them, unsure or failed checks kept private, and a reason for every decision.
+- **The written rules do the work, not the two checks.** The rules beat a naive prompt. Put in one
+  prompt, they did as well on the judges' labels, leaked fewer of the volunteers' private facts
+  (8 against 15 of 84, a small sample) and cost less ($0.15 against $0.40 per 1,000 facts).
+- **Why two checks, then?** For what happens around the verdict, not its accuracy: each check gives
+  its own kind of reason (a sensitive category, or a matter people keep quiet, or a fact about
+  someone else), each one failing or being unsure keeps the fact private on its own, and secrets with
+  a fixed shape are caught before any model sees them. If cost matters more to you, a one-request
+  mode with the same rules is on the [roadmap](docs/roadmap.md).
 - **Test your own memory system on the same facts:** `node dataset/run.mjs --url <your system>`
   prints both numbers beside the [leaderboard](dataset#leaderboard).
 
@@ -235,9 +238,12 @@ Why not a plain memory tool:
 - **Written for the right moments.** The wording was written against [two evals](benchmarks/tools)
   on real models: save a fact mentioned in passing, stay quiet on small talk, ask about everyone a
   plan is for in one call, and leave alone public figures and people who are only a detail ("when
-  does Rahul's flight land?"). No results are published yet; run them on your model.
+  does Rahul's flight land?"). On Claude Sonnet 5.5 every case passed, 74 in all
+  ([results](benchmarks/tools#results)); run them on your model.
 - **A changed fact replaces the old one.** "Moved to Denver" sets "Lives in Chicago" aside: the
-  filter compares each new fact with the user's earlier ones (one more model call per save).
+  filter compares each new fact with the user's 100 newest (one more model call per save). The old
+  fact is kept, out of every read, until it is deleted; the same fact said again is saved once, and
+  if it now reads as private, it becomes private.
 - **Only what bears on the question.** A model matches by meaning: "a birthday present" finds "loves
   gardening".
 - **The rules travel with the facts.** `how_to_answer` keeps what was shared, a guess with its reason
@@ -279,7 +285,7 @@ longer developed; its code, as the paper ran it, is at the
 
 ## Development
 
-Requires Node.js 22 or later and [pnpm](https://pnpm.io).
+Requires Node.js 22.13 or later (the website needs 22.23.4) and [pnpm](https://pnpm.io).
 
 ```sh
 pnpm install
@@ -293,6 +299,8 @@ Run [the evals](benchmarks/tools) before and after, and include both numbers.
 
 ## License
 
-Everything here is under the [Apache License 2.0](LICENSE), so any of it can be used in any
-application, open or closed. The name "Clonaar Memory" and its logo are not covered by the license; see
+The code is under the [Apache License 2.0](LICENSE), so it can be used in any application, open or
+closed. The data has its own terms: the [dataset](dataset) is CC BY 4.0, its fact texts come from
+LongMemEval (MIT, see [NOTICE](dataset/NOTICE.md)), and the study's SynthPAI-derived files are
+CC BY-NC-SA 4.0, non-commercial ([details](benchmarks/paper/data/facts/SYNTHPAI-LICENCE.md)). The name "Clonaar Memory" and its logo are not covered by the license; see
 [TRADEMARK.md](TRADEMARK.md).

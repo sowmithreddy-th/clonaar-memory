@@ -167,6 +167,57 @@ describe('memoryTools', () => {
     });
   }
 
+  it('never loses a stricter verdict when a fact is said again in other words', async () => {
+    const store = createMemoryStore();
+    const filter: Filter = {
+      ...fakeFilter(),
+      placeMany: async (texts) =>
+        texts.map((text) => ({
+          placement: /quietly|bank/.test(text) ? 'private' : 'shared',
+          reasons: [],
+        })),
+      relateMany: async (texts) =>
+        texts.map((text) =>
+          /job/.test(text) || /money/.test(text)
+            ? { relation: 'same', earlier: 0 }
+            : { relation: 'separate' },
+        ),
+    };
+    const tools = memoryTools({ appName: 'Acme', store, filter });
+    const sam = { userId: 'sam' };
+    await tools.call('save_memories', { statements: ['Is looking for a new job'] }, sam);
+    const stricter = await tools.call(
+      'save_memories',
+      { statements: ['Is quietly job hunting'] },
+      sam,
+    );
+    expect(stricter.value).toEqual({
+      results: [
+        {
+          statement: 'Is quietly job hunting',
+          saved: true,
+          placement: 'private',
+          replaced: 'Is looking for a new job',
+        },
+      ],
+    });
+    expect(await store.listMemories(sam)).toMatchObject([
+      { text: 'Is quietly job hunting', placement: 'private' },
+    ]);
+    // The other way round, the kept fact stays private and the result says so.
+    await tools.call('save_memories', { statements: ['Has bank trouble'] }, { userId: 'ana' });
+    const looser = await tools.call(
+      'save_memories',
+      { statements: ['Has money worries'] },
+      { userId: 'ana' },
+    );
+    expect(looser.value).toEqual({
+      results: [
+        { statement: 'Has money worries', saved: true, placement: 'private', alreadySaved: true },
+      ],
+    });
+  });
+
   it('saves as before when the comparison fails', async () => {
     const store = createMemoryStore();
     const filter: Filter = {
@@ -268,6 +319,19 @@ describe('memoryTools', () => {
     expect(tools.openai().map((tool) => tool.function.name)).toEqual(names);
     expect(tools.openaiResponses().map((tool) => tool.name)).toEqual(names);
     expect(Object.keys(aiSdkTools(tools, { userId: 'me' }))).toEqual(names);
+  });
+
+  it('refuses limits that are not positive whole numbers', () => {
+    const { store } = memoryStore();
+    expect(() => memoryTools({ appName: 'Acme', store, maxPeople: 0 })).toThrow('maxPeople');
+    expect(() => memoryTools({ appName: 'Acme', store, maxFacts: -1 })).toThrow('maxFacts');
+  });
+
+  it('tells the AI SDK a call failed by throwing, so the model sees a tool error', async () => {
+    const tools = memoryTools({ appName: 'Acme', store: memoryStore().store });
+    const recall = aiSdkTools(tools, { userId: 'me' }).recall_my_memories;
+    const run = recall?.execute as (input: unknown, options: unknown) => Promise<unknown>;
+    await expect(run({}, { toolCallId: '1', messages: [] })).rejects.toThrow('invalid_input');
   });
 });
 

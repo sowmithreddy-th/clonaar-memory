@@ -32,7 +32,10 @@ export interface ReadyMadeStore extends Required<MemoryStore<StoreContext>> {
   share(from: string, to: string): void;
   /** Undoes `share(from, to)`. From then on `from` reads as not available to `to`. */
   stopSharing(from: string, to: string): void;
-  /** Deletes one of a person's facts. Returns whether there was such a fact. */
+  /**
+   * Deletes one of a person's facts, with any copy of it set aside by a later fact. Returns whether
+   * there was such a fact.
+   */
   forget(userId: string, text: string): boolean;
   /** Everything in the store, as plain JSON: to keep, to move, or to pass back as `from`. */
   snapshot(): MemoryStoreSnapshot;
@@ -71,6 +74,8 @@ interface Fact {
   text: string;
   placement: FactToSave['placement'];
   savedAt: string;
+  /** Set when a later fact replaced this one: kept, but out of every read. */
+  replacedBy?: string;
 }
 
 /** Builds an `InMemoryStore`. See its documentation for what it is for and what it is not. */
@@ -108,10 +113,10 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): InMemorySto
       .map((id) => ({ id, name: people.get(id) ?? id }))
       .sort(byName);
 
-  /** A person's facts, newest first; facts saved together keep the later one first. */
+  /** A person's facts in use, newest first; facts saved together keep the later one first. */
   const own = (userId: string): OwnFact[] =>
     facts
-      .filter((fact) => fact.userId === userId)
+      .filter((fact) => fact.userId === userId && fact.replacedBy === undefined)
       .reverse()
       .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
       .map((fact) => ({ text: fact.text, placement: fact.placement, savedAt: fact.savedAt }));
@@ -131,10 +136,12 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): InMemorySto
     },
     forget(userId, text) {
       const key = checkId(userId, 'A person id');
-      const index = facts.findIndex((f) => f.userId === key && sameText(f.text) === sameText(text));
-      if (index < 0) return false;
-      facts.splice(index, 1);
-      return true;
+      const before = facts.length;
+      for (let at = facts.length - 1; at >= 0; at--) {
+        const fact = facts[at] as Fact;
+        if (fact.userId === key && sameText(fact.text) === sameText(text)) facts.splice(at, 1);
+      }
+      return facts.length < before;
     },
     snapshot() {
       return structuredClone({
@@ -148,18 +155,31 @@ export function createMemoryStore(options: MemoryStoreOptions = {}): InMemorySto
     async save({ userId }, toSave): Promise<SaveOutcome[]> {
       const key = ensure(userId);
       const savedAt = now().toISOString();
-      return toSave.map((fact) => {
-        let replaced: string | undefined;
-        if (fact.replaces !== undefined) {
-          const old = facts.findIndex(
-            (f) => f.userId === key && sameText(f.text) === sameText(fact.replaces as string),
-          );
-          if (old >= 0) replaced = (facts.splice(old, 1)[0] as { text: string }).text;
-        }
-        const seen = facts.some(
-          (f) => f.userId === key && sameText(f.text) === sameText(fact.text),
+      const inUse = (text: string) =>
+        facts.find(
+          (f) =>
+            f.userId === key && f.replacedBy === undefined && sameText(f.text) === sameText(text),
         );
-        if (seen) return { status: 'already' };
+      return toSave.map((fact): SaveOutcome => {
+        let replaced: string | undefined;
+        const old = fact.replaces === undefined ? undefined : inUse(fact.replaces);
+        if (old && sameText(old.text) !== sameText(fact.text)) {
+          old.replacedBy = fact.text;
+          replaced = old.text;
+        }
+        const kept = inUse(fact.text);
+        if (kept) {
+          if (fact.placement === 'private') kept.placement = 'private';
+          return { status: 'already', placement: kept.placement };
+        }
+        // A fact set aside earlier and said again comes back as the newest one.
+        const aside = facts.findIndex(
+          (f) =>
+            f.userId === key &&
+            f.replacedBy !== undefined &&
+            sameText(f.text) === sameText(fact.text),
+        );
+        if (aside >= 0) facts.splice(aside, 1);
         facts.push({ userId: key, text: fact.text, placement: fact.placement, savedAt });
         return replaced === undefined ? { status: 'stored' } : { status: 'stored', replaced };
       });

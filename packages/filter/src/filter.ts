@@ -35,7 +35,16 @@ export interface FilterOptions {
   readonly maxBatchSize?: number;
   /** Most characters of statements sent in one request. Defaults to 6 000. */
   readonly maxBatchChars?: number;
+  /**
+   * Told of every model request that failed: a wrong key or model name, a rate limit, a timeout.
+   * The filter still fails safe (the statement is kept private), so without this hook a filter
+   * whose model is down looks like one that keeps everything private. Log it, or count it.
+   */
+  readonly onError?: (error: unknown, check: FilterCheck) => void;
 }
+
+/** Which request failed, for `onError`. */
+export type FilterCheck = 'sensitivity' | 'sharing' | 'relation' | 'relevance';
 
 export interface Filter {
   /** Places one statement about a person. */
@@ -80,6 +89,10 @@ export function createFilter(options: FilterOptions): Filter {
   const timeoutMs = positiveInteger(options.timeoutMs ?? 60_000, 'timeoutMs');
   const maxBatchSize = positiveInteger(options.maxBatchSize ?? 8, 'maxBatchSize');
   const maxBatchChars = positiveInteger(options.maxBatchChars ?? 6_000, 'maxBatchChars');
+  const errorsOf = (check: FilterCheck) => {
+    const hook = options.onError;
+    return hook ? (error: unknown) => hook(error, check) : undefined;
+  };
 
   async function placeMany(
     statements: readonly string[],
@@ -106,10 +119,15 @@ export function createFilter(options: FilterOptions): Filter {
     const shared = { cache: options.cache, signal, maxBatchSize, maxBatchChars };
 
     const [sensitivity, sharing] = await Promise.all([
-      runCheck(sensitivityCheck, asked, { ...shared, model: options.model }),
+      runCheck(sensitivityCheck, asked, {
+        ...shared,
+        model: options.model,
+        onError: errorsOf('sensitivity'),
+      }),
       runCheck(sharingCheck, asked, {
         ...shared,
         model: options.sharingModel ?? options.model,
+        onError: errorsOf('sharing'),
       }),
     ]);
 
@@ -128,12 +146,12 @@ export function createFilter(options: FilterOptions): Filter {
     relateMany(statements, earlier, call = {}) {
       const timeout = AbortSignal.timeout(timeoutMs);
       const signal = call.signal ? AbortSignal.any([call.signal, timeout]) : timeout;
-      return relateMany(options.model, statements, earlier, signal);
+      return relateMany(options.model, statements, earlier, signal, errorsOf('relation'));
     },
     selectRelevant(question, facts, max, call = {}) {
       const timeout = AbortSignal.timeout(timeoutMs);
       const signal = call.signal ? AbortSignal.any([call.signal, timeout]) : timeout;
-      return selectRelevant(options.model, question, facts, max, signal);
+      return selectRelevant(options.model, question, facts, max, signal, errorsOf('relevance'));
     },
     async place(statement, call) {
       const [decision] = await placeMany([statement], call);

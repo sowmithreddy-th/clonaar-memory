@@ -48,21 +48,27 @@ export class MemoryVerdictCache implements VerdictCache {
 }
 
 /**
- * The cache key for a statement. Case, repeated whitespace and trailing punctuation are ignored;
- * nothing that could change the meaning is.
+ * The cache key for a statement judged by one model. Case, repeated whitespace and trailing
+ * punctuation are ignored; nothing that could change the meaning is. The model's name is part of
+ * the key, so switching models, or two apps sharing one cache with different models, never reuses
+ * another model's verdicts.
  */
 export async function verdictKey(
   check: string,
   version: string,
   statement: string,
+  model: string,
 ): Promise<string> {
   const normalized = statement
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/[.!?,;:]+$/, '');
-  // Web Crypto, so the filter also runs in a browser. The same SHA-256 as before: keys are unchanged.
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+  // Web Crypto, so the filter also runs in a browser. The Python filter makes the same keys.
+  const bytes = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(`${model}\n${normalized}`),
+  );
   const digest = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0'))
     .join('')
     .slice(0, 40);

@@ -1,3 +1,4 @@
+import { report } from './check.js';
 import type { ClassifierModel } from './model.js';
 import { parseJsonObject } from './verdicts.js';
 
@@ -44,6 +45,7 @@ export async function relateMany(
   statements: readonly string[],
   earlier: readonly string[],
   signal?: AbortSignal,
+  onError?: (error: unknown) => void,
 ): Promise<Relation[]> {
   const none = statements.map(() => SEPARATE);
   if (statements.length === 0 || earlier.length === 0) {
@@ -57,21 +59,30 @@ export async function relateMany(
   let reply: string;
   try {
     reply = await model.complete({ system: RELATION_PROMPT, user, ...(signal ? { signal } : {}) });
-  } catch {
+  } catch (error) {
+    report(onError, error);
     return none;
   }
   const results = parseJsonObject(reply)?.results;
   if (!Array.isArray(results)) {
     return none;
   }
+  // Entries are matched by their `new` number. Only a reply with no numbers at all, one entry per
+  // fact, is read by position: guessing a position when an entry is missing would tie a fact to
+  // another fact's answer, and a false `updates` deletes a true fact.
+  const numbered = results.some(
+    (item: unknown) => typeof item === 'object' && item !== null && 'new' in item,
+  );
+  const byPosition = !numbered && results.length === statements.length;
   return statements.map((_, index) => {
-    const entry: unknown =
-      results.find(
-        (item: unknown) =>
-          typeof item === 'object' &&
-          item !== null &&
-          (item as { new?: unknown }).new === index + 1,
-      ) ?? results[index];
+    const entry: unknown = byPosition
+      ? results[index]
+      : results.find(
+          (item: unknown) =>
+            typeof item === 'object' &&
+            item !== null &&
+            (item as { new?: unknown }).new === index + 1,
+        );
     if (typeof entry !== 'object' || entry === null) {
       return SEPARATE;
     }

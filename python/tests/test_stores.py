@@ -304,7 +304,7 @@ def test_the_file_keeps_everything_across_a_restart(tmp_path: Path) -> None:
         }
         assert again.save(
             "sam", [FactToSave(text="can't handle spicy food.", placement="shared")]
-        ) == [{"status": "already"}]
+        ) == [{"status": "already", "placement": "shared"}]
 
 
 def test_refuses_a_file_from_a_newer_version_and_leaves_it_alone(tmp_path: Path) -> None:
@@ -448,3 +448,78 @@ def test_the_filter_relates_new_facts_to_earlier_ones_and_fails_to_separate() ->
     assert "NEW 2: Likes tea" in model.asked[0]
     failed = Filter(_FakeModel(RuntimeError("down"))).relate_many(["a"], ["b"])
     assert failed == [Relation("separate")]
+
+
+def test_a_missing_entry_is_never_read_as_another_facts_answer() -> None:
+    skipped = json.dumps(
+        {
+            "results": [
+                {"new": 1, "relation": "separate"},
+                {"new": 3, "relation": "updates", "earlier": 2},
+            ]
+        }
+    )
+    relations = Filter(_FakeModel(skipped)).relate_many(
+        ["Likes tea", "Has a cat", "Moved to Delhi"], ["Has a dog", "Lives in Pune"]
+    )
+    assert relations == [Relation("separate"), Relation("separate"), Relation("updates", 1)]
+    short = json.dumps({"results": [{"relation": "updates", "earlier": 1}]})
+    assert Filter(_FakeModel(short)).relate_many(
+        ["Moved to Delhi", "Likes tea"], ["Lives in Pune"]
+    ) == [
+        Relation("separate"),
+        Relation("separate"),
+    ]
+
+
+class _RewordingFilter(_KeywordFilter):
+    """'quietly' and 'bank' read as private; anything about a job or money repeats fact 1."""
+
+    def place_many(self, texts: Sequence[str]) -> list[PlacementDecision]:
+        return [
+            PlacementDecision(
+                placement="private" if "quietly" in t or "bank" in t else "shared", reasons=()
+            )
+            for t in texts
+        ]
+
+    def relate_many(self, texts: Sequence[str], earlier: Sequence[str]) -> list[Relation]:
+        return [
+            Relation("same", 0) if "job" in t or "money" in t else Relation("separate")
+            for t in texts
+        ]
+
+
+def test_a_stricter_verdict_is_never_lost_when_a_fact_is_said_again() -> None:
+    store = InMemoryStore()
+    tools = memory_tools("Acme", store=store, filter=_RewordingFilter())
+    tools.call("save_memories", {"statements": ["Is looking for a new job"]}, "sam")
+    stricter = tools.call("save_memories", {"statements": ["Is quietly job hunting"]}, "sam")
+    assert stricter.value["results"] == [
+        {
+            "statement": "Is quietly job hunting",
+            "saved": True,
+            "placement": "private",
+            "replaced": "Is looking for a new job",
+        }
+    ]
+    assert [(f["text"], f["placement"]) for f in store.list_memories("sam")] == [
+        ("Is quietly job hunting", "private")
+    ]
+    tools.call("save_memories", {"statements": ["Has bank trouble"]}, "ana")
+    looser = tools.call("save_memories", {"statements": ["Has money worries"]}, "ana")
+    assert looser.value["results"] == [
+        {
+            "statement": "Has money worries",
+            "saved": True,
+            "placement": "private",
+            "alreadySaved": True,
+        }
+    ]
+
+
+def test_refuses_limits_that_are_not_positive_whole_numbers() -> None:
+    with pytest.raises(ValueError, match="max_people"):
+        memory_tools("Acme", store=InMemoryStore(), max_people=0)
+    with pytest.raises(ValueError, match="max_facts"):
+        memory_tools("Acme", store=InMemoryStore(), max_facts=-1)

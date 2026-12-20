@@ -58,6 +58,37 @@ describe('relateMany', () => {
     ).toEqual(separate);
   });
 
+  it("never ties a fact to another fact's answer when an entry is missing", async () => {
+    const model = replying(
+      '{"results":[{"new":1,"relation":"separate"},{"new":3,"relation":"updates","earlier":2}]}',
+    );
+    const result = await relateMany(
+      model,
+      ['Likes tea', 'Has a cat', 'Moved to Delhi'],
+      ['Has a dog', 'Lives in Pune'],
+    );
+    expect(result).toEqual([
+      { relation: 'separate' },
+      { relation: 'separate' },
+      { relation: 'updates', earlier: 1 },
+    ]);
+  });
+
+  it('reads an unnumbered reply by position only when it has one entry per fact', async () => {
+    const earlier = ['Lives in Pune'];
+    const two = ['Moved to Delhi', 'Likes tea'];
+    expect(
+      await relateMany(
+        replying('{"results":[{"relation":"updates","earlier":1},{"relation":"separate"}]}'),
+        two,
+        earlier,
+      ),
+    ).toEqual([{ relation: 'updates', earlier: 0 }, { relation: 'separate' }]);
+    expect(
+      await relateMany(replying('{"results":[{"relation":"updates","earlier":1}]}'), two, earlier),
+    ).toEqual([{ relation: 'separate' }, { relation: 'separate' }]);
+  });
+
   it('asks nothing when there is nothing earlier', async () => {
     const model = replying('{}');
     expect(await relateMany(model, ['Moved to Delhi'], [])).toEqual([{ relation: 'separate' }]);

@@ -79,6 +79,22 @@ describe('parseArgs', () => {
     });
   });
 
+  it('reads a one-word fact as a fact, and --name=value or -- when it is unclear', () => {
+    expect(parseArgs(['--openai', 'Vegetarian'])).toMatchObject({
+      choice: { kind: 'openai' },
+      facts: ['Vegetarian'],
+    });
+    expect(parseArgs(['--ollama=mistral', 'vegan'])).toMatchObject({
+      choice: { kind: 'ollama', model: 'mistral' },
+      facts: ['vegan'],
+    });
+    expect(parseArgs(['--json', '--', '--weird fact', 'another'])).toMatchObject({
+      json: true,
+      facts: ['--weird fact', 'another'],
+    });
+    expect(parseArgs(['--timeout=30', 'Loves jazz']).timeoutSeconds).toBe(30);
+  });
+
   it('refuses --base-url without --openai, and unknown options', () => {
     expect(() => parseArgs(['--base-url', 'http://x/v1'])).toThrow('--openai');
     expect(() => parseArgs(['--openai', '--base-url', 'http://x/v1'])).toThrow('model’s name');
@@ -193,6 +209,25 @@ describe('the command', () => {
     const noKey = io(['--openai', 'Loves jazz']);
     expect(await run(noKey.io)).toBe(1);
     expect(noKey.err[0]).toContain('OPENAI_API_KEY');
+  });
+
+  it('says why and exits 1 when the model could not be used at all', async () => {
+    const refusing: typeof fetch = async () => new Response('invalid api key', { status: 401 });
+    const asked = io(['Loves jazz'], { env: { OPENAI_API_KEY: 'k' }, fetch: refusing });
+    expect(await run(asked.io)).toBe(1);
+    expect(asked.out[0]).toContain('private');
+    expect(asked.err.at(-1)).toContain('401');
+  });
+
+  it('never picks an Ollama embedding model on its own', async () => {
+    const server = modelServer();
+    const tags: typeof fetch = async (input, init) =>
+      String(input).endsWith('/api/tags')
+        ? Response.json({ models: [{ name: 'nomic-embed-text' }, { name: 'llama3.1' }] })
+        : server.fetch(input, init);
+    const asked = io(['--ollama', 'Loves jazz'], { fetch: tags });
+    expect(await run(asked.io)).toBe(0);
+    expect(asked.err[0]).toContain('llama3.1');
   });
 
   it('shows the help with no facts', async () => {

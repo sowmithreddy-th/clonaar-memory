@@ -47,7 +47,7 @@ export interface SqliteStoreOptions {
   readonly now?: () => Date;
 }
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 const SCHEMA = `
   CREATE TABLE people (
@@ -62,6 +62,8 @@ const SCHEMA = `
     text_key  TEXT NOT NULL,
     placement TEXT NOT NULL CHECK (placement IN ('shared', 'private')),
     saved_at  TEXT NOT NULL,
+    -- Set when a later fact replaced this one: kept, but out of every read.
+    replaced_by TEXT,
     UNIQUE (user_id, text_key)
   ) STRICT;
 
@@ -80,7 +82,13 @@ interface FactRow {
   text: string;
   placement: FactToSave['placement'];
   saved_at: string;
+  replaced_by: string | null;
 }
+
+/** Each step brings a file one schema version forward. */
+const UPGRADES: Record<number, string> = {
+  1: 'ALTER TABLE facts ADD COLUMN replaced_by TEXT;',
+};
 
 /** Opens (or creates) a `SqliteStore`. See its documentation for what it is for. */
 export function createSqliteStore(options: SqliteStoreOptions): SqliteStore {
@@ -100,6 +108,11 @@ export function createSqliteStore(options: SqliteStoreOptions): SqliteStore {
   if (version === 0) {
     transaction(() => {
       db.exec(SCHEMA);
+      db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+    });
+  } else if (version < SCHEMA_VERSION) {
+    transaction(() => {
+      for (let from = version; from < SCHEMA_VERSION; from++) db.exec(UPGRADES[from] as string);
       db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     });
   } else if (version !== SCHEMA_VERSION) {
@@ -132,15 +145,28 @@ export function createSqliteStore(options: SqliteStoreOptions): SqliteStore {
       'SELECT p.id, p.name FROM shares s JOIN people p ON p.id = s.from_id WHERE s.to_id = ?',
     ),
     save: db.prepare(
-      `INSERT INTO facts (user_id, text, text_key, placement, saved_at) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT (user_id, text_key) DO NOTHING`,
+      'INSERT INTO facts (user_id, text, text_key, placement, saved_at) VALUES (?, ?, ?, ?, ?)',
+    ),
+    inUse: db.prepare(
+      'SELECT placement FROM facts WHERE user_id = ? AND text_key = ? AND replaced_by IS NULL',
+    ),
+    makePrivate: db.prepare(
+      "UPDATE facts SET placement = 'private' WHERE user_id = ? AND text_key = ? AND replaced_by IS NULL",
+    ),
+    setAside: db.prepare(
+      'UPDATE facts SET replaced_by = ? WHERE user_id = ? AND text_key = ? AND replaced_by IS NULL',
+    ),
+    dropSetAside: db.prepare(
+      'DELETE FROM facts WHERE user_id = ? AND text_key = ? AND replaced_by IS NOT NULL',
     ),
     own: db.prepare(
-      'SELECT text, placement, saved_at FROM facts WHERE user_id = ? ORDER BY saved_at DESC, seq DESC',
+      'SELECT text, placement, saved_at FROM facts WHERE user_id = ? AND replaced_by IS NULL ORDER BY saved_at DESC, seq DESC',
     ),
     forget: db.prepare('DELETE FROM facts WHERE user_id = ? AND text_key = ?'),
     allPeople: db.prepare('SELECT id, name FROM people ORDER BY rowid'),
-    allFacts: db.prepare('SELECT user_id, text, placement, saved_at FROM facts ORDER BY seq'),
+    allFacts: db.prepare(
+      'SELECT user_id, text, placement, saved_at, replaced_by FROM facts ORDER BY seq',
+    ),
     allShares: db.prepare('SELECT from_id, to_id FROM shares'),
   };
 
@@ -195,6 +221,7 @@ export function createSqliteStore(options: SqliteStoreOptions): SqliteStore {
             text: row.text,
             placement: row.placement,
             savedAt: row.saved_at,
+            ...(row.replaced_by === null ? {} : { replacedBy: row.replaced_by }),
           }),
         ),
         shares: (sql.allShares.all() as unknown as Array<{ from_id: string; to_id: string }>).map(
@@ -211,19 +238,25 @@ export function createSqliteStore(options: SqliteStoreOptions): SqliteStore {
       return transaction(() => {
         const key = ensure(userId);
         return toSave.map((fact): SaveOutcome => {
-          const removed =
-            fact.replaces === undefined
+          const textKey = sameText(fact.text);
+          const setAside =
+            fact.replaces === undefined || sameText(fact.replaces) === textKey
               ? 0
-              : Number(sql.forget.run(key, sameText(fact.replaces)).changes);
-          const { changes } = sql.save.run(
-            key,
-            fact.text,
-            sameText(fact.text),
-            fact.placement,
-            savedAt,
-          );
-          if (Number(changes) === 0) return { status: 'already' };
-          return removed > 0
+              : Number(sql.setAside.run(fact.text, key, sameText(fact.replaces)).changes);
+          const kept = sql.inUse.get(key, textKey) as
+            | { placement: FactRow['placement'] }
+            | undefined;
+          if (kept) {
+            if (fact.placement === 'private') sql.makePrivate.run(key, textKey);
+            return {
+              status: 'already',
+              placement: fact.placement === 'private' ? 'private' : kept.placement,
+            };
+          }
+          // A fact set aside earlier and said again comes back as the newest one.
+          sql.dropSetAside.run(key, textKey);
+          sql.save.run(key, fact.text, textKey, fact.placement, savedAt);
+          return setAside > 0
             ? { status: 'stored', replaced: fact.replaces as string }
             : { status: 'stored' };
         });

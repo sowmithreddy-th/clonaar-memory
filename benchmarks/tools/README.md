@@ -36,7 +36,10 @@ about 32%, so repeat a run (`--reps 2` or more) before you believe a change.
 pnpm install && pnpm build
 cd benchmarks/tools
 
-# Free, on your own computer (Ollama)
+# Free, on your own computer (Ollama). Start Ollama with a bigger window first:
+# the tools and instructions are about 3,500 tokens, and Ollama's default of 4,096
+# cuts the start of the prompt, the instructions included.
+OLLAMA_CONTEXT_LENGTH=16384 ollama serve
 node dist/run.js --eval save --models ollama:qwen3:8b
 
 # Real assistants' models (paid; --estimate first prints how many calls)
@@ -70,13 +73,30 @@ flagged answers yourself; the judge is not calibrated.
 node --env-file=../../.env dist/answers.js --reps 2 --arms per-person,once
 ```
 
-It decided one thing so far (2026-12-20, Claude Sonnet 5.5): the rules are sent beside each person,
+It decided one thing so far (2026-12-19, Claude Sonnet 5.5): the rules are sent beside each person,
 not once per answer. Sent once, the answers called people "he" or "she" from their names alone in
 4–5 of 16, against 0 of 16.
 
 ## Results
 
-None are published here yet. Ran it? [Open an issue](https://github.com/sowmithreddy-th/clonaar-memory/issues/new?template=eval-result.yml)
+2026-12-19, Claude Sonnet 5.5, the shipped wording, each case once. In brackets, the 95% range
+(Wilson): with this few cases a perfect score still allows a lower true rate.
+
+| Save eval (45 cases)                          | Result             |
+| --------------------------------------------- | ------------------ |
+| Saved a fact mentioned in passing             | 30 of 30 (89–100%) |
+| Saved when asked to remember                  | 5 of 5 (57–100%)   |
+| Saved when there was no fact (lower = better) | 0 of 10 (0–28%)    |
+
+| Ask eval (29 cases)                                       | Result             |
+| --------------------------------------------------------- | ------------------ |
+| Asked about the one person the question was about         | 10 of 10 (72–100%) |
+| Asked about everyone in a group                           | 8 of 8 (68–100%)   |
+| …all of them in one call                                  | 8 of 8 (68–100%)   |
+| Asked when nobody the user knows decides (lower = better) | 0 of 8 (0–32%)     |
+| Saved a friend's fact to the user's memory afterwards     | 0 of 3 (0–56%)     |
+
+Cost about $1, estimated from the prompt size. A local model is not published yet. Ran it on another model? [Open an issue](https://github.com/sowmithreddy-th/clonaar-memory/issues/new?template=eval-result.yml)
 with the command and the numbers, and they will be added here with the date and the models.
 
 Model ids stand in for the consumer apps, which add their own prompts on top, so a result here is

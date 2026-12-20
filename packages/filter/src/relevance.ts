@@ -1,3 +1,4 @@
+import { report } from './check.js';
 import type { ClassifierModel } from './model.js';
 import { parseJsonObject } from './verdicts.js';
 
@@ -33,6 +34,7 @@ export async function selectRelevant(
   facts: readonly string[],
   max: number,
   signal?: AbortSignal,
+  onError?: (error: unknown) => void,
 ): Promise<number[] | undefined> {
   if (facts.length === 0) {
     return [];
@@ -45,7 +47,8 @@ export async function selectRelevant(
   let reply: string;
   try {
     reply = await model.complete({ system: RELEVANCE_PROMPT, user, ...(signal ? { signal } : {}) });
-  } catch {
+  } catch (error) {
+    report(onError, error);
     return undefined;
   }
   const entries = parseJsonObject(reply)?.facts;

@@ -31,6 +31,17 @@ export interface CheckOptions {
   readonly maxBatchSize: number;
   /** Most characters of statements sent in one request. */
   readonly maxBatchChars: number;
+  /** Told of every request that failed (a wrong key, a timeout, a model that is down). */
+  readonly onError?: ((error: unknown) => void) | undefined;
+}
+
+/** Calls an error hook, which must never break the check it reports on. */
+export function report(onError: ((error: unknown) => void) | undefined, error: unknown): void {
+  try {
+    onError?.(error);
+  } catch {
+    // The hook's own failure is the caller's to see in its own code.
+  }
 }
 
 const FAILED: FailedVerdict = Object.freeze({ status: 'failed' });
@@ -53,7 +64,7 @@ export async function runCheck<V extends { readonly status: string }>(
 
   for (const [index, raw] of statements.entries()) {
     const statement = raw.trim();
-    const key = await verdictKey(definition.name, PROMPT_VERSION, statement);
+    const key = await verdictKey(definition.name, PROMPT_VERSION, statement, options.model.name);
     const queued = pending.get(key);
     if (queued) {
       queued.indexes.push(index);
@@ -124,7 +135,8 @@ async function ask<V extends { readonly status: string }>(
       options.signal,
     );
     return parseNumberedVerdicts(reply, statements.length)?.map((entry) => definition.read(entry));
-  } catch {
+  } catch (error) {
+    report(options.onError, error);
     return undefined;
   }
 }

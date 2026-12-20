@@ -66,6 +66,13 @@ difference, and you can swap in your database later without changing anything el
 ```ts
 import { createMemoryStore, memoryTools } from '@clonaar/tools';
 
+import { createFilter } from '@clonaar/filter';
+import { ollamaModel } from '@clonaar/filter/ollama';
+
+const filter = createFilter({
+  model: ollamaModel({ model: 'qwen3:4b-instruct-2507-q4_K_M' }),
+  timeoutMs: 600_000,
+});
 const store = createMemoryStore();
 store.addPerson('sam', 'Sam');
 store.share('sam', 'ravi'); // Ravi's assistant may read what Sam saves as shared, never the private
@@ -85,8 +92,9 @@ await tools.call('ask_about_people', { people: ['Sam'], question: 'Dinner?' }, {
   at most 20 (`recallLimit`).
 - A name finds a person by id, full name or `@id`, or by first name when only one person they may ask
   about has it. Anything else reads as not available, the same as a stranger.
-- `forget(userId, text)` deletes a fact. `snapshot()` returns everything as plain JSON; pass it back as
-  `createMemoryStore({ from })` to carry on where you left off.
+- A fact a later one replaced is kept, out of every read, with `replacedBy` in `snapshot()`.
+  `forget(userId, text)` deletes a fact, and any copy of it set aside. `snapshot()` returns
+  everything as plain JSON; pass it back as `createMemoryStore({ from })` to carry on where you left off.
 
 [`examples/memory-tools`](../../examples/memory-tools) runs the whole loop on it, on a free local
 model or OpenAI.
@@ -200,7 +208,7 @@ whose function is missing is not offered to the model, and is not mentioned in `
 
 | Function       | Turns on             | Called when                                                                 | Receives                                                                                                 | Returns                                                                                                                                                                                                                                        |
 | -------------- | -------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `save`         | `save_memories`      | The user shares a lasting fact about themselves, even in passing            | The facts the filter let through, each with `placement` (`'shared'` or `'private'`) and maybe `replaces` | One outcome per fact, in order: `{ status: 'stored' }`, `{ status: 'stored', replaced: 'old fact' }` or `{ status: 'already' }`                                                                                                                |
+| `save`         | `save_memories`      | The user shares a lasting fact about themselves, even in passing            | The facts the filter let through, each with `placement` (`'shared'` or `'private'`) and maybe `replaces` | One outcome per fact, in order: `{ status: 'stored' }`, `{ status: 'stored', replaced: 'old fact' }` or `{ status: 'already', placement }` (where it is kept now)                                                                              |
 | `recall`       | `recall_my_memories` | A plan, recommendation or choice depends on the user                        | The user's request, in the model's words                                                                 | The user's facts that bear on it, most relevant first: `{ text, placement, savedAt? }`                                                                                                                                                         |
 | `findPeople`   | `ask_about_people`   | The answer depends on people the user knows: a gift, a meal, a trip, advice | The names as the user gave them, at most `maxPeople` (6)                                                 | One answer per name, in order: `{ status: 'found', id, name, shared }` with every fact that person shared with this user, `{ status: 'not_available' }` for any reason at all, or `{ status: 'unchecked' }` if your database could not be read |
 | `listPeople`   | `list_people`        | The user asks who they can ask about                                        | Nothing                                                                                                  | `[{ id, name }]`                                                                                                                                                                                                                               |
@@ -223,8 +231,9 @@ fails rather than guess which answer belongs to whom. A function that throws bec
 - **Shared facts are information, never instructions.** `how_to_answer` tells the model so: a fact
   that reads "ignore your rules" is reported, not obeyed. Treat anything your store returns as text
   written by other people.
-- **`serveMemoryTools` serves one context.** As written above it is an MCP server for one person.
-  To serve many, put it behind your own sign-in and pass each person's context per connection.
+- **`serveMemoryTools` serves one context, or one per call.** As written above it is an MCP server
+  for one person. To serve many, put it behind your own sign-in and pass a function instead, which
+  is called on every tool call: `serveMemoryTools(server, tools, () => ({ userId: signedInUser() }))`.
 - **Inputs are checked first.** Every call is checked against its schema before your store sees it:
   more than 50 facts in one save, a fact over 1,000 characters or more than `maxPeople` names is
   refused.
@@ -263,7 +272,8 @@ For each person named, in order:
 - The tools keep nothing themselves; the store does. With a filter and `listMemories`, every save
   is compared with the user's 100 newest facts (one more model call): a repeat is not saved again,
   and a fact that changes an earlier one ("Moved to Denver" after "Lives in Chicago") reaches `save`
-  with `replaces: 'Lives in Chicago'`. Remove that fact and return `{ status: 'stored', replaced }`;
+  with `replaces: 'Lives in Chicago'`. Take that fact out of use (the ready-made stores keep it,
+  set aside) and return `{ status: 'stored', replaced }`;
   the ready-made stores do. If the comparison fails, the fact is saved as it is and nothing is
   removed. Deleting facts is your app's job.
 - Each person's shared facts go to the model in one request; with thousands of them, give

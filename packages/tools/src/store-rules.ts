@@ -19,6 +19,8 @@ export interface MemoryStoreSnapshot {
     readonly text: string;
     readonly placement: FactToSave['placement'];
     readonly savedAt: string;
+    /** Set when a later fact replaced this one: kept, but out of every read. */
+    readonly replacedBy?: string;
   }>;
   readonly shares: ReadonlyArray<{ readonly from: string; readonly to: string }>;
 }

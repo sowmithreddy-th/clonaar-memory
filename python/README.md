@@ -53,9 +53,13 @@ for decision in privacy.place_many(facts):
 - **Any other model:** pass any object with a `name` and a `complete(system, user) -> str` method,
   for example one that calls a LangChain chat model.
 - **Fails safe:** an error, a refusal or an answer it cannot read keeps the statement private, and
-  card numbers, PINs and API keys are refused before any model sees them.
+  card numbers, PINs and API keys are refused before any model sees them. A secret with no fixed
+  shape is only caught by the model, so a failed check keeps it as private. Pass
+  `on_error=lambda error, check: log.warning(...)` to see failures: without it, a wrong key looks
+  like a filter that keeps everything private.
 - **Cache:** `cache=MemoryVerdictCache()`, or your own `get`/`set` store. Keys and stored verdicts
-  are the same as the TypeScript filter's, so the two can share one store.
+  are the same as the TypeScript filter's, so the two can share one store. The model's name is part
+  of each key, so another model never reuses a verdict.
 
 ## The memory tools
 

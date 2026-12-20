@@ -18,7 +18,7 @@ import { SENSITIVE_CATEGORIES } from '@clonaar/filter';
  *
  * Sent beside each person, with their name, even when several people come back together: written
  * once for everyone ("the person"), the answers guessed he or she from a name far more often
- * (benchmarks/tools, answers check, 2026-12-20).
+ * (benchmarks/tools, answers check, 2026-12-19).
  */
 export function answeringRules(name: string): string {
   const sensitive = SENSITIVE_CATEGORIES.map((category) => category.key.replaceAll('_', ' ')).join(

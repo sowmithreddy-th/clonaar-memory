@@ -9,7 +9,7 @@
  * a judge model reads it against the facts and marks each rule the answer broke. Every name and
  * fact is invented. Paid: 2 model calls a case per arm and rep (about $0.30 for both arms, 2 reps).
  *
- * 2026-12-20, Claude Sonnet 5.5 writing, Claude Haiku 5.5 judging, every flag read by hand:
+ * 2026-12-19, Claude Sonnet 5.5 writing, Claude Haiku 5.5 judging, every flag read by hand:
  * per-person called someone he or she from a name alone in 0 of 16 answers; once, in 5 of 16, and
  * in 4 of 15 with the pronoun line naming everyone (the version below). Forbidden guesses 4/16
  * against 4–6. So the rules stay with each person.

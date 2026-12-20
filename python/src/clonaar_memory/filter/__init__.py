@@ -7,7 +7,8 @@ It is the same filter as the npm package ``@clonaar/filter``: the same prompts, 
 the same rules for combining its two checks. Every failure or doubt keeps a statement private.
 
 >>> from clonaar_memory.filter import Filter, OpenAICompatibleModel
->>> privacy = Filter(OpenAICompatibleModel.ollama("llama3.1"))  # free, on your own computer
+>>> local = OpenAICompatibleModel.ollama("qwen3:4b-instruct-2507-q4_K_M")  # free, on your computer
+>>> privacy = Filter(local, timeout=600)  # small local models are slow
 >>> [d.placement for d in privacy.place_many(["Loves thriller movies", "Bank PIN is 4821"])]
 ['shared', 'never_store']
 """

@@ -50,7 +50,7 @@ describe.each(STORES)('%s', (_name, make) => {
       { text: 'Is vegetarian.', placement: 'shared' },
       { text: 'is  vegetarian', placement: 'shared' },
     ]);
-    expect(outcomes).toEqual([{ status: 'stored' }, { status: 'already' }]);
+    expect(outcomes).toEqual([{ status: 'stored' }, { status: 'already', placement: 'shared' }]);
     expect(await store.listMemories(ravi, undefined)).toHaveLength(1);
   });
 

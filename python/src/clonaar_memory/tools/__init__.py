@@ -253,10 +253,22 @@ class MemoryTools:
         ]
         relations = await self._relate_to_earlier(context, [f["text"] for f in placed])
         keep: list[FactToSave] = []
+        # Where each fact the user already had is kept; None for the facts sent to the store.
+        kept_as: list[str | None] = []
         for fact, relation in zip(placed, relations, strict=True):
-            if relation == "same":
-                continue
-            keep.append(FactToSave(**fact, replaces=relation) if relation else fact)
+            if relation is not None and relation[0] == "same":
+                earlier = relation[1]
+                # Said again in other words. A stricter verdict must not be lost: a fact kept
+                # shared that now reads as private is replaced by the new, private one.
+                if not (fact["placement"] == "private" and earlier["placement"] == "shared"):
+                    kept_as.append(earlier["placement"])
+                    continue
+                keep.append(FactToSave(**fact, replaces=earlier["text"]))
+            elif relation is not None:
+                keep.append(FactToSave(**fact, replaces=relation[1]))
+            else:
+                keep.append(fact)
+            kept_as.append(None)
         outcomes = list(await _resolve(self.store.save(context, keep))) if keep else []
         if len(outcomes) != len(keep):
             raise RuntimeError(
@@ -264,21 +276,29 @@ class MemoryTools:
             )
         results: list[dict[str, Any]] = []
         kept = iter(zip(keep, outcomes, strict=True))
-        same = iter(relations)
+        already = iter(kept_as)
         for text, placement in zip(statements, placements, strict=True):
             if placement == "never_store":
                 results.append({"statement": text, "saved": False, "reason": "must not be stored"})
                 continue
-            if next(same) == "same":
+            kept_placement = next(already)
+            if kept_placement is not None:
                 results.append(
-                    {"statement": text, "saved": True, "placement": placement, "alreadySaved": True}
+                    {
+                        "statement": text,
+                        "saved": True,
+                        "placement": kept_placement,
+                        "alreadySaved": True,
+                    }
                 )
                 continue
             fact, outcome = next(kept)
             entry: dict[str, Any] = {
                 "statement": text,
                 "saved": True,
-                "placement": fact["placement"],
+                "placement": outcome.get("placement", fact["placement"])
+                if outcome["status"] == "already"
+                else fact["placement"],
             }
             if outcome["status"] == "already":
                 entry["alreadySaved"] = True
@@ -287,31 +307,35 @@ class MemoryTools:
             results.append(entry)
         return {"results": results}
 
-    async def _relate_to_earlier(self, context: Any, texts: list[str]) -> list[str | None]:
-        """How each fact relates to the user's newest earlier ones: ``"same"`` (already kept), the
-        earlier fact it replaces, or ``None``. Needs the filter and ``list_memories``; any failure
-        means ``None``, so every fact is saved as it was before this check existed."""
-        none: list[str | None] = [None] * len(texts)
+    async def _relate_to_earlier(
+        self, context: Any, texts: list[str]
+    ) -> list[tuple[str, Any] | None]:
+        """How each fact relates to the user's newest earlier ones: ``("same", earlier_fact)``,
+        ``("replaces", earlier_text)`` or ``None``. Needs the filter and ``list_memories``; any
+        failure means ``None``, so every fact is saved as it was before this check existed."""
+        none: list[tuple[str, Any] | None] = [None] * len(texts)
         relate = getattr(self.filter, "relate_many", None)
         listing = getattr(self.store, "list_memories", None)
         if relate is None or listing is None or not texts:
             return none
         try:
-            earlier = [f["text"] for f in list(await _resolve(listing(context)))[:_EARLIER_FACTS]]
+            earlier = list(await _resolve(listing(context)))[:_EARLIER_FACTS]
             if not earlier:
                 return none
-            relations = list(await _resolve(relate(texts, earlier)))
+            relations = list(await _resolve(relate(texts, [f["text"] for f in earlier])))
         except Exception:
             return none
-        out: list[str | None] = []
+        out: list[tuple[str, Any] | None] = []
         for index in range(len(texts)):
             relation = relations[index] if index < len(relations) else None
             kind = getattr(relation, "relation", None)
             at = getattr(relation, "earlier", None)
-            if kind == "same":
-                out.append("same")
-            elif kind == "updates" and isinstance(at, int) and 0 <= at < len(earlier):
-                out.append(earlier[at])
+            if not isinstance(at, int) or not 0 <= at < len(earlier):
+                out.append(None)
+            elif kind == "same":
+                out.append(("same", earlier[at]))
+            elif kind == "updates":
+                out.append(("replaces", earlier[at]["text"]))
             else:
                 out.append(None)
         return out
@@ -375,6 +399,9 @@ def memory_tools(
     picks which of a person's shared facts bear on a question. Without one, every fact is saved
     private and an answer about someone carries their first ``max_facts`` facts.
     """
+    for name, limit in (("max_people", max_people), ("max_facts", max_facts)):
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError(f"{name} must be a positive whole number.")
     if store is not None:
         has = [key for key in _ORDER if callable(getattr(store, _METHODS[key], None))]
         if not has:

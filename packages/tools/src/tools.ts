@@ -20,15 +20,21 @@ export interface FactToSave {
   readonly placement: Exclude<Placement, 'never_store'>;
   /**
    * An earlier fact of the user's, word for word, that this one changes ("Moved to Denver" after
-   * "Lives in Chicago"). Remove that fact and report it as `replaced`. Set only when the filter
-   * judged it so and your store has `listMemories`.
+   * "Lives in Chicago"). Take that fact out of use (the ready-made stores keep it, set aside, in
+   * `snapshot()`) and report it as `replaced`. Set only when the filter judged it so and your
+   * store has `listMemories`.
    */
   readonly replaces?: string;
 }
 
 /** What your store did with one fact, in the order given. */
 export type SaveOutcome =
-  { readonly status: 'stored'; readonly replaced?: string } | { readonly status: 'already' };
+  | { readonly status: 'stored'; readonly replaced?: string }
+  /**
+   * The user already has this fact. `placement` is where it is kept now: if the new verdict was
+   * stricter (private over shared), make the kept one private too, never the other way.
+   */
+  | { readonly status: 'already'; readonly placement?: FactToSave['placement'] };
 
 /** One of the user's own facts. */
 export interface OwnFact {
@@ -155,6 +161,14 @@ export function memoryTools<Context>(options: MemoryToolsOptions<Context>): Memo
   const text = { appName: options.appName, maxPeople: options.maxPeople ?? DEFAULT_MAX_PEOPLE };
   const maxPeople = text.maxPeople;
   const maxFacts = options.maxFacts ?? 5;
+  for (const [name, value] of [
+    ['maxPeople', maxPeople],
+    ['maxFacts', maxFacts],
+  ] as const) {
+    if (!Number.isInteger(value) || value < 1) {
+      throw new RangeError(`${name} must be a positive integer.`);
+    }
+  }
   const schemas = inputSchemas(maxPeople);
 
   const offered: ToolKey[] = [];
@@ -215,23 +229,22 @@ export function memoryTools<Context>(options: MemoryToolsOptions<Context>): Memo
   async function relateToEarlier(
     context: Context,
     texts: readonly string[],
-  ): Promise<Array<'same' | { replaces: string } | undefined>> {
+  ): Promise<Array<{ same: OwnFact } | { replaces: string } | undefined>> {
     const none = texts.map(() => undefined);
     if (!filter || !store.listMemories || texts.length === 0) return none;
     try {
-      const earlier = (await store.listMemories(context))
-        .slice(0, EARLIER_FACTS)
-        .map((fact) => fact.text);
+      const earlier = (await store.listMemories(context)).slice(0, EARLIER_FACTS);
       if (earlier.length === 0) return none;
-      const relations = await filter.relateMany(texts, earlier);
+      const relations = await filter.relateMany(
+        texts,
+        earlier.map((fact) => fact.text),
+      );
       return texts.map((_, index) => {
         const relation = relations[index];
-        if (relation?.relation === 'same') return 'same';
-        if (relation?.relation === 'updates') {
-          const replaces = earlier[relation.earlier];
-          return replaces === undefined ? undefined : { replaces };
-        }
-        return undefined;
+        const fact =
+          relation?.relation === 'separate' ? undefined : earlier[relation?.earlier ?? -1];
+        if (!relation || !fact) return undefined;
+        return relation.relation === 'same' ? { same: fact } : { replaces: fact.text };
       });
     } catch {
       return none;
@@ -256,10 +269,21 @@ export function memoryTools<Context>(options: MemoryToolsOptions<Context>): Memo
     );
     const keep: FactToSave[] = [];
     const keptAt: number[] = [];
+    /** Where each fact the user already had is kept, by its index in `placed`. */
+    const keptAs = new Map<number, FactToSave['placement']>();
     placed.forEach((fact, at) => {
       const relation = relations[at];
-      if (relation === 'same') return;
-      keep.push(relation ? { ...fact, replaces: relation.replaces } : fact);
+      if (relation && 'same' in relation) {
+        // Said again in other words. A stricter verdict must not be lost: a fact kept shared that
+        // now reads as private is replaced by the new, private one; otherwise nothing changes.
+        if (!(fact.placement === 'private' && relation.same.placement === 'shared')) {
+          keptAs.set(at, relation.same.placement);
+          return;
+        }
+        keep.push({ ...fact, replaces: relation.same.text });
+      } else {
+        keep.push(relation ? { ...fact, replaces: relation.replaces } : fact);
+      }
       keptAt.push(placedAt[at] as number);
     });
     const outcomes =
@@ -277,14 +301,19 @@ export function memoryTools<Context>(options: MemoryToolsOptions<Context>): Memo
             : {
                 statement,
                 saved: true,
-                placement: (placed[before] as FactToSave).placement,
+                placement: keptAs.get(before) ?? (placed[before] as FactToSave).placement,
                 alreadySaved: true,
               };
         }
         const outcome = outcomes[at] as SaveOutcome;
         const placement = (keep[at] as FactToSave).placement;
         return outcome.status === 'already'
-          ? { statement, saved: true, placement, alreadySaved: true }
+          ? {
+              statement,
+              saved: true,
+              placement: outcome.placement ?? placement,
+              alreadySaved: true,
+            }
           : {
               statement,
               saved: true,

@@ -1,5 +1,9 @@
 # @clonaar/filter
 
+> Version 0.1.0 shipped with a shared memory server, an account page and assistant plugins. From
+> 0.2 this repository is the filter and the memory tools only; the server's notes below are kept as
+> they were, and its code is at the `clonaar-memory@0.1.0` tag.
+
 ## 0.1.0
 
 ### Minor Changes

@@ -83,10 +83,12 @@ class MemoryVerdictCache:
         self._entries[key] = value
 
 
-def verdict_key(check: str, version: str, statement: str) -> str:
-    """The cache key for a statement: case, spacing and trailing punctuation are ignored."""
+def verdict_key(check: str, version: str, statement: str, model: str) -> str:
+    """The cache key for a statement judged by one model: case, spacing and trailing punctuation
+    are ignored. The model's name is part of the key, so switching models never reuses another
+    model's verdicts."""
     normalized = re.sub(r"[.!?,;:]+$", "", re.sub(r"\s+", " ", statement.lower()).strip())
-    digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:40]
+    digest = hashlib.sha256(f"{model}\n{normalized}".encode()).hexdigest()[:40]
     # The TypeScript filter uses the same keys.
     return f"clonaar:filter:{check}:v{version}:{digest}"
 
@@ -171,11 +173,20 @@ def _read_relations(reply: str, count: int, earlier: int) -> list[Relation]:
     results = (_parse_object(reply) or {}).get("results")
     if not isinstance(results, list):
         return [_SEPARATE] * count
+    # Matched by the ``new`` number. Only a reply with no numbers at all, one entry per fact, is
+    # read by position: guessing a position for a missing entry would tie a fact to another fact's
+    # answer, and a false "updates" deletes a true fact.
+    numbered = any(isinstance(r, dict) and "new" in r for r in results)
+    by_position = not numbered and len(results) == count
     out: list[Relation] = []
     for index in range(count):
-        entry = next(
-            (r for r in results if isinstance(r, dict) and r.get("new") == index + 1),
-            results[index] if index < len(results) else None,
+        entry = (
+            results[index]
+            if by_position
+            else next(
+                (r for r in results if isinstance(r, dict) and r.get("new") == index + 1),
+                None,
+            )
         )
         relation = entry.get("relation") if isinstance(entry, dict) else None
         number = entry.get("earlier") if isinstance(entry, dict) else None
@@ -330,6 +341,18 @@ def decide(sensitivity: Verdict, sharing: Verdict) -> PlacementDecision:
 _NEVER_STORE = PlacementDecision("never_store", ({"kind": "never_store"},))
 
 
+OnError: TypeAlias = Callable[[BaseException, str], None]
+"""Told of every model request that failed, with the check: ``"sensitivity"``, ``"sharing"``,
+``"relation"`` or ``"relevance"``."""
+
+
+def _report(on_error: OnError | None, error: BaseException, check: str) -> None:
+    """Calls the error hook, which must never break the check it reports on."""
+    if on_error is not None:
+        with contextlib.suppress(Exception):
+            on_error(error, check)
+
+
 # --- Running a check ----------------------------------------------------------------------------
 
 
@@ -343,6 +366,7 @@ class _Plan:
 
 def _plan(
     check: _Check,
+    model_name: str,
     statements: Sequence[str],
     cache: VerdictCache | None,
     max_batch_size: int,
@@ -352,7 +376,7 @@ def _plan(
     pending: dict[str, tuple[str, list[int]]] = {}
     for index, raw in enumerate(statements):
         statement = raw.strip()
-        key = verdict_key(check.name, PROMPT_VERSION, statement)
+        key = verdict_key(check.name, PROMPT_VERSION, statement, model_name)
         if key in pending:
             pending[key][1].append(index)
             continue
@@ -439,11 +463,18 @@ def _combine(
     return decisions
 
 
-def _by_deadline(future: Future[list[Verdict]], deadline: float, count: int) -> list[Verdict]:
+def _by_deadline(
+    future: Future[list[Verdict]],
+    deadline: float,
+    count: int,
+    on_error: OnError | None,
+    check: str,
+) -> list[Verdict]:
     """A check's verdicts, or every one failed (so kept private) if they are not ready in time."""
     try:
         return future.result(timeout=max(0.0, deadline - time.monotonic()))
-    except Exception:
+    except Exception as error:
+        _report(on_error, error, check)
         return [_FAILED] * count
 
 
@@ -461,6 +492,10 @@ class Filter:
     ``timeout`` (seconds) bounds the whole call: whatever is not decided by then is kept private, so
     a model that hangs cannot hang your app. A model call still running then finishes in the
     background, so give the model its own timeout too.
+
+    ``on_error(error, check)`` is told of every model request that failed (a wrong key or model
+    name, a rate limit, a timeout). The filter still keeps those statements private, so without it
+    a filter whose model is down looks like one that keeps everything private.
     """
 
     def __init__(
@@ -472,9 +507,11 @@ class Filter:
         max_batch_size: int = 8,
         max_batch_chars: int = 6_000,
         timeout: float = 60.0,
+        on_error: OnError | None = None,
     ) -> None:
         if max_batch_size < 1 or max_batch_chars < 1 or timeout <= 0:
             raise ValueError("timeout, max_batch_size and max_batch_chars must be positive.")
+        self._on_error = on_error
         self._timeout = timeout
         self._model = model
         self._sharing_model = sharing_model or model
@@ -502,8 +539,8 @@ class Filter:
             return _combine(
                 statements,
                 refused,
-                _by_deadline(sensitivity, deadline, len(asked)),
-                _by_deadline(sharing, deadline, len(asked)),
+                _by_deadline(sensitivity, deadline, len(asked), self._on_error, "sensitivity"),
+                _by_deadline(sharing, deadline, len(asked), self._on_error, "sharing"),
             )
         finally:
             pool.shutdown(wait=False, cancel_futures=True)
@@ -511,7 +548,14 @@ class Filter:
     def _run(
         self, check: _Check, statements: list[str], model: ClassifierModel, deadline: float
     ) -> list[Verdict]:
-        plan = _plan(check, statements, self._cache, self._max_batch_size, self._max_batch_chars)
+        plan = _plan(
+            check,
+            model.name,
+            statements,
+            self._cache,
+            self._max_batch_size,
+            self._max_batch_chars,
+        )
         for batch in plan.batches:
             if time.monotonic() >= deadline:
                 break
@@ -542,7 +586,8 @@ class Filter:
                 self._model.complete, RELATION_PROMPT, _relation_request(statements, earlier)
             )
             reply = future.result(timeout=self._timeout)
-        except Exception:
+        except Exception as error:
+            _report(self._on_error, error, "relation")
             return [_SEPARATE] * len(statements)
         finally:
             pool.shutdown(wait=False, cancel_futures=True)
@@ -562,17 +607,20 @@ class Filter:
                 self._model.complete, RELEVANCE_PROMPT, _relevance_request(question, facts)
             )
             reply = future.result(timeout=self._timeout)
-        except Exception:
+        except Exception as error:
+            _report(self._on_error, error, "relevance")
             return None
         finally:
             pool.shutdown(wait=False, cancel_futures=True)
         return _read_relevant(reply, len(facts), max_facts)
 
-    @staticmethod
-    def _ask(check: _Check, statements: list[str], model: ClassifierModel) -> list[Verdict] | None:
+    def _ask(
+        self, check: _Check, statements: list[str], model: ClassifierModel
+    ) -> list[Verdict] | None:
         try:
             return _read(check, model.complete(check.prompt, _number(statements)), len(statements))
-        except Exception:
+        except Exception as error:
+            _report(self._on_error, error, check.name)
             return None
 
 
@@ -580,7 +628,8 @@ class AsyncFilter:
     """The async version of ``Filter``, with a time limit for each call.
 
     >>> from clonaar_memory.filter import AsyncFilter, AsyncOpenAICompatibleModel
-    >>> privacy = AsyncFilter(AsyncOpenAICompatibleModel.ollama("llama3.1"), timeout=600)
+    >>> local = AsyncOpenAICompatibleModel.ollama("qwen3:4b-instruct-2507-q4_K_M")
+    >>> privacy = AsyncFilter(local, timeout=600)
     >>> (await privacy.place("Loves thriller movies")).placement
     'shared'
     """
@@ -594,9 +643,11 @@ class AsyncFilter:
         timeout: float = 60.0,
         max_batch_size: int = 8,
         max_batch_chars: int = 6_000,
+        on_error: OnError | None = None,
     ) -> None:
         if max_batch_size < 1 or max_batch_chars < 1 or timeout <= 0:
             raise ValueError("timeout, max_batch_size and max_batch_chars must be positive.")
+        self._on_error = on_error
         self._model = model
         self._sharing_model = sharing_model or model
         self._cache = cache
@@ -626,7 +677,14 @@ class AsyncFilter:
     async def _run(
         self, check: _Check, statements: list[str], model: AsyncClassifierModel, deadline: float
     ) -> list[Verdict]:
-        plan = _plan(check, statements, self._cache, self._max_batch_size, self._max_batch_chars)
+        plan = _plan(
+            check,
+            model.name,
+            statements,
+            self._cache,
+            self._max_batch_size,
+            self._max_batch_chars,
+        )
         for batch in plan.batches:
             texts = [statement for _, statement, _ in batch]
             verdicts = await self._ask(check, texts, model, deadline)
@@ -652,7 +710,8 @@ class AsyncFilter:
                 self._model.complete(RELATION_PROMPT, _relation_request(statements, earlier)),
                 self._timeout,
             )
-        except Exception:
+        except Exception as error:
+            _report(self._on_error, error, "relation")
             return [_SEPARATE] * len(statements)
         return _read_relations(reply, len(statements), len(earlier))
 
@@ -669,13 +728,13 @@ class AsyncFilter:
                 self._model.complete(RELEVANCE_PROMPT, _relevance_request(question, facts)),
                 self._timeout,
             )
-        except Exception:
+        except Exception as error:
+            _report(self._on_error, error, "relevance")
             return None
         return _read_relevant(reply, len(facts), max_facts)
 
-    @staticmethod
     async def _ask(
-        check: _Check, statements: list[str], model: AsyncClassifierModel, deadline: float
+        self, check: _Check, statements: list[str], model: AsyncClassifierModel, deadline: float
     ) -> list[Verdict] | None:
         remaining = deadline - asyncio.get_running_loop().time()
         if remaining <= 0:
@@ -684,6 +743,7 @@ class AsyncFilter:
             reply = await asyncio.wait_for(
                 model.complete(check.prompt, _number(statements)), remaining
             )
-        except Exception:
+        except Exception as error:
+            _report(self._on_error, error, check.name)
             return None
         return _read(check, reply, len(statements))

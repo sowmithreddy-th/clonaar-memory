@@ -205,19 +205,27 @@ A statement is `shared` only when both checks decided, with confidence, that it 
 
 Each decision lists its `reasons`, so an application can explain it or let the person override it.
 
+A failed check is safe for sharing, not for storing: a secret with a fixed shape is refused either
+way, but one without ("her password is sunshine", a street address) is only caught by the
+sensitivity check, so when that check fails it is kept as `private`. Use `onError` to see failures.
+
 ## Options
 
-| Option          | Default    | Meaning                                                     |
-| --------------- | ---------- | ----------------------------------------------------------- |
-| `model`         | (required) | The model that runs both checks                             |
-| `sharingModel`  | `model`    | A different model for the sharing check                     |
-| `cache`         | none       | Where verdicts are kept; implement `VerdictCache` for Redis |
-| `timeoutMs`     | `60000`    | Time allowed for one call before every open check fails     |
-| `maxBatchSize`  | `8`        | Most statements in one request                              |
-| `maxBatchChars` | `6000`     | Most characters of statements in one request                |
+| Option          | Default    | Meaning                                                      |
+| --------------- | ---------- | ------------------------------------------------------------ |
+| `model`         | (required) | The model that runs both checks                              |
+| `sharingModel`  | `model`    | A different model for the sharing check                      |
+| `cache`         | none       | Where verdicts are kept; implement `VerdictCache` for Redis  |
+| `timeoutMs`     | `60000`    | Time allowed for one call before every open check fails      |
+| `maxBatchSize`  | `8`        | Most statements in one request                               |
+| `maxBatchChars` | `6000`     | Most characters of statements in one request                 |
+| `onError`       | none       | `(error, check)` for every model request that failed: log it |
 
-Only settled verdicts are cached. A verdict reached because a check was unsure or failed is asked
-again next time.
+Only settled verdicts are cached, under the model's name, so another model never reuses them. A
+verdict reached because a check was unsure or failed is asked again next time.
+
+Without `onError`, a wrong key or model name looks like a filter that keeps everything private. The
+command line tool says so and exits with 1 when no fact could be checked.
 
 ## Two more things the filter does
 

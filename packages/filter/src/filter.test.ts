@@ -152,6 +152,33 @@ describe('createFilter', () => {
     }
   });
 
+  it('tells onError about every failed request, and survives a hook that throws', async () => {
+    const model: ClassifierModel = {
+      name: 'broken',
+      complete: () => Promise.reject(new Error('401 invalid key')),
+    };
+    const seen: string[] = [];
+    const filter = createFilter({
+      model,
+      onError: (error, check) => {
+        seen.push(`${check}: ${(error as Error).message}`);
+        throw new Error('the hook itself broke');
+      },
+    });
+
+    expect((await filter.place('Likes jazz')).placement).toBe('private');
+    expect(await filter.relateMany(['Moved to Delhi'], ['Lives in Pune'])).toEqual([
+      { relation: 'separate' },
+    ]);
+    expect(await filter.selectRelevant('Dinner?', ['Is vegan'], 5)).toBeUndefined();
+    expect(seen.sort()).toEqual([
+      'relation: 401 invalid key',
+      'relevance: 401 invalid key',
+      'sensitivity: 401 invalid key',
+      'sharing: 401 invalid key',
+    ]);
+  });
+
   it('treats a missing sharing answer as a failed check, not a yes', async () => {
     const model = fakeModel({ sharing: () => ({}) });
 

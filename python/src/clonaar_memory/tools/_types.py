@@ -25,6 +25,9 @@ class SaveOutcome(TypedDict):
     status: Literal["stored", "already"]
     replaced: NotRequired[str]
     """For ``stored``: the earlier fact this one replaced, if any."""
+    placement: NotRequired[Placement]
+    """For ``already``: where the fact is kept now. If the new verdict was stricter (private over
+    shared), make the kept one private too, never the other way."""
 
 
 class OwnFact(TypedDict):

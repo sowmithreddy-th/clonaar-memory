@@ -54,10 +54,14 @@ def test_reads_the_typescript_filters_prompts() -> None:
 
 
 def test_uses_the_same_cache_keys_as_the_typescript_filter() -> None:
-    # Computed by the TypeScript filter's verdictKey('sharing', '11', '  Likes   JAZZ!! ').
+    # Computed by the TypeScript filter's
+    # verdictKey('sharing', '11', '  Likes   JAZZ!! ', 'gpt-5.4-mini').
     assert (
-        verdict_key("sharing", "11", "  Likes   JAZZ!! ")
-        == "clonaar:filter:sharing:v11:8d325763a4e879e2861a2eb11c4c0783f32c8577"
+        verdict_key("sharing", "11", "  Likes   JAZZ!! ", "gpt-5.4-mini")
+        == "clonaar:filter:sharing:v11:a8368ba2937e6fada417b027e3b5f2d296ae50f9"
+    )
+    assert verdict_key("sharing", "11", "Likes jazz", "a") != verdict_key(
+        "sharing", "11", "Likes jazz", "b"
     )
 
 
@@ -182,11 +186,11 @@ def test_reads_verdicts_the_typescript_filter_cached() -> None:
     cache = MemoryVerdictCache()
     statement = "Likes jazz"
     cache.set(
-        verdict_key("sensitivity", PROMPT_VERSION, statement),
+        verdict_key("sensitivity", PROMPT_VERSION, statement, "stand-in"),
         {"status": "decided", "categories": [], "confident": True, "neverStore": False},
     )
     cache.set(
-        verdict_key("sharing", PROMPT_VERSION, statement),
+        verdict_key("sharing", PROMPT_VERSION, statement, "stand-in"),
         {"status": "decided", "share": False, "reason": "kept quiet"},
     )
     model = StandIn()
@@ -404,3 +408,28 @@ async def test_the_async_anthropic_model_drives_the_async_filter() -> None:
     )
 
     assert (await AsyncFilter(model).place("Has a dog named Biscuit")).placement == "shared"
+
+
+def test_on_error_hears_of_every_failed_request_and_a_broken_hook_is_harmless() -> None:
+    class Broken:
+        name = "broken"
+
+        def complete(self, system: str, user: str) -> str:
+            raise RuntimeError("401 invalid key")
+
+    seen: list[str] = []
+
+    def hook(error: BaseException, check: str) -> None:
+        seen.append(f"{check}: {error}")
+        raise ValueError("the hook itself broke")
+
+    privacy = Filter(Broken(), on_error=hook)
+    assert privacy.place("Likes jazz").placement == "private"
+    assert privacy.relate_many(["Moved to Delhi"], ["Lives in Pune"])[0].relation == "separate"
+    assert privacy.select_relevant("Dinner?", ["Is vegan"], 5) is None
+    assert sorted(seen) == [
+        "relation: 401 invalid key",
+        "relevance: 401 invalid key",
+        "sensitivity: 401 invalid key",
+        "sharing: 401 invalid key",
+    ]

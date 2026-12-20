@@ -10,8 +10,28 @@
 
 export type SecretKind = 'card_number' | 'secret_value' | 'id_number' | 'api_key' | 'us_ssn';
 
-/** A run of 13 to 19 digits, spaces or dashes allowed between them, as cards are written. */
-const CARD = /(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])/g;
+/**
+ * A run of 13 to 19 digits, spaces or dashes allowed between them, as cards are written. Not after
+ * a "+", which starts a phone number.
+ */
+const CARD = /(?<![\d+-])\d(?:[ -]?\d){12,18}(?![\d-])/g;
+
+/**
+ * Card numbers as the networks issue them: the first digits and the length together. About one
+ * random number in ten passes the checksum, so the checksum alone threw away phone and order numbers.
+ */
+const CARD_RANGES: ReadonlyArray<readonly [RegExp, readonly number[]]> = [
+  [/^4/, [13, 16, 19]], // Visa
+  [/^(?:5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/, [16]], // Mastercard
+  [/^3[47]/, [15]], // American Express
+  [/^(?:6011|64[4-9]|65|62)/, [16, 17, 18, 19]], // Discover, UnionPay
+  [/^35(?:2[89]|[3-8])/, [16, 17, 18, 19]], // JCB
+  [/^(?:30[0-5]|36|3[89])/, [14, 15, 16, 17, 18, 19]], // Diners Club
+];
+
+/** Words before "ID number" that make it an order or a ticket, not a person's identity. */
+const NOT_IDENTITY =
+  /\b(?:order|tracking|booking|reference|ticket|confirmation|invoice|transaction|parcel|shipment)\s+$/i;
 
 /**
  * A secret named and then given: "PIN is 4821", "password: hunter2", "CVV 123". The value must be
@@ -48,8 +68,10 @@ const SSN = /(?<![\d-])(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\d-])
 export function findSecret(statement: string): SecretKind | undefined {
   for (const match of statement.matchAll(CARD)) {
     const digits = match[0].replace(/\D/g, '');
-    // Payment cards start with 2 to 6 (ISO/IEC 7812 major industry identifiers).
-    if (/^[2-6]/.test(digits) && luhn(digits)) {
+    const issued = CARD_RANGES.some(
+      ([start, lengths]) => start.test(digits) && lengths.includes(digits.length),
+    );
+    if (issued && luhn(digits)) {
       return 'card_number';
     }
   }
@@ -72,6 +94,9 @@ export function findSecret(statement: string): SecretKind | undefined {
     return 'us_ssn';
   }
   for (const match of statement.matchAll(ID_NAMED)) {
+    if (/^id\b/i.test(match[0]) && NOT_IDENTITY.test(statement.slice(0, match.index))) {
+      continue;
+    }
     if ((match[1] ?? '').replace(/\D/g, '').length >= 4) {
       return 'id_number';
     }

@@ -74,7 +74,7 @@
       "op": "save",
       "user": "sam",
       "facts": [{ "text": "runs  before work", "placement": "shared" }],
-      "expect": [{ "status": "already" }]
+      "expect": [{ "status": "already", "placement": "shared" }]
     },
     {
       "op": "save",
@@ -304,6 +304,65 @@
         "isError": true,
         "value": { "error": "unknown_tool", "detail": "No tool named delete_everything." }
       }
+    },
+    {
+      "op": "save",
+      "user": "mia",
+      "facts": [
+        { "text": "Lives in Chicago", "placement": "shared" },
+        { "text": "Is looking for a new job", "placement": "shared" }
+      ],
+      "expect": [{ "status": "stored" }, { "status": "stored" }]
+    },
+    {
+      "op": "save",
+      "user": "mia",
+      "facts": [
+        { "text": "Moved to Denver", "placement": "shared", "replaces": "Lives in Chicago" },
+        { "text": "is looking for a new job.", "placement": "private" }
+      ],
+      "expect": [
+        { "status": "stored", "replaced": "Lives in Chicago" },
+        { "status": "already", "placement": "private" }
+      ]
+    },
+    {
+      "op": "listMemories",
+      "user": "mia",
+      "expect": [
+        { "text": "Moved to Denver", "placement": "shared", "savedAt": "2026-12-01T00:00:09.000Z" },
+        {
+          "text": "Is looking for a new job",
+          "placement": "private",
+          "savedAt": "2026-12-01T00:00:08.000Z"
+        }
+      ]
+    },
+    {
+      "op": "save",
+      "user": "mia",
+      "facts": [
+        { "text": "Lives in Chicago", "placement": "shared", "replaces": "Moved to Denver" }
+      ],
+      "expect": [{ "status": "stored", "replaced": "Moved to Denver" }]
+    },
+    {
+      "op": "listMemories",
+      "user": "mia",
+      "placement": "shared",
+      "expect": [
+        { "text": "Lives in Chicago", "placement": "shared", "savedAt": "2026-12-01T00:00:10.000Z" }
+      ]
+    },
+    {
+      "op": "forget",
+      "args": ["mia", "Moved to Denver"],
+      "expect": true
+    },
+    {
+      "op": "forget",
+      "args": ["mia", "Moved to Denver"],
+      "expect": false
     }
   ]
 }

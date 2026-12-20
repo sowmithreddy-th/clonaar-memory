@@ -10,9 +10,14 @@ With `OPENAI_API_KEY` set it uses OpenAI. Without one, a model on your own compu
 
 ```sh
 ollama pull qwen3:4b-instruct-2507-q4_K_M
+# The tools and instructions are about 3,500 tokens; Ollama's default window is 4,096 and
+# cuts the start of a longer prompt. Start it with a bigger one:
+OLLAMA_CONTEXT_LENGTH=16384 ollama serve
 
 # From the repository root:
 pnpm install && pnpm build
+# (or only this example and what it needs:
+#  pnpm install --filter "@clonaar/example-memory-tools..." && pnpm exec tsc --build examples/memory-tools)
 node examples/memory-tools/dist/index.js
 
 # Or your own message:

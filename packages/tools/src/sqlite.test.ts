@@ -37,8 +37,42 @@ describe('createSqliteStore on a file', () => {
       await again.save({ userId: 'sam' }, [
         { text: "can't handle spicy food.", placement: 'shared' },
       ]),
-    ).toEqual([{ status: 'already' }]);
+    ).toEqual([{ status: 'already', placement: 'shared' }]);
     again.close();
+  });
+
+  it('opens a file made by an earlier version and keeps its facts', async () => {
+    const path = file();
+    const old = new DatabaseSync(path);
+    old.exec(`
+      CREATE TABLE people (id TEXT PRIMARY KEY, name TEXT NOT NULL) STRICT;
+      CREATE TABLE facts (
+        seq INTEGER PRIMARY KEY, user_id TEXT NOT NULL REFERENCES people (id),
+        text TEXT NOT NULL, text_key TEXT NOT NULL,
+        placement TEXT NOT NULL CHECK (placement IN ('shared', 'private')),
+        saved_at TEXT NOT NULL, UNIQUE (user_id, text_key)
+      ) STRICT;
+      CREATE TABLE shares (
+        from_id TEXT NOT NULL REFERENCES people (id), to_id TEXT NOT NULL REFERENCES people (id),
+        PRIMARY KEY (to_id, from_id), CHECK (from_id <> to_id)
+      ) STRICT, WITHOUT ROWID;
+      INSERT INTO people VALUES ('sam', 'Sam');
+      INSERT INTO facts (user_id, text, text_key, placement, saved_at)
+        VALUES ('sam', 'Lives in Chicago', 'lives in chicago', 'shared', '2026-12-01T00:00:00.000Z');
+      PRAGMA user_version = 1;
+    `);
+    old.close();
+    const store = createSqliteStore({ path });
+    expect(
+      await store.save({ userId: 'sam' }, [
+        { text: 'Moved to Denver', placement: 'shared', replaces: 'Lives in Chicago' },
+      ]),
+    ).toEqual([{ status: 'stored', replaced: 'Lives in Chicago' }]);
+    expect(store.snapshot().facts).toMatchObject([
+      { text: 'Lives in Chicago', replacedBy: 'Moved to Denver' },
+      { text: 'Moved to Denver' },
+    ]);
+    store.close();
   });
 
   it('refuses a file made by a newer version, and leaves it alone', () => {
