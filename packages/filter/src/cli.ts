@@ -37,9 +37,9 @@ Another provider, for example Google Gemini:
 Other:
   --                  Everything after it is a fact, even if it starts with --.
   --json              One JSON object a line, for scripts.
-  --one-request       Place facts in one request with the written rules, not two checks: as
-                      accurate with a hosted model, at less than half the cost; far less safe
-                      with a small local one.
+  --one-request       Place facts in one request with the written rules, not two checks.
+                      Measured on Claude Haiku 5.5 only, where it did best on people's labels;
+                      far less safe with a small local model.
   --timeout <sec>     Time allowed for all the facts (default 900; small local models are slow).
   --help              This text.
 `;

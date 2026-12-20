@@ -778,3 +778,10 @@ reply format (numbered verdicts) and after the secret check. Run once on round t
 1.0% withheld (policy prompt on Haiku 8.9% / 2.7%, filter on Haiku 3.3% / 1.4%). Plain labels: 43/186 =
 23.1% / 5/1304 = 0.4% (policy prompt on Haiku 27.4% / 1.5%, filter on Haiku 41.9% / 1.7%). Results in
 `data/results/report-gpt-claude.md` and `plain-labels.md`.
+
+**14l. The one-request mode on held-out facts (2026-12-20, after 14k, not pre-registered).** Round three
+informed the mode, so it was also run once on LoCoMo's test conversations (1–9, 2,357 facts), which were not
+looked at when it was chosen, with Claude Haiku 5.5 (`--system filter_one_request`, $0.099). Policy labels:
+2/77 = 2.6% [0.0, 9.5] leaked, 82/1684 = 4.9% [4.0, 5.9] withheld (filter on gpt-5.4-mini 1.3% / 12.6%,
+single prompt on gpt-5.4-mini 15.6% / 18.9%). No plain or human labels exist for LoCoMo. Results in
+`data/results/report-gpt-claude.md` ("LoCoMo facts").

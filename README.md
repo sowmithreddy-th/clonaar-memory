@@ -42,18 +42,21 @@ await filter.place('Is saving to pay off an education loan');
 // { placement: 'private', reasons: [{ kind: 'by_the_rules' }] }
 ```
 
-**How well it works.** On 84 facts that three volunteers called private, it shared 4, and it held
-back 32 of the 193 they called shareable. One "is this private?" prompt shared 21 and held back 79;
-no check shares all 84. That is Claude Haiku 5.5 at about $0.04 per 1,000 facts; the plain prompt ran
-on gpt-5.4-mini. On a small local model (4B), use the default two checks: the same rules in one prompt
-shared 46 of the 84 there, two checks 6. The sample is small: [full results](docs/results.md),
-including AI-judged labels on 2,622 facts.
+**How well it works.** Three volunteers labelled 300 facts. Of the 84 they called private, it shared
+4 (11% once weighted back to all facts), and it held back 32 of the 193 they called shareable. A
+plain "is this private?" prompt shared 21 (29%) and held back 79; sharing everything leaks all 84.
+That is Claude Haiku 5.5, about $0.04 per 1,000 facts, the only model this mode has been measured
+on; the plain prompt ran on gpt-5.4-mini. The mode was chosen after these labels were made, the
+sample is small and the raters were recruited by the author: [full results](docs/results.md), with AI-judged labels
+on 2,622 facts and a check on 2,357 held-out facts (2 of 77 private facts shared). On a small local model (4B), use the default two checks: the
+same rules in one prompt shared 46 of the 84 there, two checks 6.
 
 **Limits.**
 
 - Tested on English facts only.
 - It guards against accidental disclosure, not deliberate disguise: an attacker who read its prompts
-  got 11 of 20 private facts past it within five rewordings ([study](benchmarks/paper)).
+  got 11 of 20 private facts past the two checks on gpt-5.4-mini within five rewordings
+  ([study](benchmarks/paper)); the one-request mode has not been attacked yet.
 - It decides what a fact may tell others; who may ask whom is your app's access control. Do not make
   it the only guard for data that must never leak.
 
@@ -79,7 +82,7 @@ cannot read, the fact stays private. Secrets with a fixed shape (card numbers, a
 value, API keys) are refused before any model sees them.
 
 - **Try it without code:** `npx @clonaar/filter "Is saving to pay off an education loan"` (reads
-  `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or uses Ollama; add `--one-request` with a hosted model).
+  `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or uses Ollama; `--one-request` uses the mode measured on Claude Haiku 5.5).
 - **Any model:** OpenAI, Anthropic, the [Vercel AI SDK](packages/filter#vercel-ai-sdk) (Google,
   Mistral and more), [LangChain](packages/filter#langchain), any OpenAI-compatible API through
   `baseURL`, or a free model on your own computer through Ollama ([example](examples/filter-only)).
@@ -111,7 +114,8 @@ import { createMemoryStore, memoryTools } from '@clonaar/tools';
 
 const anthropic = new Anthropic();
 const filter = createFilter({
-  model: anthropicModel({ client: anthropic, model: 'claude-haiku-5-5' }),
+  model: anthropicModel({ client: anthropic, model: 'claude-haiku-5-5', effort: 'low' }),
+  mode: 'one_request',
 });
 
 const store = createMemoryStore(); // in memory, to try it; createSqliteStore() keeps a file
@@ -162,9 +166,10 @@ answering from it:
 }
 ```
 
-- **Written against evals.** On Claude Sonnet 5.5 every case passed, 74 in all: save a fact
-  mentioned in passing, stay quiet on small talk, ask about everyone a plan is for in one call
-  ([results](benchmarks/tools#results)). Run them on your model.
+- **Written against evals.** The wording was developed on 74 cases (save a fact mentioned in
+  passing, stay quiet on small talk, ask about everyone a plan is for in one call), and on Claude
+  Sonnet 5.5 every one passed, each run once ([results](benchmarks/tools#results)). They are the
+  development set, not a held-out test; run them on your model.
 - **A refusal reveals nothing.** Not found, not shared with this user and blocked all read the same:
   `"available": false`.
 - **Saving goes through the filter.** A card number never reaches your database; a job search is
@@ -177,7 +182,7 @@ ready-made stores.
 
 - **Paper:** [Clonaar Memory: Sharing Assistant Memory Between People, and What Per-Fact Privacy Placement Can and Cannot Do](docs/clonaar-memory-paper.pdf) ([doi:10.20944/preprints202612.2043.v1](https://doi.org/10.20944/preprints202612.2043.v1)).
 - **Dataset:** 2,622 labelled memory facts and a leaderboard, [on Hugging Face](https://huggingface.co/datasets/Sowmith-tsr/memory-sharing-benchmark) and [here](dataset).
-- **Benchmarks:** the [study](benchmarks/paper), [placement](benchmarks/placement), [leak](benchmarks/leak) and [tool](benchmarks/tools) evals, with every label and result in the repository.
+- **Benchmarks:** the [study](benchmarks/paper), [placement](benchmarks/placement), [leak](benchmarks/leak) and [tool](benchmarks/tools) evals, with every label and result in the repository (the tool evals' call-by-call logs are not).
 
 ## Community
 

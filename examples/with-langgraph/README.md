@@ -35,6 +35,8 @@ It needs one of `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or [Ollama](https://ollam
 `qwen3:4b-instruct-2507-q4_K_M` (free, on your own computer; a first run takes minutes). With a hosted
 model it uses the one-request mode; with the local model, the default two checks.
 
+With the local model (a hosted one gives "by the rules" as the reason):
+
 ```text
 shared      saved    Is into thriller movies
 private     saved    Is saving to pay off an education loan (money trouble)

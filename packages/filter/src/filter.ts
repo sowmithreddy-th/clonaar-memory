@@ -32,9 +32,9 @@ export interface PlacementDecision {
  *   reason, each keeping the statement private on its own when it fails or is unsure. The safer
  *   choice with a small model: with a 4B model on a laptop it shared 6.5% of private facts where
  *   one request shared 57%.
- * - `one_request`: the same written rules in one prompt. With a hosted model it was as accurate
- *   in the study at less than half the cost, and its only reason for keeping a fact private is the
- *   rules. A failed or unreadable answer still keeps the statement private.
+ * - `one_request`: the same written rules in one prompt. Measured on one hosted model, Claude
+ *   Haiku 5.5: it shared fewer private facts than the two checks on people's labels, at about $0.04
+ *   per 1,000 facts. Its only reason for keeping a fact private is the rules. A failed or unreadable answer still keeps the statement private.
  */
 export type FilterMode = 'two_checks' | 'one_request';
 

@@ -49,8 +49,9 @@ reason, each keeping the statement private on its own when it fails or is unsure
 with a small model: with a 4B model on a laptop it shared 6.5% of private facts where one request
 shared 57%.
 
-``one_request``: the same written rules in one prompt. With a hosted model it was as accurate in
-the study at less than half the cost, and its only reason for keeping a fact private is the rules.
+``one_request``: the same written rules in one prompt. Measured on one hosted model, Claude Haiku
+5.5: it shared fewer private facts than the two checks on people's labels, at about $0.04 per 1,000
+facts. Its only reason for keeping a fact private is the rules.
 A failed or unreadable answer still keeps the statement private.
 """
 
@@ -392,6 +393,13 @@ OnError: TypeAlias = Callable[[BaseException, str], None]
 ``"relation"`` or ``"relevance"``."""
 
 
+def _report_stopped(on_error: OnError | None, batches: Sequence[Any], check: str) -> None:
+    """The time limit passed before these batches were asked: they stay private, and the caller
+    hears it once rather than not at all."""
+    left = sum(len(batch) for batch in batches)
+    _report(on_error, TimeoutError(f"Stopped before asking about {left} statements."), check)
+
+
 def _report(on_error: OnError | None, error: BaseException, check: str) -> None:
     """Calls the error hook, which must never break the check it reports on."""
     if on_error is not None:
@@ -632,8 +640,9 @@ class Filter:
             self._max_batch_size,
             self._max_batch_chars,
         )
-        for batch in plan.batches:
+        for at, batch in enumerate(plan.batches):
             if time.monotonic() >= deadline:
+                _report_stopped(self._on_error, plan.batches[at:], check.name)
                 break
             texts = [statement for _, statement, _ in batch]
             verdicts = self._ask(check, texts, model)
@@ -767,7 +776,10 @@ class AsyncFilter:
             self._max_batch_size,
             self._max_batch_chars,
         )
-        for batch in plan.batches:
+        for at, batch in enumerate(plan.batches):
+            if asyncio.get_running_loop().time() >= deadline:
+                _report_stopped(self._on_error, plan.batches[at:], check.name)
+                break
             texts = [statement for _, statement, _ in batch]
             verdicts = await self._ask(check, texts, model, deadline)
             if verdicts is None:

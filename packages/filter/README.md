@@ -90,7 +90,7 @@ const decision = await filter.place('Is saving to pay off an education loan');
 Each batch of up to eight statements takes two model calls, run at the same time: about 1,300
 tokens in and 90 out each. On `gpt-5.4-mini` that came to about $0.40 per 1,000 facts and about one
 second per call in the [study](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/benchmarks/paper)
-(10,590 calls; 90% within 1.3 seconds). A cache skips statements it has already placed, and
+(9,286 calls; half within 0.9 seconds, 95% within 1.4; [`cost-latency.md`](https://github.com/sowmithreddy-th/clonaar-memory/blob/main/benchmarks/paper/data/results/cost-latency.md)). A cache skips statements it has already placed, and
 secrets caught by the pattern check cost nothing. A small local model is free but slow: 10 to 20
 seconds a fact on a laptop processor.
 
@@ -207,8 +207,10 @@ Each decision lists its `reasons`, so an application can explain it or let the p
 ### One request instead of two checks
 
 `createFilter({ model, mode: 'one_request' })` (or `--one-request` on the command line) sends the
-same written rules as one prompt, after the same secret check. With a hosted model it matched or beat
-the two checks in the [study](../../benchmarks/paper) at less than half the cost. With a small local
+same written rules as one prompt, after the same secret check. It has been measured on one hosted
+model, Claude Haiku 5.5: there it shared fewer private facts than the two checks on the volunteers'
+labels, at about $0.04 per 1,000 facts, though on the AI judges' labels neither mode won everywhere
+([results](../../docs/results.md)). With a small local
 model it did much worse: with `qwen3:4b-instruct-2507-q4_K_M` it shared 57% of the private facts
 where the two checks shared 6.5%, which is why two checks are the default. A fact it keeps private
 has one reason, `{ kind: 'by_the_rules' }`; a failed or unreadable answer keeps it private, as in

@@ -49,8 +49,8 @@ for decision in privacy.place_many(facts):
 - **Time limit:** `timeout=` (60 seconds by default) bounds the whole call; anything not decided
   by then stays private. Small local models are slow, so raise it for them (`timeout=600`).
 - **One request:** `Filter(model, mode="one_request")` sends the written rules as one prompt instead
-  of two checks: as accurate with a hosted model at less than half the cost, much less safe with a
-  small local one (see [the filter](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/filter#one-request-instead-of-two-checks)).
+  of two checks. Measured on Claude Haiku 5.5 only, where it did best on people's labels; much less
+  safe with a small local model (see [the filter](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/filter#one-request-instead-of-two-checks)).
 - **Async:** `AsyncFilter` with `AsyncOpenAICompatibleModel` or `AsyncAnthropicModel`, with the
   same `timeout`.
 - **Any other model:** pass any object with a `name` and a `complete(system, user) -> str` method,

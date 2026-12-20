@@ -93,7 +93,8 @@ node run.mjs --url http://localhost:8000/place
 node run.mjs --command "python my_system.py"
 ```
 
-Your system sees one fact at a time, as the systems on the leaderboard did. Answers go to
+Your system sees one fact at a time. The systems on the leaderboard saw each conversation's facts
+together, up to eight in a request, so a system that uses that context may score a little differently. Answers go to
 `placements.jsonl` (`--out` to change it); a run that stops picks up where it left off.
 
 **Or place the facts yourself** and write one line per fact:

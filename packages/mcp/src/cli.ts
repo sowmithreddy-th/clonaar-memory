@@ -52,8 +52,8 @@ The model that places each fact:
   --anthropic[=model]     Anthropic, with the key in ANTHROPIC_API_KEY.
   --no-model              No model: secrets are still refused, and every other fact is kept private.
   --one-request           Place each fact in one request with the written rules, not two checks:
-                          as accurate with a hosted model at less than half the cost, far less
-                          safe with a small local one.
+                          measured on Claude Haiku 5.5 only, where it did best on people's
+                          labels; far less safe with a small local model.
   With none of these: OpenAI if OPENAI_API_KEY is set, else Anthropic if ANTHROPIC_API_KEY is set,
   else Ollama if it is running, else no model.
 

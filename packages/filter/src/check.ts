@@ -78,7 +78,20 @@ export async function runCheck<V extends { readonly status: string }>(
     pending.set(key, { statement, indexes: [index] });
   }
 
-  for (const batch of toBatches([...pending.entries()], options)) {
+  const batches = toBatches([...pending.entries()], options);
+  for (const [at, batch] of batches.entries()) {
+    if (options.signal?.aborted) {
+      // The time limit passed (or the caller cancelled) before these were asked: they stay failed,
+      // so private, and the caller hears it once rather than not at all.
+      const left = batches.slice(at).reduce((count, rest) => count + rest.length, 0);
+      report(
+        options.onError,
+        new Error(
+          `Stopped before asking about ${left} statements: ${String(options.signal.reason)}`,
+        ),
+      );
+      break;
+    }
     const verdicts = await askBatch(
       definition,
       batch.map(([, item]) => item.statement),

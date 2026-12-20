@@ -75,3 +75,23 @@ def test_a_failed_or_unreadable_answer_keeps_it_private() -> None:
 def test_refuses_a_mode_it_does_not_know() -> None:
     with pytest.raises(ValueError, match="mode must be"):
         Filter(RulesStandIn({}), mode="fast")  # type: ignore[arg-type]
+
+
+def test_reports_the_statements_the_time_limit_stopped() -> None:
+    class Slow(AsyncRulesStandIn):
+        async def complete(self, system: str, user: str) -> str:  # type: ignore[override]
+            await asyncio.sleep(0.5)
+            return await super().complete(system, user)
+
+    errors: list[str] = []
+    decisions = asyncio.run(
+        AsyncFilter(
+            Slow({}),
+            mode="one_request",
+            max_batch_size=1,
+            timeout=0.1,
+            on_error=lambda error, _check: errors.append(str(error)),
+        ).place_many(["Loves jazz", "Grows tomatoes", "Runs at dawn"])
+    )
+    assert [d.placement for d in decisions] == ["private", "private", "private"]
+    assert any("Stopped before asking about 2 statements" in e for e in errors)
