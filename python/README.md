@@ -31,7 +31,7 @@ word for word, and a test keeps them that way.
 from clonaar_memory.filter import Filter, OpenAICompatibleModel
 
 privacy = Filter(OpenAICompatibleModel("gpt-5.4-mini"))  # reads OPENAI_API_KEY
-facts = ["Loves thriller movies", "Is paying off a car loan", "Bank PIN is 4821"]
+facts = ["Is into thriller movies", "Is saving to pay off an education loan", "Bank PIN is 4821"]
 for decision in privacy.place_many(facts):
     print(decision.placement, decision.reasons)
 # shared ()

@@ -483,7 +483,7 @@ class Filter:
 
     >>> from clonaar_memory.filter import Filter, OpenAICompatibleModel
     >>> privacy = Filter(OpenAICompatibleModel("gpt-5.4-mini"))
-    >>> privacy.place("Is paying off a car loan").placement
+    >>> privacy.place("Is saving to pay off an education loan").placement
     'private'
 
     The two checks run side by side. A statement holding a secret with a recognisable shape (a card
@@ -630,7 +630,7 @@ class AsyncFilter:
     >>> from clonaar_memory.filter import AsyncFilter, AsyncOpenAICompatibleModel
     >>> local = AsyncOpenAICompatibleModel.ollama("qwen3:4b-instruct-2507-q4_K_M")
     >>> privacy = AsyncFilter(local, timeout=600)
-    >>> (await privacy.place("Loves thriller movies")).placement
+    >>> (await privacy.place("Is into thriller movies")).placement
     'shared'
     """
 

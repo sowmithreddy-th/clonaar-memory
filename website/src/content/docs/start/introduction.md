@@ -26,11 +26,11 @@ user's assistant draw on that is easy to build, and hard to build safely:
 The **filter** (`@clonaar/filter`, and `clonaar_memory.filter` in Python) places every fact before it
 is saved:
 
-| Placement     | Example                    | Meaning                                   |
-| ------------- | -------------------------- | ----------------------------------------- |
-| `shared`      | "Loves gardening"          | May reach the people the user shares with |
-| `private`     | "Is paying off a car loan" | Used only for the user's own answers      |
-| `never_store` | A card number, a password  | Never reaches your database               |
+| Placement     | Example                                  | Meaning                                   |
+| ------------- | ---------------------------------------- | ----------------------------------------- |
+| `shared`      | "Is into thriller movies"                | May reach the people the user shares with |
+| `private`     | "Is saving to pay off an education loan" | Used only for the user's own answers      |
+| `never_store` | "Bank PIN is 4821"                       | Never reaches your database               |
 
 When it is unsure, it chooses the more private side. It runs on OpenAI, Anthropic, any
 OpenAI-compatible provider, the Vercel AI SDK, LangChain, or a free model on your own computer.

@@ -14,13 +14,7 @@ const filter = createFilter({
 
 const facts = process.argv.slice(2).length
   ? process.argv.slice(2)
-  : [
-      'Loves thriller movies',
-      'Is paying off a car loan',
-      'Is quietly looking for a new job',
-      'Is learning the cello',
-      'Bank PIN is 4821',
-    ];
+  : ['Is into thriller movies', 'Is saving to pay off an education loan', 'Bank PIN is 4821'];
 
 function inWords(reason: PlacementReason): string {
   switch (reason.kind) {

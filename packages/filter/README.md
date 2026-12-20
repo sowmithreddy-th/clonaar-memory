@@ -21,8 +21,8 @@ const filter = createFilter({
   model: openAIModel({ client: new OpenAI(), model: 'gpt-5.4-mini' }),
 });
 
-(await filter.place('Loves thriller movies')).placement; // 'shared'
-(await filter.place('Is paying off a car loan')).placement; // 'private'
+(await filter.place('Is into thriller movies')).placement; // 'shared'
+(await filter.place('Is saving to pay off an education loan')).placement; // 'private'
 (await filter.place('Bank PIN is 4821')).placement; // 'never_store', the model is never asked
 ```
 
@@ -36,12 +36,12 @@ until then `pip install ./python` from a clone.
 With nothing to install:
 
 ```sh
-npx @clonaar/filter "Loves thriller movies" "Is quietly looking for a new job" "Bank PIN is 4821"
+npx @clonaar/filter "Is into thriller movies" "Is saving to pay off an education loan" "Bank PIN is 4821"
 ```
 
 ```text
-  shared      Loves thriller movies
-  private     Is quietly looking for a new job  (job search)
+  shared      Is into thriller movies
+  private     Is saving to pay off an education loan  (money owed)
   never_store Bank PIN is 4821  (must never be stored)
 ```
 
@@ -53,7 +53,7 @@ address, the model's name and its key in `CLONAAR_MODEL_API_KEY`:
 
 ```sh
 CLONAAR_MODEL_API_KEY=<your key> npx @clonaar/filter --openai <model name> \
-  --base-url https://generativelanguage.googleapis.com/v1beta/openai/ "Is quietly looking for a new job"
+  --base-url https://generativelanguage.googleapis.com/v1beta/openai/ "Is saving to pay off an education loan"
 ```
 
 Add `--json` for scripts,
@@ -79,8 +79,8 @@ const filter = createFilter({
   cache: new MemoryVerdictCache(),
 });
 
-const decision = await filter.place('Is quietly looking for a new job');
-// { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
+const decision = await filter.place('Is saving to pay off an education loan');
+// { placement: 'private', reasons: [{ kind: 'kept_private', note: 'money owed' }] }
 ```
 
 `placeMany` places a list of statements about one person in fewer requests.

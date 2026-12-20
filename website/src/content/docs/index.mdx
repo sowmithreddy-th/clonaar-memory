@@ -54,7 +54,7 @@ private rooms behind it.
   </div>
   <div class="placement private">
     <div class="name">private</div>
-    <div class="example">“Is paying off a car loan”</div>
+    <div class="example">“Is saving to pay off an education loan”</div>
     <div class="who">Used only for your user's own answers</div>
   </div>
   <div class="placement never">
@@ -96,7 +96,7 @@ Lena each told the assistant a few things as they chatted, and the filter sorted
       <div class="who">Arun</div>
       <div class="fact shared read r1">Prefers quiet restaurants where conversation is easy</div>
       <div class="fact shared">Is training for the 2027 Boston Marathon</div>
-      <div class="fact shared">Loves thriller movies that keep you guessing</div>
+      <div class="fact shared">Is into thriller movies that keep you guessing</div>
     </div>
     <div class="person">
       <div class="who">Sam</div>
@@ -192,8 +192,8 @@ import { createMemoryStore, memoryTools } from '@clonaar/tools';
 // A free model on your own computer; OpenAI, Anthropic, the Vercel AI SDK and LangChain work too.
 const filter = createFilter({ model: ollamaModel({ model: 'qwen3:4b-instruct-2507-q4_K_M' }) });
 
-await filter.place('Is quietly looking for a new job');
-// { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
+await filter.place('Is saving to pay off an education loan');
+// { placement: 'private', reasons: [{ kind: 'kept_private', note: 'money owed' }] }
 
 const store = createMemoryStore(); // or createSqliteStore(), or your own database
 const tools = memoryTools({ appName: 'Acme', filter, store });

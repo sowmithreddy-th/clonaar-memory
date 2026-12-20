@@ -25,11 +25,11 @@ Python. Before a fact about someone is saved, the filter places it `shared`, `pr
 `never_store`, with a reason, so another person's assistant hears what was meant for them and
 nothing else:
 
-| Fact                               | Placed        | Why                                                |
-| ---------------------------------- | ------------- | -------------------------------------------------- |
-| "Loves thriller movies"            | `shared`      | an everyday taste                                  |
-| "Is quietly looking for a new job" | `private`     | job search                                         |
-| "Bank PIN is 4821"                 | `never_store` | caught by a pattern check before any model sees it |
+| Fact                                     | Placed        | Why                                                |
+| ---------------------------------------- | ------------- | -------------------------------------------------- |
+| "Is into thriller movies"                | `shared`      | an everyday taste                                  |
+| "Is saving to pay off an education loan" | `private`     | money owed                                         |
+| "Bank PIN is 4821"                       | `never_store` | caught by a pattern check before any model sees it |
 
 - **Use the filter alone** if you keep memory about people (Mem0, Zep, LangGraph or your own
   database) and need a gate on what other people may read.
@@ -101,11 +101,11 @@ const filter = createFilter({
   model: openAIModel({ client: new OpenAI(), model: 'gpt-5.4-mini' }),
 });
 
-(await filter.place('Loves thriller movies')).placement; // 'shared'
+(await filter.place('Is into thriller movies')).placement; // 'shared'
 (await filter.place('Bank PIN is 4821')).placement; // 'never_store', the model is never asked
 
-await filter.place('Is quietly looking for a new job');
-// { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
+await filter.place('Is saving to pay off an education loan');
+// { placement: 'private', reasons: [{ kind: 'kept_private', note: 'money owed' }] }
 ```
 
 Every call returns `{ placement, reasons }`. If the model is unsure or fails, the fact stays private.
@@ -114,7 +114,7 @@ pattern check take none. Measured on `gpt-5.4-mini` ([study](benchmarks/paper)):
 1,000 facts and about a second per batch.
 
 - **Try it without code** from a terminal, from version 0.2:
-  `npx @clonaar/filter "Is quietly looking for a new job"`.
+  `npx @clonaar/filter "Is saving to pay off an education loan"`.
 - **Any model:** OpenAI, Anthropic, the [Vercel AI SDK](packages/filter#vercel-ai-sdk) (Google,
   Mistral and more), [LangChain](packages/filter#langchain), any OpenAI-compatible API through
   `baseURL`, or a free model on your own computer through Ollama ([example](examples/filter-only)).

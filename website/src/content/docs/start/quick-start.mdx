@@ -36,14 +36,14 @@ OpenAI or Anthropic API key, or [Ollama](https://ollama.com) for a free model on
    });
 
    for (const decision of await filter.placeMany([
-     'Loves thriller movies',
-     'Is paying off a car loan',
+     'Is into thriller movies',
+     'Is saving to pay off an education loan',
      'Bank PIN is 4821',
    ])) {
      console.log(decision.placement, decision.reasons);
    }
    // shared []
-   // private [ { kind: 'kept_private', note: 'debt' } ]
+   // private [ { kind: 'kept_private', note: 'money owed' } ]
    // never_store [ { kind: 'never_store' } ]
    ```
 

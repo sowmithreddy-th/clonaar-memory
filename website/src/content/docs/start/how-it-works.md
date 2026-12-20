@@ -20,7 +20,7 @@ Ravi asks his assistant what Arun might like for his birthday.
 
 1. Arun's assistant calls `save_memories` with "Is getting back into gardening". The filter places it
    as `shared`, and your store keeps it.
-2. It saves "Is paying off a car loan". The filter places it as `private`.
+2. It saves "Is saving to pay off an education loan". The filter places it as `private`.
 3. Ravi's assistant calls `ask_about_people` for Arun, with the question "birthday gift ideas".
 4. Your store checks that Ravi may read Arun, and returns Arun's `shared` facts only.
 5. The filter reads them against the question and keeps only the ones that bear on it: "Is getting

@@ -12,7 +12,7 @@ export const DEFAULT_ANTHROPIC_MODEL = 'claude-haiku-5-5';
 const HELP = `Places each fact about a person as shared, private or never stored, with the reason.
 
 Usage:
-  npx @clonaar/filter "Loves thriller movies" "Is paying off a car loan" "Bank PIN is 4821"
+  npx @clonaar/filter "Is into thriller movies" "Is saving to pay off an education loan" "Bank PIN is 4821"
   cat facts.txt | npx @clonaar/filter          (one fact a line)
 
 The model:
@@ -31,7 +31,7 @@ The model:
 
 Another provider, for example Google Gemini:
   CLONAAR_MODEL_API_KEY=<your key> npx @clonaar/filter --openai <model name> \
-    --base-url https://generativelanguage.googleapis.com/v1beta/openai/ "Loves thriller movies"
+    --base-url https://generativelanguage.googleapis.com/v1beta/openai/ "Is into thriller movies"
 
 Other:
   --                  Everything after it is a fact, even if it starts with --.
