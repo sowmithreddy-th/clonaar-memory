@@ -72,7 +72,7 @@ you that in one call to try it, before you connect your own database.
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`@clonaar/filter`](packages/filter)   | Places each fact as `shared`, `private` or `never_store`, with a reason, and fails safe                                                                                                  |
 | [`@clonaar/tools`](packages/tools)     | `save_memories`, `recall_my_memories`, `ask_about_people`, `list_people`, `list_my_memories`: tested wording, your storage ([what your store does](packages/tools#what-your-store-does)) |
-| [`clonaar-memory`](python) (Python)    | Both of the above, word for word, for Python apps                                                                                                                                        |
+| [`clonaar-memory`](python) (Python)    | Both of the above for Python apps: the same words, checks, results and stores                                                                                                            |
 | [`benchmarks/tools`](benchmarks/tools) | The evals the tool wording was written against: run them on your model and your changes                                                                                                  |
 | [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command                                                                                                |
 

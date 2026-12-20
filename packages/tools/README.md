@@ -48,8 +48,10 @@ evals on your own model, and on your own changes, before you trust either.
 npm install @clonaar/tools @clonaar/filter
 ```
 
-Python: `pip install clonaar-memory` and `from clonaar_memory.tools import memory_tools` gives the
-same texts, word for word (a test checks it).
+Python: `pip install clonaar-memory` gives the same tools in `clonaar_memory.tools`: the same words,
+the same checks and results, and the same two stores (`InMemoryStore`, `SqliteStore`). Both languages
+replay one test script ([`spec/store-scenario.json`](spec/store-scenario.json)), so they cannot drift
+apart. [The Python guide](../../python#the-memory-tools).
 
 > `@clonaar/tools` and the Python `clonaar_memory.tools` arrive on npm and PyPI with version 0.2,
 > soon. Until then, run them from a clone of the repository:

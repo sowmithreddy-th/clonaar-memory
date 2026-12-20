@@ -1,0 +1,309 @@
+{
+  "$comment": "One script both languages replay on every ready-made store, so TypeScript and Python behave the same. The clock starts at 2026-12-01T00:00:00Z and moves one second per save. Tool calls run with no filter (every fact private), app name Acme.",
+  "steps": [
+    { "op": "addPerson", "args": ["sam", "Sam Lee"] },
+    { "op": "addPerson", "args": ["lena", "Lena"] },
+    { "op": "addPerson", "args": ["ravi", "Ravi"] },
+    {
+      "op": "save",
+      "user": "sam",
+      "facts": [
+        { "text": "Can't handle spicy food", "placement": "shared" },
+        { "text": "Is paying off a student loan", "placement": "private" },
+        { "text": "Runs before work.", "placement": "shared" }
+      ],
+      "expect": [{ "status": "stored" }, { "status": "stored" }, { "status": "stored" }]
+    },
+    {
+      "op": "save",
+      "user": "lena",
+      "facts": [
+        { "text": "Is vegan", "placement": "shared" },
+        { "text": "Loves good bread", "placement": "shared" }
+      ],
+      "expect": [{ "status": "stored" }, { "status": "stored" }]
+    },
+    {
+      "op": "findPeople",
+      "user": "ravi",
+      "names": ["Sam"],
+      "expect": [{ "status": "not_available" }]
+    },
+    { "op": "share", "args": ["sam", "ravi"] },
+    { "op": "share", "args": ["lena", "ravi"] },
+    {
+      "op": "findPeople",
+      "user": "ravi",
+      "names": ["sam", "@Sam", "Sam Lee", "Lena", "Ravi", "Nobody"],
+      "expect": [
+        {
+          "status": "found",
+          "id": "sam",
+          "name": "Sam Lee",
+          "shared": ["Runs before work.", "Can't handle spicy food"]
+        },
+        {
+          "status": "found",
+          "id": "sam",
+          "name": "Sam Lee",
+          "shared": ["Runs before work.", "Can't handle spicy food"]
+        },
+        {
+          "status": "found",
+          "id": "sam",
+          "name": "Sam Lee",
+          "shared": ["Runs before work.", "Can't handle spicy food"]
+        },
+        {
+          "status": "found",
+          "id": "lena",
+          "name": "Lena",
+          "shared": ["Loves good bread", "Is vegan"]
+        },
+        { "status": "not_available" },
+        { "status": "not_available" }
+      ]
+    },
+    {
+      "op": "findPeople",
+      "user": "sam",
+      "names": ["Ravi"],
+      "expect": [{ "status": "not_available" }]
+    },
+    {
+      "op": "save",
+      "user": "sam",
+      "facts": [{ "text": "runs  before work", "placement": "shared" }],
+      "expect": [{ "status": "already" }]
+    },
+    {
+      "op": "save",
+      "user": "ravi",
+      "facts": [{ "text": "Is vegetarian", "placement": "private" }],
+      "expect": [{ "status": "stored" }]
+    },
+    {
+      "op": "save",
+      "user": "ravi",
+      "facts": [{ "text": "Plays tennis on Sundays", "placement": "shared" }],
+      "expect": [{ "status": "stored" }]
+    },
+    {
+      "op": "save",
+      "user": "ravi",
+      "facts": [{ "text": "Lives in Denver", "placement": "shared" }],
+      "expect": [{ "status": "stored" }]
+    },
+    {
+      "op": "recall",
+      "user": "ravi",
+      "question": "A tennis partner for Sunday?",
+      "expect": [
+        {
+          "text": "Plays tennis on Sundays",
+          "placement": "shared",
+          "savedAt": "2026-12-01T00:00:05.000Z"
+        },
+        { "text": "Lives in Denver", "placement": "shared", "savedAt": "2026-12-01T00:00:06.000Z" },
+        { "text": "Is vegetarian", "placement": "private", "savedAt": "2026-12-01T00:00:04.000Z" }
+      ]
+    },
+    {
+      "op": "listPeople",
+      "user": "ravi",
+      "expect": [{ "id": "lena", "name": "Lena" }, { "id": "sam", "name": "Sam Lee" }]
+    },
+    {
+      "op": "listMemories",
+      "user": "ravi",
+      "placement": "shared",
+      "expect": [
+        { "text": "Lives in Denver", "placement": "shared", "savedAt": "2026-12-01T00:00:06.000Z" },
+        {
+          "text": "Plays tennis on Sundays",
+          "placement": "shared",
+          "savedAt": "2026-12-01T00:00:05.000Z"
+        }
+      ]
+    },
+    { "op": "forget", "args": ["sam", "Runs before work"], "expect": true },
+    { "op": "forget", "args": ["sam", "Never said this"], "expect": false },
+    { "op": "stopSharing", "args": ["lena", "ravi"] },
+    {
+      "op": "findPeople",
+      "user": "ravi",
+      "names": ["Lena", "Sam"],
+      "expect": [
+        { "status": "not_available" },
+        { "status": "found", "id": "sam", "name": "Sam Lee", "shared": ["Can't handle spicy food"] }
+      ]
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "save_memories",
+      "input": { "statements": ["Is vegetarian", "Likes jazz"] },
+      "expect": {
+        "isError": false,
+        "value": {
+          "results": [
+            {
+              "statement": "Is vegetarian",
+              "saved": true,
+              "placement": "private",
+              "alreadySaved": true
+            },
+            { "statement": "Likes jazz", "saved": true, "placement": "private" }
+          ]
+        }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "ask_about_people",
+      "input": { "people": ["Sam", "Lena"], "question": "Dinner on Saturday?" },
+      "expect": {
+        "isError": false,
+        "value": {
+          "people": [
+            {
+              "person": "Sam",
+              "id": "sam",
+              "name": "Sam Lee",
+              "shared": ["Can't handle spicy food"],
+              "how_to_answer": { "answering_rules_for": "Sam Lee" }
+            },
+            { "person": "Lena", "available": false }
+          ]
+        }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "recall_my_memories",
+      "input": { "question": "Any jazz bars?" },
+      "expect": {
+        "isError": false,
+        "value": {
+          "memories": [
+            { "text": "Likes jazz", "placement": "private" },
+            { "text": "Lives in Denver", "placement": "shared" },
+            { "text": "Plays tennis on Sundays", "placement": "shared" },
+            { "text": "Is vegetarian", "placement": "private" }
+          ]
+        }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "list_people",
+      "input": {},
+      "expect": { "isError": false, "value": { "people": [{ "id": "sam", "name": "Sam Lee" }] } }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "list_my_memories",
+      "input": { "placement": "private" },
+      "expect": {
+        "isError": false,
+        "value": {
+          "memories": [
+            { "text": "Likes jazz", "placement": "private", "savedAt": "2026-12-01T00:00:07.000Z" },
+            {
+              "text": "Is vegetarian",
+              "placement": "private",
+              "savedAt": "2026-12-01T00:00:04.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "save_memories",
+      "input": { "statements": [] },
+      "expect": {
+        "isError": true,
+        "value": { "error": "invalid_input", "detail": "\"statements\" must hold 1 to 50 items." }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "save_memories",
+      "input": { "statements": ["   "] },
+      "expect": {
+        "isError": true,
+        "value": { "error": "invalid_input", "detail": "\"statements item\" must not be empty." }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "ask_about_people",
+      "input": { "people": ["Sam"], "question": "Dinner?", "why": "curious" },
+      "expect": {
+        "isError": true,
+        "value": { "error": "invalid_input", "detail": "Unknown field \"why\"." }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "ask_about_people",
+      "input": { "people": ["A", "B", "C", "D", "E", "F", "G"], "question": "Dinner?" },
+      "expect": {
+        "isError": true,
+        "value": { "error": "invalid_input", "detail": "\"people\" must hold 1 to 6 items." }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "list_my_memories",
+      "input": { "placement": "public" },
+      "expect": {
+        "isError": true,
+        "value": {
+          "error": "invalid_input",
+          "detail": "\"placement\" must be one of shared, private."
+        }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "recall_my_memories",
+      "input": ["not", "an", "object"],
+      "expect": {
+        "isError": true,
+        "value": { "error": "invalid_input", "detail": "The input must be an object." }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "recall_my_memories",
+      "input": {},
+      "expect": {
+        "isError": true,
+        "value": { "error": "invalid_input", "detail": "\"question\" is required." }
+      }
+    },
+    {
+      "op": "call",
+      "user": "ravi",
+      "name": "delete_everything",
+      "input": {},
+      "expect": {
+        "isError": true,
+        "value": { "error": "unknown_tool", "detail": "No tool named delete_everything." }
+      }
+    }
+  ]
+}

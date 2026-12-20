@@ -57,28 +57,64 @@ for decision in privacy.place_many(facts):
 
 New in version 0.2.
 
-`clonaar_memory.tools` gives a model the words for `save_memories`, `recall_my_memories`,
-`ask_about_people`, `list_people` and `list_my_memories`, written against
+`clonaar_memory.tools` gives a model `save_memories`, `recall_my_memories`, `ask_about_people`,
+`list_people` and `list_my_memories`, written against
 [tool-calling evals](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/benchmarks/tools) on
-real models. You run each call against your own storage; put every fact through the filter before
-you save it, and send `answering_rules(name)` with every answer about a person.
+real models, and runs each call: it checks what the model sent, puts every fact through the filter
+before your storage sees it, and sends back only the facts about a person that bear on the question,
+with the rules for answering from them.
 
 ```python
 import anthropic
-from clonaar_memory.tools import answering_rules, memory_tools
+from clonaar_memory.filter import AnthropicModel, Filter
+from clonaar_memory.tools import InMemoryStore, memory_tools
 
-tools = memory_tools("Acme", offer=["save", "recall", "ask"])
+store = InMemoryStore()  # people, their facts and who shares with whom, in memory
+store.add_person("sam", "Sam")
+store.share("sam", "ravi")  # Ravi's assistant may read what Sam saves as shared, never the private
+
+tools = memory_tools("Acme", store=store, filter=Filter(AnthropicModel("claude-haiku-5-5")))
 response = anthropic.Anthropic().messages.create(
     model="claude-sonnet-5-5",
     max_tokens=2000,
     system=tools.instructions,
     tools=tools.anthropic(),  # or tools.openai(), tools.openai_responses()
-    messages=[{"role": "user", "content": "I'm vegetarian. What should I cook tonight?"}],
+    messages=[{"role": "user", "content": "I'm vegetarian. What should I cook for Sam?"}],
 )
+for block in response.content:
+    if block.type == "tool_use":
+        result = tools.call(block.name, block.input, "ravi")  # who is asking: from your own sign-in
+        # send result.value back as the tool_result (is_error=result.is_error)
 ```
 
-[The TypeScript guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools#readme)
-shows what each tool should send back, which TypeScript does for you with `memoryTools(...).call`.
+- **`call` never raises for a bad call:** wrong input from the model, an unknown tool or a store
+  that fails all come back as `is_error=True` with a short message (the details go to your logs).
+- **Async:** `await tools.acall(...)` takes `async` store methods and `AsyncFilter`, and looks up
+  the people in one question side by side.
+- **Who it is for:** saving and recalling work in any assistant. Asking about people needs people who
+  know each other in your app (a family, a team, a group chat, friends); `share(sharer, reader)` is
+  one way, `stop_sharing` undoes it, and anyone not shared with reads as not available, the same as a
+  stranger.
+
+### The stores
+
+- **`InMemoryStore()`** keeps everything in memory, and **everything is lost when the process exits**:
+  for trying the tools, tests and demos. `snapshot()` gives it all as JSON, and
+  `InMemoryStore(from_snapshot=...)` starts from one.
+- **`SqliteStore("memories.db")`** keeps the same in one SQLite file (Python's own `sqlite3`, nothing
+  to install), so facts survive a restart. It suits an app on one server, a prototype or a local
+  tool. It has the same tables as the TypeScript `createSqliteStore`, so either language opens the
+  file. Each save is written all at once or not at all, and a file from a newer version is refused,
+  never changed.
+- **Your own database:** a store is any object with some of `save`, `recall`, `find_people`,
+  `list_people` and `list_memories` (the `MemoryStore` protocol lists them); a tool whose method is
+  missing is not offered. [What each one receives and returns](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools#what-your-store-does)
+  is the same as in TypeScript, with Python names. `SqliteStore` is short and is meant to be copied.
+
+Both stores, and the TypeScript ones, replay the same test script
+([`store-scenario.json`](https://github.com/sowmithreddy-th/clonaar-memory/blob/main/packages/tools/spec/store-scenario.json)),
+so they give the same answers. Without a store, `memory_tools("Acme", offer=[...])` gives only the
+words, for an app that runs the calls itself.
 
 ## Development
 

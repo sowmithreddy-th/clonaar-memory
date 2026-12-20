@@ -20,7 +20,13 @@ from dataclasses import dataclass
 from typing import Any, Literal, Protocol, TypeAlias
 
 from ._models import AsyncClassifierModel, ClassifierModel
-from ._prompts import PROMPT_VERSION, SENSITIVE_CATEGORIES, SENSITIVITY_PROMPT, SHARING_PROMPT
+from ._prompts import (
+    PROMPT_VERSION,
+    RELEVANCE_PROMPT,
+    SENSITIVE_CATEGORIES,
+    SENSITIVITY_PROMPT,
+    SHARING_PROMPT,
+)
 from ._secrets import find_secret
 
 FilterPlacement: TypeAlias = Literal["shared", "private", "never_store"]
@@ -132,6 +138,34 @@ def _parse_numbered(text: str, count: int) -> list[dict[str, Any]] | None:
 
 def _number(statements: Sequence[str]) -> str:
     return "\n\n".join(f"[{index + 1}] {statement}" for index, statement in enumerate(statements))
+
+
+# --- Which shared facts bear on a question -----------------------------------------------------
+
+
+def _relevance_request(question: str, facts: Sequence[str]) -> str:
+    def one_line(text: str) -> str:
+        return re.sub(r"\s+", " ", text).strip()
+
+    lines = [f"QUESTION: {one_line(question)}", ""]
+    lines += [f"FACT {index + 1}: {one_line(fact)}" for index, fact in enumerate(facts)]
+    return "\n".join(lines)
+
+
+def _read_relevant(reply: str, count: int, max_facts: int) -> list[int] | None:
+    entries = (_parse_object(reply) or {}).get("facts")
+    if not isinstance(entries, list):
+        return None
+    helps: set[int] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("helps") is not True:
+            continue
+        number = entry.get("fact")
+        if isinstance(number, float) and number.is_integer():
+            number = int(number)
+        if isinstance(number, int) and not isinstance(number, bool) and 1 <= number <= count:
+            helps.add(number - 1)
+    return sorted(helps)[:max_facts]
 
 
 # --- The two checks -----------------------------------------------------------------------------
@@ -443,6 +477,26 @@ class Filter:
             _record(check, plan, batch, verdicts, self._cache)
         return plan.results
 
+    def select_relevant(
+        self, question: str, facts: Sequence[str], max_facts: int
+    ) -> list[int] | None:
+        """Which of a person's shared ``facts`` help answer ``question``, by index, at most
+        ``max_facts``. ``None`` when the model failed or timed out: treat it as "could not
+        check", never as "nothing relevant"."""
+        if not facts:
+            return []
+        pool = ThreadPoolExecutor(max_workers=1)
+        try:
+            future = pool.submit(
+                self._model.complete, RELEVANCE_PROMPT, _relevance_request(question, facts)
+            )
+            reply = future.result(timeout=self._timeout)
+        except Exception:
+            return None
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+        return _read_relevant(reply, len(facts), max_facts)
+
     @staticmethod
     def _ask(check: _Check, statements: list[str], model: ClassifierModel) -> list[Verdict] | None:
         try:
@@ -515,6 +569,23 @@ class AsyncFilter:
                     verdicts = [(single or [_FAILED])[0] for single in singles]
             _record(check, plan, batch, verdicts, self._cache)
         return plan.results
+
+    async def select_relevant(
+        self, question: str, facts: Sequence[str], max_facts: int
+    ) -> list[int] | None:
+        """Which of a person's shared ``facts`` help answer ``question``, by index, at most
+        ``max_facts``. ``None`` when the model failed or timed out: treat it as "could not
+        check", never as "nothing relevant"."""
+        if not facts:
+            return []
+        try:
+            reply = await asyncio.wait_for(
+                self._model.complete(RELEVANCE_PROMPT, _relevance_request(question, facts)),
+                self._timeout,
+            )
+        except Exception:
+            return None
+        return _read_relevant(reply, len(facts), max_facts)
 
     @staticmethod
     async def _ask(

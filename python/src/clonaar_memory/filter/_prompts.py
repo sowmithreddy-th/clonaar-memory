@@ -24,5 +24,8 @@ SENSITIVITY_PROMPT: str = _DATA["sensitivity_prompt"]
 SHARING_PROMPT: str = _DATA["sharing_prompt"]
 """Asks whether the person's family or friends may hear a statement from an AI."""
 
+RELEVANCE_PROMPT: str = _DATA["relevance_prompt"]
+"""Asks which of a person's shared facts help answer a question about them."""
+
 SENSITIVE_CATEGORIES: tuple[str, ...] = tuple(_DATA["sensitive_categories"])
 """The GDPR special categories (Article 9) plus criminal offences (Article 10)."""

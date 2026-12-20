@@ -32,11 +32,18 @@ from ._models import (
     ModelRefusalError,
     OpenAICompatibleModel,
 )
-from ._prompts import PROMPT_VERSION, SENSITIVE_CATEGORIES, SENSITIVITY_PROMPT, SHARING_PROMPT
+from ._prompts import (
+    PROMPT_VERSION,
+    RELEVANCE_PROMPT,
+    SENSITIVE_CATEGORIES,
+    SENSITIVITY_PROMPT,
+    SHARING_PROMPT,
+)
 from ._secrets import SecretKind, find_secret
 
 __all__ = [
     "PROMPT_VERSION",
+    "RELEVANCE_PROMPT",
     "SENSITIVE_CATEGORIES",
     "SENSITIVITY_PROMPT",
     "SHARING_PROMPT",

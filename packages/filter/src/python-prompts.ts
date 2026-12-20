@@ -1,5 +1,6 @@
 import { SENSITIVE_CATEGORIES } from './categories.js';
 import { PROMPT_VERSION, SENSITIVITY_PROMPT, SHARING_PROMPT } from './prompts.js';
+import { RELEVANCE_PROMPT } from './relevance.js';
 
 /**
  * The prompts as the Python filter reads them (`python/src/clonaar_memory/filter/prompts.json`).
@@ -13,6 +14,7 @@ export function pythonPrompts(): string {
       prompt_version: PROMPT_VERSION,
       sensitivity_prompt: SENSITIVITY_PROMPT,
       sharing_prompt: SHARING_PROMPT,
+      relevance_prompt: RELEVANCE_PROMPT,
       sensitive_categories: SENSITIVE_CATEGORIES.map((category) => category.key),
     },
     null,
