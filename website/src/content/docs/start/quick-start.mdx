@@ -44,34 +44,23 @@ OpenAI or Anthropic API key, or [Ollama](https://ollama.com) for a free model on
    With no key, use `ollamaModel({ model: 'qwen3:4b-instruct-2507-q4_K_M' })` from
    `@clonaar/filter/ollama` and a longer `timeoutMs`; see [choose a model](../../guides/choose-a-model/).
 
-3. **Give a model the memory tools.** Your storage is one function per tool. Here it is a list in
-   memory, with Sam as someone the user can ask about:
+3. **Give a model the memory tools.** `createMemoryStore()` keeps people, their facts and who
+   shares with whom, in memory. Here Sam has shared one fact with the user:
 
    ```ts
-   import { memoryTools, type OwnFact } from '@clonaar/tools';
+   import { createMemoryStore, memoryTools } from '@clonaar/tools';
 
-   const mine: OwnFact[] = [];
-   const friends: Record<string, string[]> = { sam: ["Can't handle spicy food"] };
+   const store = createMemoryStore();
+   store.addPerson('sam', 'Sam');
+   store.share('sam', 'me'); // the user may read what Sam saves as shared, never the private
+   await store.save({ userId: 'sam' }, [{ text: "Can't handle spicy food", placement: 'shared' }]);
 
-   const tools = memoryTools<{ userId: string }>({
-     appName: 'Acme',
-     filter,
-     store: {
-       save: async (_user, facts) => facts.map((fact) => (mine.push(fact), { status: 'stored' as const })),
-       recall: async () => mine,
-       findPeople: async (_user, names) =>
-         names.map((name) => {
-           const shared = friends[name.toLowerCase()];
-           return shared
-             ? { status: 'found' as const, id: name.toLowerCase(), name, shared }
-             : { status: 'not_available' as const };
-         }),
-     },
-   });
+   const tools = memoryTools({ appName: 'Acme', filter, store });
    ```
 
-   A real `findPeople` returns only `shared` facts, and only for people the user may read. That
-   rule is yours: see [how it works](../how-it-works/).
+   For your own app, replace the store with five small functions over your database; `findPeople`
+   must then return only `shared` facts, and only for people the user may read. See
+   [how it works](../how-it-works/).
 
 4. **Run one turn.**
 
@@ -105,11 +94,11 @@ OpenAI or Anthropic API key, or [Ollama](https://ollama.com) for a free model on
      }
      messages.push({ role: 'user', content: results });
    }
-   console.log(mine);
+   console.log(await store.listMemories({ userId: 'me' }));
    ```
 
    Expect the model to save "Is vegetarian", ask about Sam, and suggest a vegetarian dish that is
-   not spicy; `mine` then holds the saved fact, placed by the filter. Models differ, which is what
+   not spicy; the last line prints the saved fact, placed by the filter. Models differ, which is what
    the [tool-calling evals](../../research/tool-evals/) measure.
 
 </Steps>
@@ -123,4 +112,4 @@ and `serveMemoryTools(server, tools, context)`. See the [memory tools reference]
 
 - [Tool-calling evals](../../research/tool-evals/): check the wording on the model you will use.
 - [Choose a model](../../guides/choose-a-model/): which model the filter should use, and measuring it.
-- [Python](../../reference/python/): the same filter and tool texts in Python.
+- [Python](../../reference/python/): the same filter, tools and stores in Python.

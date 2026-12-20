@@ -36,7 +36,7 @@ A leak is the failure that matters most. Withheld facts cost usefulness, not pri
 ## Results
 
 Every published run covers all the cases at least three times, with the filter's prompt version it
-ran on. Counts add up over the runs; the figure in brackets is the top of the 95% range, so a zero
+ran on. Counts add up over the runs; the figure in parentheses is the top of the 95% range, so a zero
 says how high the rate could still be. **Leaked, held-out only** counts statements the prompts
 were never tuned on.
 
@@ -77,14 +77,14 @@ Runs call a model API and cost money. Check the request count first with `--dry-
 ```sh
 pnpm build
 export ANTHROPIC_API_KEY=...        # or OPENAI_API_KEY
-pnpm benchmark --provider anthropic --model claude-opus-5-5 --dry-run
-pnpm benchmark --provider anthropic --model claude-opus-5-5 --split held_out --repeat 3
+pnpm benchmark --provider anthropic --model claude-haiku-5-5 --dry-run
+pnpm benchmark --provider anthropic --model claude-haiku-5-5 --split held_out --repeat 3
 ```
 
 For a local model, point the OpenAI provider at an OpenAI-compatible server:
 
 ```sh
-pnpm benchmark --provider openai --base-url http://localhost:11434/v1 --model llama3.1
+pnpm benchmark --provider openai --base-url http://localhost:11434/v1 --model qwen3:4b-instruct-2507-q4_K_M
 ```
 
 Model output varies between runs, so compare models or prompts with `--repeat 3` or more. Results

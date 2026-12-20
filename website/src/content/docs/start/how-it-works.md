@@ -10,8 +10,8 @@ Clonaar Memory has two parts with two different jobs, and leaves a third to you:
   make mistakes, so it is built to make them in the private direction.
 - The **memory tools** (`@clonaar/tools`) give a model the words that make it save, recall and ask
   about people at the right moments, and shape what it gets back.
-- **Your app** stores the facts and decides who may read whose. That part is ordinary code you
-  already own, and it is where access rules belong.
+- **Your app** keeps the facts and decides who may read whose. A ready-made store does both while
+  you try it; in your app it is ordinary code you already own, and it is where access rules belong.
 
 ## An example
 
@@ -19,10 +19,10 @@ Arun and Ravi both use an app built with the tools. Arun mentioned some facts to
 Ravi asks his assistant what Arun might like for his birthday.
 
 1. Arun's assistant calls `save_memories` with "Is getting back into gardening". The filter places it
-   as `shared`, and your `save` function stores it.
+   as `shared`, and your store keeps it.
 2. It saves "Is paying off a car loan". The filter places it as `private`.
 3. Ravi's assistant calls `ask_about_people` for Arun, with the question "birthday gift ideas".
-4. Your `findPeople` function checks that Ravi may read Arun, and returns Arun's `shared` facts only.
+4. Your store checks that Ravi may read Arun, and returns Arun's `shared` facts only.
 5. The filter reads them against the question and keeps only the ones that bear on it: "Is getting
    back into gardening". The loan was never in the list.
 6. The tool answers with that fact and the rules for answering from it.
@@ -32,13 +32,12 @@ Ravi asks his assistant what Arun might like for his birthday.
 Every fact has one placement.
 
 - **`shared`**: returned to the assistants of the people who may read the owner (see below).
-- **`private`**: used only by the owner's own assistant, through the owner's own key.
+- **`private`**: used only in the owner's own answers.
 - **`never_store`**: refused and never written: passwords and codes, identity and card numbers, street
   addresses, a child's age, and a few similar kinds of fact.
 
-The filter places a fact when it is saved, with the reasons for its decision. The owner can move any
-fact between `shared` and `private`, and that choice is final: the fact is then marked as placed by
-the owner.
+The filter places a fact when it is saved, and gives the reasons for its decision, so your app can
+explain it or let the person change it.
 
 ## The filter
 

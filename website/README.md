@@ -14,10 +14,10 @@ pnpm --filter @clonaar/website build   # builds it into website/dist and checks 
 
 ## Where the pages come from
 
-| Pages                                        | Source                                            |
-| -------------------------------------------- | ------------------------------------------------- |
-| Home, Start here, Guides, Configuration      | Written here, in `src/content/docs/`              |
-| HTTP API, MCP connector, clients, benchmarks | Copied from `docs/` and the READMEs at build time |
+| Pages                                                         | Source                                            |
+| ------------------------------------------------------------- | ------------------------------------------------- |
+| Home, Start here, Guides, Paper, Security model, License      | Written here, in `src/content/docs/`              |
+| Reference, benchmarks, dataset, tool evals, roadmap, releases | Copied from `docs/` and the READMEs at build time |
 
 The copies are made by `scripts/sync-docs.mjs` and are not committed; edit the source file instead.
 The script rewrites links between documents into links on the site, sends any other link into the
@@ -26,8 +26,7 @@ repository to GitHub, and fails if a link points to a file that does not exist. 
 
 ## Publishing
 
-`.github/workflows/website.yml` publishes the site to GitHub Pages on every change to `main`, once the
-repository is public. `CLONAAR_SITE_URL` and `CLONAAR_SITE_BASE` change where it is served from.
+`.github/workflows/website.yml` publishes the site to GitHub Pages on every change to `main`. `CLONAAR_SITE_URL` and `CLONAAR_SITE_BASE` change where it is served from.
 
 ## License
 

@@ -31,4 +31,4 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Operating system, Node.js version, model provider.
+      description: Operating system, Node.js or Python version, model provider.

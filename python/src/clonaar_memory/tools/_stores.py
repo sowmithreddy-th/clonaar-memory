@@ -91,7 +91,7 @@ class _ReadyMade:
         with self._lock:
             return self._askable(check_id(context, "A person id"))
 
-    def list_memories(self, context: str, placement: Placement | None) -> list[OwnFact]:
+    def list_memories(self, context: str, placement: Placement | None = None) -> list[OwnFact]:
         with self._lock:
             mine = self._own(check_id(context, "A person id"))
         return [f for f in mine if placement is None or f["placement"] == placement]

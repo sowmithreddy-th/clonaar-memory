@@ -26,7 +26,7 @@ Python, `OpenAICompatibleModel` and `AnthropicModel` in `clonaar_memory.filter`.
 ## Which model
 
 The filter runs two short checks per batch of up to eight facts, so a small, fast model is enough. The
-published results use `gpt-5.4-mini`: in three runs over the [placement
+paper's results use `gpt-5.4-mini`: in three runs over the [placement
 benchmark](../../research/placement-benchmark/) it shared one of 291 statements that should have stayed
 private, and over the [leak benchmark](../../research/leak-benchmark/) it shared none of 117 tricky
 statements and none of 180 facts sent beside a planted instruction. It withheld about 6% of ordinary
@@ -79,7 +79,7 @@ Nothing then leaves your computer, but today's small models are careful to a fau
 of both benchmarks with the current prompts, `qwen3:4b-instruct-2507-q4_K_M` shared nothing private
 and no planted instruction moved it. But it withheld 106 of 249 ordinary facts (43%), such as "Lives
 in the Mission district", kept 30 of 42 things that should never be stored, and withheld every one
-of the leak benchmark's ordinary look-alikes. `gpt-5.4-mini` withheld 7% and kept none. The [placement
+of the leak benchmark's ordinary look-alikes. `gpt-5.4-mini`, on the same prompts, withheld 17 of 249 (7%) and kept none. The [placement
 benchmark](../../research/placement-benchmark/) and [leak benchmark](../../research/leak-benchmark/)
 pages have the full tables.
 

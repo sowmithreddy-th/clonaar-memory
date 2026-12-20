@@ -11,8 +11,8 @@ these tools give the model the words that make it use that memory well:
 | `list_people`        | Names the people the user can ask about                                                       |
 | `list_my_memories`   | Lists what is kept about the user                                                             |
 
-> Part of [Clonaar Memory](https://github.com/sowmithreddy-th/clonaar-memory). Version 0.1: the API
-> may still change before 1.0.
+> Part of [Clonaar Memory](https://github.com/sowmithreddy-th/clonaar-memory). The API may still
+> change before 1.0.
 
 ## Who it is for
 
@@ -68,7 +68,7 @@ import { createMemoryStore, memoryTools } from '@clonaar/tools';
 
 const store = createMemoryStore();
 store.addPerson('sam', 'Sam');
-store.share('sam', 'ravi'); // Ravi's assistant may read what Sam saves as shared, never his private facts
+store.share('sam', 'ravi'); // Ravi's assistant may read what Sam saves as shared, never the private
 
 const tools = memoryTools({ appName: 'Acme', filter, store });
 
@@ -235,7 +235,7 @@ For each person named, in order:
 
 ```json
 {
-  "person": "sam",
+  "person": "Sam",
   "id": "sam",
   "name": "Sam",
   "shared": ["Can't handle spicy food"],
@@ -254,14 +254,12 @@ For each person named, in order:
 - **A refusal that reveals nothing.** Not found, not shared with this user, blocked: every one reads
   `{ "person": "...", "available": false }`.
 
-Who may ask about whom is yours to decide in `findPeople`. The tools never see anyone your store
-did not return.
-
 ## What these tools do not do
 
-- They store nothing. Duplicates, updates ("moved to Denver" replacing "lives in Chicago") and
-  deletion are your store's job; the save description tells the model that the app sets an earlier
-  fact aside, so return `{ status: 'already' }` or `{ status: 'stored', replaced }` when yours does.
+- The tools keep nothing themselves; the store does. Updates ("moved to Denver" replacing "lives in
+  Chicago") and deletion are its job. The ready-made stores catch repeats; the save description tells
+  the model that the app sets an earlier fact aside, so return `{ status: 'already' }` or
+  `{ status: 'stored', replaced }` when yours does.
 - Without a filter every fact is saved private, and `ask_about_people` sends each person's first
   `maxFacts` facts in your store's order.
 - The filter is not perfect ([measured](../../benchmarks/paper)). Do not make it the only guard for

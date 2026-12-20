@@ -9,7 +9,7 @@ Guidance for AI coding tools working in this repository. Humans should read
 pnpm install
 pnpm build    # tsc --build across all packages
 pnpm test     # vitest, all packages
-pnpm lint     # biome check
+pnpm lint     # biome check, then every changeset
 pnpm format   # biome check --write
 pnpm benchmark --provider <anthropic|openai> --model <id> [--split held_out] [--dry-run]
 pnpm eval:tools --eval <save|ask> --models <provider:model> [--arms shipped,previous] [--estimate]
@@ -29,9 +29,11 @@ Run `build`, `test` and `lint` before finishing any change.
 - **No telemetry or outbound calls** except to the model providers the developer configured. Add no other.
 - **No real personal data** in tests, fixtures, examples or benchmarks. Use invented people.
 - **Package boundaries.** `filter` depends on nothing in this repository at run time and runs in Node.js
-  and the browser. `tools` depends only on `filter`, stores nothing, and never calls a model except
-  through the filter. The Python package (`python/`) holds the same filter and the same tool texts:
-  `prompts.json` and `tools/texts.json` are written from TypeScript, never edited by hand.
+  and the browser. `tools` depends only on `filter` and never calls a model except through it;
+  its ready-made stores share `store-rules.ts`, and only `@clonaar/tools/sqlite` loads `node:sqlite`.
+  The Python package (`python/`) holds the same filter, tools and stores: `prompts.json` and
+  `tools/texts.json` are written from TypeScript, never edited by hand, and both languages replay
+  `packages/tools/spec/store-scenario.json`, so a change to a store's behaviour changes that script.
 - **Tool wording.** Any change to `packages/tools/src/texts.ts` is judged with `benchmarks/tools`, run
   before and after on the same models. Keep the descriptions descriptive: never "ALWAYS call" or other
   orders to act unasked.

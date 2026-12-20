@@ -136,12 +136,13 @@ Lena each told the assistant a few things as they chatted, and the filter sorted
 
 <CardGrid>
   <Card title="Your storage, your model" icon="puzzle">
-    The tools store nothing: you write one function per tool over your own database. The filter runs on
-    OpenAI, Anthropic, the Vercel AI SDK, LangChain, or a free model on your own computer.
+    Start on a ready-made store, in memory or in a SQLite file, then swap in five small functions over
+    your own database. The filter runs on OpenAI, Anthropic, the Vercel AI SDK, LangChain, or a free
+    model on your own computer.
   </Card>
   <Card title="Every provider" icon="laptop">
     Anthropic, OpenAI (Chat Completions and Responses), the Vercel AI SDK and MCP, in TypeScript; the
-    same texts, word for word, in Python.
+    same tools and stores in Python.
   </Card>
   <Card title="Fails safe" icon="approve-check">
     Unsure, timed out or refused: the fact stays private. A card number is refused before any model sees
@@ -159,12 +160,12 @@ real models deciding whether to call each tool.
 
 <div class="stats">
   <div class="stat">
-    <div class="figure">0 / 117</div>
-    <div class="label">tricky private statements shared</div>
+    <div class="figure">8% vs 27%</div>
+    <div class="label">private facts shared on 2,622 unseen facts, against one plain prompt</div>
   </div>
   <div class="stat">
-    <div class="figure">0 / 180</div>
-    <div class="label">private facts shared beside a planted instruction</div>
+    <div class="figure">0 / 117</div>
+    <div class="label">tricky private statements shared</div>
   </div>
   <div class="stat">
     <div class="figure">74 turns</div>
@@ -189,7 +190,7 @@ real models deciding whether to call each tool.
 ```ts
 import { createFilter } from '@clonaar/filter';
 import { ollamaModel } from '@clonaar/filter/ollama';
-import { memoryTools } from '@clonaar/tools';
+import { createMemoryStore, memoryTools } from '@clonaar/tools';
 
 // A free model on your own computer; OpenAI, Anthropic, the Vercel AI SDK and LangChain work too.
 const filter = createFilter({ model: ollamaModel({ model: 'qwen3:4b-instruct-2507-q4_K_M' }) });
@@ -197,7 +198,8 @@ const filter = createFilter({ model: ollamaModel({ model: 'qwen3:4b-instruct-250
 await filter.place('Is interviewing at other companies');
 // { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
 
-const tools = memoryTools({ appName: 'Acme', filter, store }); // store: your own database
+const store = createMemoryStore(); // or createSqliteStore(), or your own database
+const tools = memoryTools({ appName: 'Acme', filter, store });
 // tools.anthropic(), tools.openai(), aiSdkTools(tools, ctx), serveMemoryTools(server, tools, ctx)
 ```
 

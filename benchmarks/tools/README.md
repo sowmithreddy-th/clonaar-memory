@@ -60,6 +60,8 @@ To try new wording, edit `candidate` in [`src/wordings.ts`](src/wordings.ts) and
 
 ## Results
 
+None are published here yet. Ran it? [Open an issue](https://github.com/sowmithreddy-th/clonaar-memory/issues/new?template=eval-result.yml)
+with the command and the numbers, and they will be added here with the date and the models.
+
 Model ids stand in for the consumer apps, which add their own prompts on top, so a result here is
-evidence about the wording, not a promise about ChatGPT or Claude themselves. Results are added to
-this section as they are run, with the date, the models and the number of runs.
+evidence about the wording, not a promise about ChatGPT or Claude themselves.

@@ -45,7 +45,7 @@ run `uv run pytest` in `python/`.
 | ----------------- | --------------------------------------------------------------- |
 | `packages/filter` | The privacy filter, `@clonaar/filter`                           |
 | `packages/tools`  | The memory tools, `@clonaar/tools`                              |
-| `python/`         | The same filter and tool texts in Python; see its README        |
+| `python/`         | The same filter and memory tools in Python; see its README      |
 | `benchmarks/`     | Measurements of the filter, and the tool-calling evals          |
 | `dataset/`        | The Memory Sharing Benchmark published on Hugging Face          |
 | `examples/`       | Small programs that use the packages                            |

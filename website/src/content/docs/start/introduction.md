@@ -37,7 +37,7 @@ OpenAI-compatible provider, the Vercel AI SDK, LangChain, or a free model on you
 
 The **memory tools** (`@clonaar/tools`, and `clonaar_memory.tools` in Python) give a model
 `save_memories`, `recall_my_memories`, `ask_about_people`, `list_people` and `list_my_memories`, over
-storage you write. Every save goes through the filter; every answer about a person carries only the
+a ready-made store or your own database. Every save goes through the filter; every answer about a person carries only the
 facts that bear on the question, with rules for answering from them. They work with Anthropic, OpenAI,
 the Vercel AI SDK and MCP.
 

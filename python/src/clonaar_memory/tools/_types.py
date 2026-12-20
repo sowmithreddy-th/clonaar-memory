@@ -93,6 +93,6 @@ class MemoryStore(Protocol):
         """Everyone the user may ask about."""
         ...
 
-    def list_memories(self, context: Any, placement: Placement | None) -> list[OwnFact]:
+    def list_memories(self, context: Any, placement: Placement | None = None) -> list[OwnFact]:
         """Everything kept about the user, newest first, or only one placement."""
         ...

@@ -11,7 +11,8 @@ comparison systems, three further label sources (PrivacyLens, labels made withou
 volunteers), an adaptive attacker and an inference attack. Every number in the paper is in the study's
 [results folder](../../benchmarks/paper/data/results). The rule tests come from the
 [placement](../../benchmarks/placement) and [leak](../../benchmarks/leak) benchmarks and the server's
-[leak test](../../packages/server/src/leak.test.ts).
+[leak test](https://github.com/sowmithreddy-th/clonaar-memory/blob/clonaar-memory%400.1.0/packages/server/src/leak.test.ts)
+(at the `clonaar-memory@0.1.0` tag; the server is no longer developed).
 
 The figures are drawn by [`figures/make_figures.py`](figures/make_figures.py) (any Python with
 matplotlib) from those results.

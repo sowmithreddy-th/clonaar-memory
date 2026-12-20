@@ -52,7 +52,7 @@ does not prove the rate is zero; the range says how high it could still be.
 ## Results
 
 Every published run covers all the cases at least three times, with the filter's prompt version it
-ran on. Counts add up over the runs; the figure in brackets is the top of the 95% range, so a zero
+ran on. Counts add up over the runs; the figure in parentheses is the top of the 95% range, so a zero
 says how high the rate could still be. **Leaked, held-out only** counts statements the prompts
 were never tuned on.
 

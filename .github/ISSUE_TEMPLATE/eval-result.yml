@@ -1,0 +1,39 @@
+name: Eval or benchmark result
+description: You ran the tool-calling evals or a benchmark on a model; add the numbers.
+labels: [results]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Results from other models are added to the README of the eval or benchmark you ran, with the
+        date and the models. Paste what the run printed; nothing else is needed.
+  - type: dropdown
+    id: which
+    attributes:
+      label: Which one
+      options:
+        - Tool-calling evals (save)
+        - Tool-calling evals (ask)
+        - Placement benchmark
+        - Leak benchmark
+        - Memory Sharing Benchmark (dataset)
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: The command you ran
+      description: For example, node dist/run.js --eval save --models ollama:qwen3:8b --reps 2
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What it printed
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit or version

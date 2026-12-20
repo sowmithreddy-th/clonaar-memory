@@ -22,8 +22,8 @@ Of particular interest:
 - A refusal that reveals why someone cannot be asked
 - Prompt injection that changes where a fact is placed or which facts an answer carries
 
-The memory server in earlier versions is no longer developed here; reports about it are still
-welcome for the `0.1.x` Docker image and Cloudflare version.
+The memory server of version 0.1 is no longer developed; reports about its `0.1.x` releases are
+still welcome.
 
 ## Supported versions
 

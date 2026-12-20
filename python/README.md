@@ -2,10 +2,10 @@
 
 Privacy-checked memory for AI assistants, in Python: the [privacy filter](#the-privacy-filter) that
 sorts every fact about a person shared, private or never stored, and the [memory tools](#the-memory-tools)
-whose wording was tested on real models. The same filter and the same tool texts as the npm packages
+whose wording was tested on real models. The same filter and tools as the npm packages
 [`@clonaar/filter`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/filter) and
-[`@clonaar/tools`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools), word for
-word. One dependency, [httpx](https://www.python-httpx.org). Requires Python 3.11 or later.
+[`@clonaar/tools`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools): the same
+prompts, words, checks and results. One dependency, [httpx](https://www.python-httpx.org). Requires Python 3.11 or later.
 
 ```sh
 pip install clonaar-memory

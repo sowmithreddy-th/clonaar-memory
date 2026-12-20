@@ -3,8 +3,8 @@
 Places each statement about a person as `shared`, `private` or `never_store`, so other people's AI
 assistants are only told what is meant for them.
 
-> Part of [Clonaar Memory](https://github.com/sowmithreddy-th/clonaar-memory). Version 0.1: the API
-> may still change before 1.0.
+> Part of [Clonaar Memory](https://github.com/sowmithreddy-th/clonaar-memory). The API may still
+> change before 1.0.
 
 ## Try it in a minute
 
@@ -57,7 +57,7 @@ const filter = createFilter({
 No API key? Use a model on your own computer; see [Ollama](#ollama-no-api-key). To try it without
 writing code, use the [playground](https://sowmithreddy-th.github.io/clonaar-memory/start/playground/).
 The same filter is also in Python: `pip install clonaar-memory`, then `from clonaar_memory.filter
-import Filter` ([Python guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/python#the-privacy-filter-in-your-own-app)).
+import Filter` ([Python guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/python#the-privacy-filter)).
 
 ## Placements
 
@@ -215,13 +215,13 @@ again next time.
 
 ## Two more things the filter does
 
-The Clonaar Memory server uses these too, and they work on their own:
+The memory tools use `selectRelevant`; both work on their own:
 
 - **`relateMany(statements, earlier)`** says how each new statement relates to ones the person
   already has: `same` as one, `updates` one ("Moved to Delhi" after "Lives in Pune"), or
   `separate`. Any failure or doubt is `separate`.
 - **`selectRelevant(question, facts, max)`** picks which of a person's shared facts bear on a
-  question about them, most useful first, at most `max`. It returns `undefined` when the model
+  question about them, in the order given, at most `max`. It returns `undefined` when the model
   failed, which means "could not check": send nothing.
 
 ## Accuracy

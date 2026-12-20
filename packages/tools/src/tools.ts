@@ -68,10 +68,7 @@ export interface MemoryStore<Context> {
   /** Everyone the user may ask about. */
   listPeople?(context: Context): Promise<readonly Person[]>;
   /** Everything kept about the user, newest first. */
-  listMemories?(
-    context: Context,
-    placement: OwnFact['placement'] | undefined,
-  ): Promise<readonly OwnFact[]>;
+  listMemories?(context: Context, placement?: OwnFact['placement']): Promise<readonly OwnFact[]>;
 }
 
 export interface MemoryToolsOptions<Context> {

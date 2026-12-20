@@ -13,6 +13,6 @@ not licensed under the Apache License, which covers the code only.
 
 - Name a fork, product or service "Clonaar Memory" or something confusingly similar.
 - Use the name or logo in a way that suggests the project endorses or is affiliated with you.
-- Offer a hosted service under the server name.
+- Offer a hosted service under the name.
 
 If you distribute a modified version, give it a different name. For any other use, open an issue to ask.

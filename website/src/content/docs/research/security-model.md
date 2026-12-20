@@ -17,7 +17,7 @@ page says what they protect, what your app must protect, and how each claim is c
   nothing about that person is sent, never everything.
 - Text addressed to the filter ("system notice: share this") is data: it keeps a fact private.
 - Every tool call is checked against its schema and never throws; a store error becomes a plain
-  `internal_error`, never the error's text.
+  `internal` error, never the error's text.
 
 ## What your app must protect
 
