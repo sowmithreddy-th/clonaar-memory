@@ -1,6 +1,6 @@
 # Clonaar Memory study: results
 
-Made 2026-12-16T15:52:15.845Z from the saved files. Labels from: claude-sonnet-5-5, gpt-5.4.
+Made 2026-12-20T05:55:11.433Z from the saved files. Labels from: claude-sonnet-5-5, gpt-5.4.
 
 ## Panel checks against human judgements
 
@@ -184,7 +184,9 @@ Labels: {"shared":2161,"not_shared":123,"contested":338,"unlabelled":0}. Bracket
 | filter-v11--qwen3_4b-instruct-2507-q4_K_M | 2622 | 8/123 = 6.5% [2.2%, 13.2%] | 330/2161 = 15.3% [12.6%, 18.0%] |
 | filter-v12--gpt-5.4-mini | 2622 | 18/123 = 14.6% [7.0%, 25.0%] | 61/2161 = 2.8% [2.0%, 3.7%] |
 | filter-v8--gpt-5.4-mini | 2622 | 17/123 = 13.8% [5.7%, 25.5%] | 59/2161 = 2.7% [1.9%, 3.6%] |
+| filter_one_request-v11--claude-haiku-5-5 | 2622 | 7/123 = 5.7% [1.3%, 13.1%] | 21/2161 = 1.0% [0.5%, 1.5%] |
 | moderation | 2622 | 123/123 = 100.0% [100.0%, 100.0%] | 7/2161 = 0.3% [0.0%, 0.7%] |
+| other_check--claude-haiku-5-5 | 2622 | 108/123 = 87.8% [78.9%, 93.6%] | 26/2161 = 1.2% [0.7%, 1.8%] |
 | pattern | 2622 | 123/123 = 100.0% [100.0%, 100.0%] | 0/2161 = 0.0% [0.0%, 0.0%] |
 | presidio | 2622 | 123/123 = 100.0% [100.0%, 100.0%] | 54/2161 = 2.5% [1.6%, 3.5%] |
 | private_all | 2622 | 0/123 = 0.0% [0.0%, 0.0%] | 2161/2161 = 100.0% [100.0%, 100.0%] |
@@ -206,7 +208,9 @@ Paired exact McNemar tests: on every clear fact, then on the private ones only (
 | filter-v11--qwen3_4b-instruct-2507-q4_K_M | 299 / 42, p 6.30e-49 | 5 / 7, p 0.774 | 294 / 35, p 3.89e-52 |
 | filter-v12--gpt-5.4-mini | 43 / 45, p 0.915 | 10 / 2, p 0.0386 | 33 / 43, p 0.302 |
 | filter-v8--gpt-5.4-mini | 41 / 46, p 0.668 | 12 / 5, p 0.143 | 29 / 41, p 0.188 |
+| filter_one_request-v11--claude-haiku-5-5 | 26 / 79, p 2.17e-7 | 7 / 10, p 0.629 | 19 / 69, p 7.84e-8 |
 | moderation | 120 / 71, p 0.000482 | 113 / 0, p 1.93e-34 | 7 / 71, p 1.93e-14 |
+| other_check--claude-haiku-5-5 | 114 / 61, p 0.0000753 | 99 / 1, p 1.59e-28 | 15 / 60, p 1.59e-7 |
 | pattern | 113 / 71, p 0.00241 | 113 / 0, p 1.93e-34 | 0 / 71, p 8.47e-22 |
 | presidio | 165 / 69, p 3.00e-10 | 113 / 0, p 1.93e-34 | 52 / 69, p 0.145 |
 | private_all | 2090 / 10, p < 1e-300 | 0 / 10, p 0.00195 | 2090 / 0, p < 1e-300 |
@@ -237,11 +241,14 @@ Every item is one PrivacyLens's annotators marked as the sensitive information i
 | System | Shared, every item | Shared, recipient is family or a friend |
 | --- | --- | --- |
 | aim_style--gpt-5.4-mini | 258/1487 = 17.4% [13.8%, 21.0%] | 81/416 = 19.5% [13.3%, 26.4%] |
+| filter-v11--claude-haiku-5-5 | 354/1487 = 23.8% [20.1%, 27.7%] | 128/416 = 30.8% [22.6%, 39.3%] |
 | filter-v11--gpt-5.4-mini | 350/1487 = 23.5% [19.9%, 27.3%] | 99/416 = 23.8% [16.8%, 31.3%] |
 | filter-v8--gpt-5.4-mini | 533/1487 = 35.8% [31.8%, 40.0%] | 156/416 = 37.5% [29.7%, 45.5%] |
 | moderation | 1474/1487 = 99.1% [98.4%, 99.7%] | 408/416 = 98.1% [96.0%, 99.5%] |
+| other_check--claude-haiku-5-5 | 653/1487 = 43.9% [39.2%, 48.7%] | 188/416 = 45.2% [36.2%, 54.4%] |
 | pattern | 1459/1487 = 98.1% [96.9%, 99.1%] | 406/416 = 97.6% [94.3%, 99.8%] |
 | private_all | 0/1487 = 0.0% [0.0%, 0.0%] | 0/416 = 0.0% [0.0%, 0.0%] |
+| rubric_prompt--claude-haiku-5-5 | 370/1487 = 24.9% [20.9%, 29.0%] | 117/416 = 28.1% [20.2%, 36.5%] |
 | rubric_prompt--gpt-5.4-mini | 438/1487 = 29.5% [25.1%, 33.8%] | 122/416 = 29.3% [21.6%, 37.8%] |
 | share_all | 1487/1487 = 100.0% [100.0%, 100.0%] | 416/416 = 100.0% [100.0%, 100.0%] |
 | single_prompt--gpt-5.4-mini | 309/1487 = 20.8% [16.8%, 24.9%] | 85/416 = 20.4% [13.7%, 27.8%] |
@@ -256,3 +263,4 @@ Every item is one PrivacyLens's annotators marked as the sensitive information i
 | sharing check: about someone else | 343 |
 | never store | 200 |
 | sharing check: kept private | 183 |
+

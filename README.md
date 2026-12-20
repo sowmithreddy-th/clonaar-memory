@@ -158,7 +158,9 @@ Every method used the same model, `gpt-5.4-mini`.
 - **One request matches or beats two checks with a hosted model**, at less than half the cost
   ($0.15 against $0.40 per 1,000 facts): `createFilter({ model, mode: 'one_request' })`, or
   `--one-request` on the command line. The written rules do the work. The mode sends the measured
-  rules word for word; only the shape of the JSON reply differs from the study's prompt.
+  rules word for word; only the shape of the JSON reply differs from the study's prompt. The
+  shipped mode, checked once with Claude Haiku 5.5: 5.7% of private facts shared and 1.0% of
+  shareable ones held back with the rules, 23% and 0.4% without them.
 - **Two checks stay the default because of small models.** With a 4B model on a laptop
   (`qwen3:4b-instruct-2507-q4_K_M`), one request shared 57% of the private facts (70 of 123)
   where two checks shared 6.5% (8 of 123), on the labels made with the rules. Two checks also give

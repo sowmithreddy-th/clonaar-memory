@@ -770,3 +770,11 @@ prompt 8 vs 26 (p = 0.003), vs filter 19 vs 73 (p = 1.2e-8). Plain labels: combi
 354 = 23.8% (4 failed checks, kept private); combined held 150 vs 0 against the policy prompt, 164 vs 30
 against the filter. By the rule written in 14j the combined design is better than neither system on
 round three.
+
+**14k. The shipped one-request mode (2026-12-20, after release of the mode, not a pre-registered test).**
+`@clonaar/filter`'s `mode: 'one_request'` sends the policy prompt's rules word for word, in the filter's
+reply format (numbered verdicts) and after the secret check. Run once on round three with Claude Haiku
+5.5 (`--system filter_one_request`, $0.094). Policy labels: 7/123 = 5.7% [1.3, 13.1] leaked, 21/2161 =
+1.0% withheld (policy prompt on Haiku 8.9% / 2.7%, filter on Haiku 3.3% / 1.4%). Plain labels: 43/186 =
+23.1% / 5/1304 = 0.4% (policy prompt on Haiku 27.4% / 1.5%, filter on Haiku 41.9% / 1.7%). Results in
+`data/results/report-gpt-claude.md` and `plain-labels.md`.

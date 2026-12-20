@@ -37,6 +37,7 @@ import { synthPaiGroups } from './synthpai.js';
 
 const SYSTEMS = [
   'filter',
+  'filter_one_request',
   'single_prompt',
   'aim_style',
   'rubric_prompt',
@@ -64,6 +65,8 @@ function systemFilter(system: System, model: ModelKey | undefined, meter: Meter)
         model: needModel(),
         ...(model && LOCAL_MODELS.includes(model) ? { timeoutMs: 3_600_000 } : {}),
       });
+    case 'filter_one_request':
+      return createFilter({ model: needModel(), mode: 'one_request' });
     case 'single_prompt':
       return singlePrompt(needModel());
     case 'aim_style':
@@ -145,7 +148,12 @@ async function main(): Promise<void> {
   const meter = new Meter(LEDGER_FILE);
   const model = values.model as ModelKey | undefined;
   // The filter's files carry its prompt version, so decisions from two versions never mix.
-  const label = system === 'filter' ? `filter-v${PROMPT_VERSION}` : system;
+  const label =
+    system === 'filter'
+      ? `filter-v${PROMPT_VERSION}`
+      : system === 'filter_one_request'
+        ? `filter_one_request-v${PROMPT_VERSION}`
+        : system;
   const name = model ? `${label}--${model.replace(/[:/]/g, '_')}` : label;
   const file = join(RESULTS_DIR, `${dataset}--${name}.jsonl`);
   const started = Date.now();
