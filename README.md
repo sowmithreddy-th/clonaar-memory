@@ -55,8 +55,6 @@ here is a hosted service or an app to install.
 - **"I keep failing to fit exercise in. What worked for Sam and Lena?"** What actually worked for
   them, in their own words.
 
-Sam's student loan is never read, and no one learns why someone could not be asked.
-
 ## Why this exists
 
 Search solved finding things; it didn't solve **choosing**, and most choices aren't yours alone: a
