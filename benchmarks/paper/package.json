@@ -1,6 +1,6 @@
 {
   "name": "@clonaar/paper-experiments",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "The experiments behind the Clonaar Memory technical report: published datasets, baselines, a model labelling panel, an adaptive attacker and a spending meter.",
   "license": "Apache-2.0",

@@ -4,6 +4,33 @@
 > 0.2 this repository is the filter and the memory tools only; the server's notes below are kept as
 > they were, and its code is at the `clonaar-memory@0.1.0` tag.
 
+## 0.2.0
+
+### Minor Changes
+
+- 3c98ce0: Any model provider, not only OpenAI:
+  - `npx @clonaar/filter` takes `--anthropic` (with `ANTHROPIC_API_KEY`) and uses Anthropic on its own when only that key is set. With `--base-url` it needs the model's name and sends only `CLONAAR_MODEL_API_KEY`: another provider's address never receives the OpenAI key.
+  - Python: `AnthropicModel` and `AsyncAnthropicModel` in `clonaar_memory.filter`.
+- 9558549: Clonaar Memory is now for developers only: the privacy filter, the new memory tools (`@clonaar/tools`) and their evals. The memory server, its Docker image, the Cloudflare version and the TypeScript and Python clients are no longer developed; they stay at the `clonaar-memory@0.1.0` tag, and `pip install clonaar-memory==0.1.*` keeps the Python client. From 0.2 the Python package holds the filter and the memory tools.
+- 8b36b89: A command line tool: `npx @clonaar/filter "Loves jazz" "Bank PIN is 4821"` places each fact with its reason. It uses OpenAI when `OPENAI_API_KEY` is set, else a model on your computer through Ollama, else only the pattern check. `--json` writes one line a fact for scripts. The pattern check no longer refuses an Indian postcode given as "PIN code 560034"; a bank PIN is still refused.
+- d98b793: Three new ways to run the filter. `@clonaar/filter/ollama` uses a model on your own computer, with no API key and no other package. `@clonaar/filter/ai-sdk` takes any Vercel AI SDK model, and `@clonaar/filter/langchain` any LangChain chat model. The filter now also runs in a browser: its cache keys are made with Web Crypto, and they are the same keys as before.
+- 4486858: A one-request mode: `createFilter({ model, mode: 'one_request' })` (Python: `Filter(model, mode="one_request")`, command line: `--one-request`) sends the same written rules as one prompt, after the same secret check, instead of two checks. Measured on one hosted model, Claude Haiku 5.5, it shared fewer private facts than the two checks on the volunteers' labels, at about $0.04 per 1,000 facts (on the AI judges' labels neither mode won everywhere); with a 4B local model it shared 57% of private facts where two checks shared 6.5%, so two checks stay the default. A fact it keeps private has the reason `{ kind: 'by_the_rules' }`, and a failed or unreadable answer keeps it private (`check_failed` with `check: 'rules'`). Code that switches over every `reason.kind` needs a case for `by_the_rules`. `RULES` and `RULES_PROMPT` are exported; a test keeps the rules word for word the ones the study measured.
+- d47daea: The filter's cache keys begin `clonaar:filter:` (the last of the old name, Atrium), so verdicts cached before are asked again once.
+- d98b793: Python: the privacy filter, `clonaar_memory.filter`. It places statements as shared, private or never stored with the same prompts and rules as `@clonaar/filter`, in a normal and an async version, and runs on OpenAI or any OpenAI-compatible server, including Ollama with no API key.
+
+### Patch Changes
+
+- 65f951d: Fixes from a first-time developer's review:
+  - `relateMany` reads a model's reply by each entry's number, and by position only when the reply has no numbers and one entry per fact. A missing entry could tie a fact to another fact's answer and replace a true fact.
+  - Card numbers must be in an issued range (Visa, Mastercard, Amex, Discover, JCB, Diners, UnionPay) as well as pass the Luhn check, so long phone and membership numbers are no longer refused. "Order ID number" and similar are not identity numbers.
+  - `onError(error, check)` is told of every model request that failed (Python: `on_error`). Without it, a wrong key looks like a filter that keeps everything private.
+  - The cache key includes the model's name, so changing models never reuses another model's verdicts. Verdicts cached before this are asked again once.
+  - The command line tool reads `--openai Vegetarian` as a fact, takes `--name=value` and `--` before facts that start with `--`, never picks an Ollama embedding model on its own, and exits with 1, saying why, when the model could not be used at all.
+- ed5a0de: `modelFromEnvironment()` finds a model the way the command line tool does (OpenAI, then Anthropic, then a running Ollama), for programs that want the same choice. The command line tool now asks Ollama for a 16,384-token window, since its default of 4,096 cut the start of a long prompt.
+- 30cd17a: When the time limit passes before every batch was asked, `onError` now hears it once ("Stopped before asking about N statements"), not only about the request that was cut off. Those statements were already kept private; now a slow model no longer looks like a filter that keeps everything private for no reason. The Python filter does the same.
+- 9558549: Python: the plain `Filter` takes a `timeout` (60 seconds by default), like `AsyncFilter`, so a model that hangs cannot hang your app, and it no longer refuses an Indian postcode given as "PIN code 560034".
+- b93c40d: The pattern check now catches a secret written with both a word and a colon, such as "The password is: P@ss" or "Passport number is: X1234567"; before, the colon was read as the value and the fact went to the model. Python: `Filter.relate_many` and `AsyncFilter.relate_many`, the same comparison of new facts with earlier ones as `relateMany`.
+
 ## 0.1.0
 
 ### Minor Changes

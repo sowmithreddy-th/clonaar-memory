@@ -1,6 +1,6 @@
 {
   "name": "@clonaar/tools",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "description": "Memory tools for AI assistants, with wording written against tool-calling evals on real models: save what the user shares, recall it, and ask what the people they know chose to share.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools#readme",
