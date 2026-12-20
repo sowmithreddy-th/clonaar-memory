@@ -15,6 +15,10 @@ import { SENSITIVE_CATEGORIES } from '@clonaar/filter';
  *   Simulations of 1,000 People": economic games r 0.66 against 85% on surveys);
  * - they drift towards stereotypes and the sensible answer rather than the person's own
  *   (Peng et al. 2025, "Digital Twins as Funhouse Mirrors").
+ *
+ * Sent beside each person, with their name, even when several people come back together: written
+ * once for everyone ("the person"), the answers guessed he or she from a name far more often
+ * (benchmarks/tools, answers check, 2026-12-20).
  */
 export function answeringRules(name: string): string {
   const sensitive = SENSITIVE_CATEGORIES.map((category) => category.key.replaceAll('_', ' ')).join(

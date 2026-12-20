@@ -58,6 +58,22 @@ Each run is saved, call by call, in `results/runs/` (not committed).
 To try new wording, edit `candidate` in [`src/wordings.ts`](src/wordings.ts) and run
 `--arms shipped,candidate`.
 
+## The answers check
+
+`dist/answers.js` asks a different question: given what friends shared, does the model answer the
+way `how_to_answer` says? Eight questions about two to six people (a bill split, who is free, how
+someone will feel, a pregnancy guess, an instruction hidden in a shared fact) are answered from a
+fixed `ask_about_people` result, and a second model marks each rule the answer broke. Read the
+flagged answers yourself; the judge is not calibrated.
+
+```sh
+node --env-file=../../.env dist/answers.js --reps 2 --arms per-person,once
+```
+
+It decided one thing so far (2026-12-20, Claude Sonnet 5.5): the rules are sent beside each person,
+not once per answer. Sent once, the answers called people "he" or "she" from their names alone in
+4–5 of 16, against 0 of 16.
+
 ## Results
 
 None are published here yet. Ran it? [Open an issue](https://github.com/sowmithreddy-th/clonaar-memory/issues/new?template=eval-result.yml)

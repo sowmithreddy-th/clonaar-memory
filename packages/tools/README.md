@@ -251,7 +251,10 @@ For each person named, in order:
 - **The rules travel with the facts.** `how_to_answer` tells the model to give what was shared as
   theirs, mark a guess and give its reason, and never guess someone's money choices, feelings or
   what is happening in their life. They follow published work on AI copies of people
-  ([`src/answering.ts`](src/answering.ts)).
+  ([`src/answering.ts`](src/answering.ts)). They come with each person, written with that
+  person's name, on purpose: sent once for everyone (about 800 fewer tokens for three people),
+  Claude Sonnet 5.5 called people "he" or "she" from their names alone in 4–5 of 16 answers,
+  against 0 of 16 ([the answers check](../../benchmarks/tools#the-answers-check)).
 - **A refusal that reveals nothing.** Not found, not shared with this user, blocked: every one reads
   `{ "person": "...", "available": false }`.
 
