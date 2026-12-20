@@ -2,17 +2,21 @@
 
 Privacy-checked memory for AI assistants, in Python: the [privacy filter](#the-privacy-filter) that
 sorts every fact about a person shared, private or never stored, and the [memory tools](#the-memory-tools)
-whose wording was tested on real models. The same filter and tools as the npm packages
+whose wording was written against tool-calling evals on real models. The same filter and tools as the npm packages
 [`@clonaar/filter`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/filter) and
 [`@clonaar/tools`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools): the same
 prompts, words, checks and results. One dependency, [httpx](https://www.python-httpx.org). Requires Python 3.11 or later.
+
+> **Not yet published.** Version 0.2, with the filter and the tools, reaches PyPI soon; until then,
+> install it from a clone: `pip install ./python`. Version 0.1 on PyPI was a client for the Clonaar
+> Memory server, which is no longer developed (see the
+> [`clonaar-memory@0.1.0`](https://github.com/sowmithreddy-th/clonaar-memory/tree/clonaar-memory%400.1.0) tag).
 
 ```sh
 pip install clonaar-memory
 ```
 
-> Version 0.2: the API may still change before 1.0. Version 0.1 also held a client for the Clonaar
-> Memory server, which is no longer developed; pin `clonaar-memory==0.1.*` if you use it.
+The API may still change before 1.0.
 
 ## The privacy filter
 
@@ -83,7 +87,7 @@ response = anthropic.Anthropic().messages.create(
 )
 for block in response.content:
     if block.type == "tool_use":
-        result = tools.call(block.name, block.input, "ravi")  # who is asking: from your own sign-in
+        result = tools.call(block.name, block.input, "ravi")  # context: who is asking, from your sign-in
         # send result.value back as the tool_result (is_error=result.is_error)
 ```
 

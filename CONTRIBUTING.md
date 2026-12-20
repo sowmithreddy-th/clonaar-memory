@@ -39,6 +39,10 @@ pnpm install
 The Python package in `python/` (the filter and the memory tools) uses [uv](https://docs.astral.sh/uv/):
 run `uv run pytest` in `python/`.
 
+For an AI coding assistant, the docs are plain text in
+[llms.txt](https://sowmithreddy-th.github.io/clonaar-memory/llms.txt) (every page listed) and
+[llms-full.txt](https://sowmithreddy-th.github.io/clonaar-memory/llms-full.txt) (all of them).
+
 ## Repository layout
 
 | Path              | Contents                                                        |

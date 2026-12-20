@@ -1,7 +1,7 @@
 {
   "name": "clonaar-memory-monorepo",
   "private": true,
-  "description": "Privacy-checked memory for AI assistants: a per-fact privacy filter and memory tools tested on real models.",
+  "description": "Privacy-checked memory for AI assistants: a per-fact privacy filter and memory tools with wording written against tool-calling evals on real models.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

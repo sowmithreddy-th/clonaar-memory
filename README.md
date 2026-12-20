@@ -22,24 +22,21 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
 </p>
 
-The internet solved access: every product, place and answer is one search away. What it hasn't
-solved is **choosing**, and most choices aren't yours alone. A meal everyone at the table will love.
-A gift that feels made for them. A trip that fits everyone. A big decision, weighed the way the
-people you trust would weigh it. Your AI can list a hundred options, but it doesn't know the people
-you're choosing with, so the hard part is still yours.
+**Clonaar Memory is a privacy filter and a set of memory tools for AI assistants**, for TypeScript and
+Python. Before a fact about someone is saved, the filter places it `shared`, `private` or
+`never_store`, with a reason, so another person's assistant hears what was meant for them and
+nothing else:
 
-When those people use the same assistant, each of them tells it what they like, what they avoid and
-how they decide. But memory is all or nothing: letting it answer one person from another's memory
-would hand over their health, money and worries too.
+| Fact                                 | Placed        | Why                                                |
+| ------------------------------------ | ------------- | -------------------------------------------------- |
+| "Loves thriller movies"              | `shared`      | an everyday taste                                  |
+| "Is interviewing at other companies" | `private`     | job search                                         |
+| "Bank PIN is 4821"                   | `never_store` | caught by a pattern check before any model sees it |
 
-**Clonaar Memory is for developers building that assistant.** It gives it the two missing pieces, as
-libraries for TypeScript and Python:
-
-- **A privacy filter** that sorts every fact as it is saved. "Loves gardening" and "is into
-  thriller movies" can be shared, "is job hunting" stays private, and a card number is never stored.
-- **Memory tools tested on real models**, so the assistant saves, recalls and asks about people at
-  the right moments, and answers from what they shared: their own words as theirs, a guess marked as
-  a guess, with its reason.
+- **Use the filter alone** if you keep memory about people (Mem0, Zep, LangGraph or your own
+  database) and need a gate on what other people may read.
+- **Use the memory tools too** if you are building an assistant for a family, a team or friends,
+  where one person's assistant may ask what another chose to share.
 
 You bring the app, the storage and the model, which can be a free one on your own computer. Nothing
 here is a hosted service or an app to install.
@@ -62,24 +59,30 @@ here is a hosted service or an app to install.
 
 Sam's student loan is never read, and no one learns why someone could not be asked.
 
-**Who it is for:** saving and recalling work in any assistant. Asking about people needs people who
-know each other in your app (a family, a team, a group chat, friends); `createMemoryStore()` gives
-you that in one call to try it, before you connect your own database.
+## Why this exists
+
+Search solved finding things; it didn't solve **choosing**, and most choices aren't yours alone: a
+meal everyone at the table will love, a gift that feels made for them, a trip that fits everyone.
+Your AI can list a hundred options, but it doesn't know the people you're choosing with. When those
+people use the same assistant, it could, but memory is all or nothing: answering one person from
+another's memory would hand over their health, money and worries too. This repository is the
+missing gate, one fact at a time.
 
 ## What is in this repository
 
-| Package                                | What it does                                                                                                                                                                             |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@clonaar/filter`](packages/filter)   | Places each fact as `shared`, `private` or `never_store`, with a reason, and fails safe                                                                                                  |
-| [`@clonaar/tools`](packages/tools)     | `save_memories`, `recall_my_memories`, `ask_about_people`, `list_people`, `list_my_memories`: tested wording, your storage ([what your store does](packages/tools#what-your-store-does)) |
-| [`clonaar-memory`](python) (Python)    | Both of the above for Python apps: the same words, checks, results and stores                                                                                                            |
-| [`benchmarks/tools`](benchmarks/tools) | The evals the tool wording was written against: run them on your model and your changes                                                                                                  |
-| [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command                                                                                                |
+> **Published today:** `@clonaar/filter` 0.1 on npm (the filter, with OpenAI and Anthropic).
+> **Not yet published:** `@clonaar/tools`, the Python filter and tools, the terminal command and the
+> Ollama, AI SDK and LangChain adapters. They are here on GitHub and reach npm and PyPI with 0.2;
+> until then, run them from a clone ([`examples/memory-tools`](examples/memory-tools) is a complete
+> assistant).
 
-> **Coming in version 0.2:** `@clonaar/tools`, the Python filter and tools, the terminal command and
-> the Ollama, AI SDK and LangChain adapters are here on GitHub and reach npm and PyPI with 0.2, soon.
-> Until then, run them from a clone: [`examples/memory-tools`](examples/memory-tools) is a complete
-> assistant. Version 0.1 on npm has the filter, with OpenAI and Anthropic.
+| Package                                | What it does                                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`@clonaar/filter`](packages/filter)   | Places each fact `shared`, `private` or `never_store`, with a reason. Fails safe.         |
+| [`@clonaar/tools`](packages/tools)     | Five memory tools for any model (Anthropic, OpenAI, AI SDK, MCP). You supply the storage. |
+| [`clonaar-memory`](python) (Python)    | Both of the above for Python: the same words, checks, results and stores                  |
+| [`benchmarks/tools`](benchmarks/tools) | The tool-calling evals the wording was written against: run them on your model            |
+| [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command |
 
 ## The filter
 
@@ -107,11 +110,13 @@ await filter.place('Is interviewing at other companies');
 // { placement: 'private', reasons: [{ kind: 'kept_private', note: 'job search' }] }
 ```
 
-If the model is unsure or fails, the fact stays private. On `gpt-5.4-mini` it costs about $0.40 per
-1,000 facts and about a second per batch of up to eight.
+Every call returns `{ placement, reasons }`. If the model is unsure or fails, the fact stays private.
+Each batch of up to eight facts takes two model calls, run at the same time; secrets caught by the
+pattern check take none. Measured on `gpt-5.4-mini` ([study](benchmarks/paper)): about $0.40 per
+1,000 facts and about a second per batch.
 
 - **Try it without code** on the [playground](https://sowmithreddy-th.github.io/clonaar-memory/start/playground/),
-  or from a terminal: `npx @clonaar/filter "Is interviewing at other companies"`.
+  or, from version 0.2, from a terminal: `npx @clonaar/filter "Is interviewing at other companies"`.
 - **Any model:** OpenAI, Anthropic, the [Vercel AI SDK](packages/filter#vercel-ai-sdk) (Google,
   Mistral and more), [LangChain](packages/filter#langchain), any OpenAI-compatible API through
   `baseURL`, or a free model on your own computer through Ollama ([example](examples/filter-only)).
@@ -120,54 +125,77 @@ If the model is unsure or fails, the fact stays private. On `gpt-5.4-mini` it co
 ### How well it works
 
 On 2,622 facts it was never tuned on, taken from 300 LongMemEval conversations with Mem0's extraction
-prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against a written rubric
-([study](benchmarks/paper)):
+prompt and labelled by GPT-5.4 and Claude Sonnet 5.5 against the same written rubric the filter's
+rules come from ([study](benchmarks/paper)):
 
-| Method (same model, unseen facts)    | Private facts shared | Harmless facts held back |
-| ------------------------------------ | -------------------- | ------------------------ |
-| **`@clonaar/filter`**                | **8%** (10 of 123)   | **3%** (71 of 2,161)     |
-| The same written rules in one prompt | 8%                   | 3%                       |
-| One "is this private?" prompt        | 27%                  | 30%                      |
-| No check (share everything)          | 100%                 | 0%                       |
+| Method (same model, unseen facts)    | Private facts shared (leaks) | Shareable facts held back |
+| ------------------------------------ | ---------------------------- | ------------------------- |
+| **`@clonaar/filter`**                | **8%** (10 of 123)           | **3%** (71 of 2,161)      |
+| The same written rules in one prompt | 8%                           | 3%                        |
+| One "is this private?" prompt        | 27%                          | 30%                       |
+| No check (share everything)          | 100%                         | 0%                        |
 
-- **Most of the gain is the written rules.** What the filter adds is safe failure: secrets caught by
-  a pattern check before any model sees them, unsure or failed checks kept private, and a reason for
-  every decision.
-- **It is not perfect.** On labels the judges made without its rubric, it shared 46% of the private
+- **Read it with this caveat.** Because the labels follow the filter's own rubric, we also had the
+  judges label the facts with no rubric at all. On those labels the filter shared 46% of the private
   facts (85 of 186, mostly spending facts), where one plain prompt shared 12%
-  ([details](benchmarks/paper/data/results/plain-labels.md)). Do not make it the only guard for data
-  that must never leak.
+  ([details](benchmarks/paper/data/results/plain-labels.md)).
+- **The written rules do the work.** They beat a naive prompt; the filter's two checks are not what
+  makes the difference on these numbers. What the filter adds is safe failure: secrets caught before
+  any model sees them, unsure or failed checks kept private, and a reason for every decision.
 - **Test your own memory system on the same facts:** `node dataset/run.mjs --url <your system>`
   prints both numbers beside the [leaderboard](dataset#leaderboard).
+
+### Limits
+
+- Tested on English facts only.
+- It guards against accidental disclosure, not deliberate disguise: an attacker who read its prompts
+  got 11 of 20 private facts past it within five rewordings ([study](benchmarks/paper)).
+- It decides what a fact may tell others; who may ask whom is your app's access control. Do not make
+  it the only guard for data that must never leak.
 
 ## The memory tools
 
 `@clonaar/tools` gives the model five memory tools (`save_memories`, `recall_my_memories`,
-`ask_about_people`, `list_people`, `list_my_memories`) with wording tested on real models, and runs
+`ask_about_people`, `list_people`, `list_my_memories`), with wording written against tool-calling
+evals on real models, and runs
 every call: it checks the input, puts each fact through the filter before your storage sees it, and
 answers questions about people with only what bears on them.
 
 ```sh
-npm install @clonaar/tools @clonaar/filter
+npm install @clonaar/tools @clonaar/filter @anthropic-ai/sdk   # @clonaar/tools: from version 0.2
 ```
 
 ```ts
+import Anthropic from '@anthropic-ai/sdk';
+import { createFilter } from '@clonaar/filter';
+import { anthropicModel } from '@clonaar/filter/anthropic';
 import { createMemoryStore, memoryTools } from '@clonaar/tools';
+
+const anthropic = new Anthropic();
+const filter = createFilter({
+  model: anthropicModel({ client: anthropic, model: 'claude-haiku-5-5' }),
+});
 
 const store = createMemoryStore(); // in memory, to try it; createSqliteStore() keeps a file
 store.addPerson('sam', 'Sam');
 store.share('sam', 'ravi'); // Ravi's assistant may read what Sam saves as shared
+await store.save({ userId: 'sam' }, [{ text: "Can't handle spicy food", placement: 'shared' }]);
 
 const tools = memoryTools({ appName: 'Acme', filter, store });
 
-await anthropic.messages.create({
+const response = await anthropic.messages.create({
   model: 'claude-sonnet-5-5',
-  max_tokens: 1024,
+  max_tokens: 2000,
   system: tools.instructions,
-  tools: tools.anthropic(), // or tools.openai(), aiSdkTools(), serveMemoryTools() for MCP
-  messages,
+  tools: tools.anthropic(),
+  messages: [{ role: 'user', content: 'Dinner with Sam: Thai or Italian?' }],
 });
-// for each tool call: await tools.call(name, input, { userId: 'ravi' })
+for (const block of response.content) {
+  if (block.type === 'tool_use') {
+    const result = await tools.call(block.name, block.input, { userId: 'ravi' });
+    // send JSON.stringify(result.value) back as a tool_result block, with is_error: result.isError
+  }
+}
 ```
 
 For your app, replace the store with [five small functions](packages/tools#what-your-store-does)
@@ -221,20 +249,20 @@ in one file, and [`examples/filter-only`](examples/filter-only), the filter alon
 
 ## Research
 
-**Paper:** [Clonaar Memory: Sharing Assistant Memory Between People, and What Per-Fact Privacy Placement Can and Cannot Do](docs/clonaar-memory-paper.pdf)
-(11 pages; [source](docs/report); [doi:10.20944/preprints202612.2043.v1](https://doi.org/10.20944/preprints202612.2043.v1)).
-The [study](benchmarks/paper) measures the filter on published conversations (LoCoMo, LongMemEval,
-PrivacyLens) against eight other ways of deciding; the [placement benchmark](benchmarks/placement)
-tests its rules on invented people (in three runs of 127 statements, none of the 210 judgements of a
-private or never-store statement shared it); and the [leak benchmark](benchmarks/leak) tries tricky
-wording and planted instructions. The paper also describes the shared memory server it was measured
-in. That server is no longer developed; its code, as the paper ran it, is at the
-[`clonaar-memory@0.1.0`](https://github.com/sowmithreddy-th/clonaar-memory/tree/clonaar-memory%400.1.0) tag.
+- **Paper:** [Clonaar Memory: Sharing Assistant Memory Between People, and What Per-Fact Privacy Placement Can and Cannot Do](docs/clonaar-memory-paper.pdf)
+  (11 pages; [source](docs/report); [doi:10.20944/preprints202612.2043.v1](https://doi.org/10.20944/preprints202612.2043.v1)).
+  The [study](benchmarks/paper) compares the filter with eight other ways of deciding on LoCoMo,
+  LongMemEval and PrivacyLens, with every label and result in the repository.
+- **Dataset:** the Memory Sharing Benchmark, [on Hugging Face](https://huggingface.co/datasets/Sowmith-tsr/memory-sharing-benchmark)
+  and [here](dataset): 2,622 facts labelled by two AI judges under three privacy attitudes, a
+  300-fact subset answered by three people, and 10 systems on a leaderboard.
+- **Benchmarks:** [placement](benchmarks/placement) (a regression test of the rules on invented
+  people), [leak](benchmarks/leak) (tricky wording and planted instructions) and
+  [tools](benchmarks/tools) (when a model calls each tool).
 
-**Dataset:** the Memory Sharing Benchmark, [on Hugging Face](https://huggingface.co/datasets/Sowmith-tsr/memory-sharing-benchmark)
-and [in this repository](dataset): 2,622 memory facts labelled shareable or private by two AI judges
-under three privacy attitudes, a 300-fact subset answered by three people, and 10 systems on a
-leaderboard.
+**Status:** the paper also describes the shared memory server it was measured in. That server is no
+longer developed; its code, as the paper ran it, is at the
+[`clonaar-memory@0.1.0`](https://github.com/sowmithreddy-th/clonaar-memory/tree/clonaar-memory%400.1.0) tag.
 
 ## Community
 
@@ -242,7 +270,6 @@ leaderboard.
 - **Ran the evals on another model?** Open an issue with the numbers and we will add them.
 - **New versions:** **Watch → Custom → Releases** at the top of this page. What comes next is in the
   [roadmap](docs/roadmap.md).
-- **A star** helps other people find the project.
 
 ## Development
 
@@ -256,10 +283,7 @@ pnpm lint
 ```
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Changing a tool's wording?
-Run [the evals](benchmarks/tools) before and after, and include both numbers. For an AI coding
-assistant, the docs are plain text in [llms.txt](https://sowmithreddy-th.github.io/clonaar-memory/llms.txt)
-(every page listed) and [llms-full.txt](https://sowmithreddy-th.github.io/clonaar-memory/llms-full.txt)
-(all of them).
+Run [the evals](benchmarks/tools) before and after, and include both numbers.
 
 ## License
 

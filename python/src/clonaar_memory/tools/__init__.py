@@ -1,4 +1,4 @@
-"""Memory tools for AI assistants, with wording tested on real models.
+"""Memory tools for AI assistants, worded against tool-calling evals on real models.
 
 The same tools as the TypeScript package ``@clonaar/tools``: ``save_memories``,
 ``recall_my_memories``, ``ask_about_people``, ``list_people`` and ``list_my_memories``, with the

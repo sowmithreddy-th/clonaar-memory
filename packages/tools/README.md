@@ -1,6 +1,6 @@
 # @clonaar/tools
 
-Memory tools for AI assistants, with wording tested on real models. Your app keeps the memory;
+Memory tools for AI assistants, with wording written against tool-calling evals on real models. Your app keeps the memory;
 these tools give the model the words that make it use that memory well:
 
 | Tool                 | What it is for                                                                                |
@@ -27,7 +27,7 @@ these tools give the model the words that make it use that memory well:
 A memory tool only helps if the model calls it at the right moments. People rarely say "remember
 that I'm vegetarian"; they say "I'm vegetarian, what should I cook tonight?". A plain "save facts
 about the user" description misses that, and a pushy one ("ALWAYS call this") makes the model save
-small talk, and gets a ChatGPT connector flagged as a "Suspicious Instruction".
+small talk.
 
 These descriptions were written against two evals, in [`benchmarks/tools`](../../benchmarks/tools),
 that send real user turns to real models holding the tools beside their own memory tool and web
@@ -44,6 +44,10 @@ evals on your own model, and on your own changes, before you trust either.
 
 ## Install
 
+> **Not yet published.** `@clonaar/tools` and the Python `clonaar_memory.tools` arrive on npm and
+> PyPI with version 0.2, soon. Until then, run them from a clone of the repository:
+> [`examples/memory-tools`](../../examples/memory-tools) is a complete assistant.
+
 ```sh
 npm install @clonaar/tools @clonaar/filter
 ```
@@ -52,10 +56,6 @@ Python: `pip install clonaar-memory` gives the same tools in `clonaar_memory.too
 the same checks and results, and the same two stores (`InMemoryStore`, `SqliteStore`). Both languages
 replay one test script ([`spec/store-scenario.json`](spec/store-scenario.json)), so they cannot drift
 apart. [The Python guide](../../python#the-memory-tools).
-
-> `@clonaar/tools` and the Python `clonaar_memory.tools` arrive on npm and PyPI with version 0.2,
-> soon. Until then, run them from a clone of the repository:
-> [`examples/memory-tools`](../../examples/memory-tools) is a complete assistant.
 
 ## Try it in a minute, with no database
 
