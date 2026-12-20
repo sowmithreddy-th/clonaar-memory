@@ -87,7 +87,8 @@ response = anthropic.Anthropic().messages.create(
 )
 for block in response.content:
     if block.type == "tool_use":
-        result = tools.call(block.name, block.input, "ravi")  # context: who is asking, from your sign-in
+        # context: who is asking, from your own sign-in
+        result = tools.call(block.name, block.input, "ravi")
         # send result.value back as the tool_result (is_error=result.is_error)
 ```
 
