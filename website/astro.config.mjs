@@ -49,6 +49,7 @@ export default defineConfig({
           items: [
             { label: 'Privacy filter', slug: 'reference/filter' },
             { label: 'Memory tools', slug: 'reference/tools' },
+            { label: 'MCP server', slug: 'reference/mcp' },
             { label: 'Python', slug: 'reference/python' },
           ],
         },

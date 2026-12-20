@@ -1,0 +1,54 @@
+{
+  "name": "@clonaar/mcp",
+  "version": "0.0.0",
+  "description": "A local MCP server for Claude, Cursor and any MCP app: one private memory for all of them, in a file on your computer. Every fact goes through a privacy filter, secrets are never stored, and friends can share facts with you as a file.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/mcp#readme",
+  "bugs": "https://github.com/sowmithreddy-th/clonaar-memory/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sowmithreddy-th/clonaar-memory.git",
+    "directory": "packages/mcp"
+  },
+  "mcpName": "io.github.sowmithreddy-th/clonaar-memory",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-memory",
+    "claude",
+    "cursor",
+    "privacy",
+    "sqlite"
+  ],
+  "type": "module",
+  "bin": {
+    "clonaar-mcp": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/bin.js"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@clonaar/filter": "workspace:*",
+    "@clonaar/tools": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -281,6 +281,21 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/mcp:
+    dependencies:
+      '@clonaar/filter':
+        specifier: workspace:*
+        version: link:../filter
+      '@clonaar/tools':
+        specifier: workspace:*
+        version: link:../tools
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.2
+        version: 1.32.2(@cfworker/json-schema@4.1.8)(supports-color@7.2.0)(zod@4.6.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/tools:
     dependencies:
       '@clonaar/filter':

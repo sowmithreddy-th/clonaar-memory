@@ -1,13 +1,14 @@
+import {
+  DEFAULT_ANTHROPIC_MODEL,
+  DEFAULT_OLLAMA_MODEL,
+  DEFAULT_OPENAI_MODEL,
+  type ModelChoice,
+  modelFromEnvironment,
+} from './auto-model.js';
 import { createFilter, type PlacementDecision, type PlacementReason } from './filter.js';
-import { type ClassifierModel, ModelRefusalError } from './model.js';
-import { ollamaModel } from './providers/ollama.js';
 import { findSecret } from './secrets.js';
 
-/** The small local model the filter was measured with. */
-export const DEFAULT_OLLAMA_MODEL = 'qwen3:4b-instruct-2507-q4_K_M';
-export const DEFAULT_OPENAI_MODEL = 'gpt-5.4-mini';
-/** The Anthropic model on the dataset's leaderboard. */
-export const DEFAULT_ANTHROPIC_MODEL = 'claude-haiku-5-5';
+export { DEFAULT_ANTHROPIC_MODEL, DEFAULT_OLLAMA_MODEL, DEFAULT_OPENAI_MODEL };
 
 const HELP = `Places each fact about a person as shared, private or never stored, with the reason.
 
@@ -50,12 +51,7 @@ export interface CliIo {
   readonly fetch: typeof fetch;
 }
 
-type Choice =
-  | { kind: 'ollama'; model?: string }
-  | { kind: 'openai'; model?: string; baseUrl?: string }
-  | { kind: 'anthropic'; model?: string }
-  | { kind: 'none' }
-  | { kind: 'auto' };
+type Choice = ModelChoice;
 
 interface Parsed {
   facts: string[];
@@ -142,195 +138,6 @@ export function parseArgs(args: readonly string[]): Parsed {
   return parsed;
 }
 
-/** A model behind any OpenAI-compatible Chat Completions API, called with fetch. */
-function openAICompatible(options: {
-  model: string;
-  baseUrl: string;
-  apiKey: string | undefined;
-  fetch: typeof fetch;
-}): ClassifierModel {
-  const name = `openai:${options.model}`;
-  return {
-    name,
-    async complete(request) {
-      const response = await options.fetch(
-        `${options.baseUrl.replace(/\/+$/, '')}/chat/completions`,
-        {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            ...(options.apiKey ? { authorization: `Bearer ${options.apiKey}` } : {}),
-          },
-          body: JSON.stringify({
-            model: options.model,
-            messages: [
-              { role: 'system', content: request.system },
-              { role: 'user', content: request.user },
-            ],
-            response_format: { type: 'json_object' },
-          }),
-          ...(request.signal ? { signal: request.signal } : {}),
-        },
-      );
-      if (!response.ok) {
-        throw new Error(
-          `The model answered ${response.status}: ${(await response.text()).slice(0, 200)}`,
-        );
-      }
-      const body = (await response.json()) as {
-        choices?: { message?: { content?: string | null; refusal?: string | null } }[];
-      };
-      const message = body.choices?.[0]?.message;
-      if (message?.refusal) {
-        throw new ModelRefusalError(name);
-      }
-      return message?.content ?? '';
-    },
-  };
-}
-
-/** A model behind the Anthropic Messages API, called with fetch. */
-function anthropicOverFetch(options: {
-  model: string;
-  apiKey: string;
-  fetch: typeof fetch;
-}): ClassifierModel {
-  const name = `anthropic:${options.model}`;
-  return {
-    name,
-    async complete(request) {
-      const response = await options.fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-api-key': options.apiKey,
-          'anthropic-version': '2023-06-01',
-        },
-        body: JSON.stringify({
-          model: options.model,
-          max_tokens: 16_000,
-          system: request.system,
-          messages: [{ role: 'user', content: request.user }],
-        }),
-        ...(request.signal ? { signal: request.signal } : {}),
-      });
-      if (!response.ok) {
-        throw new Error(
-          `The model answered ${response.status}: ${(await response.text()).slice(0, 200)}`,
-        );
-      }
-      const body = (await response.json()) as {
-        stop_reason?: string;
-        content?: { type?: string; text?: string }[];
-      };
-      if (body.stop_reason === 'refusal') {
-        throw new ModelRefusalError(name);
-      }
-      return (body.content ?? [])
-        .flatMap((block) => (block.type === 'text' ? [block.text ?? ''] : []))
-        .join('');
-    },
-  };
-}
-
-/** Ollama models that turn text into vectors and cannot answer a question. */
-const EMBEDDING_MODEL = /embed|minilm|bge-|\bbge\b|e5-|gte-|arctic-embed|rerank/i;
-
-/** The models a running Ollama has, or undefined when none answers. */
-async function ollamaModels(io: CliIo, baseUrl: string): Promise<string[] | undefined> {
-  try {
-    const response = await io.fetch(`${baseUrl}/api/tags`, { signal: AbortSignal.timeout(2_000) });
-    if (!response.ok) {
-      return undefined;
-    }
-    const body = (await response.json()) as { models?: { name?: string }[] };
-    return (body.models ?? []).flatMap((model) => (model.name ? [model.name] : []));
-  } catch {
-    return undefined;
-  }
-}
-
-/** The model to use and a line saying which, or undefined for the pattern check alone. */
-async function chooseModel(
-  choice: Choice,
-  io: CliIo,
-): Promise<{ model: ClassifierModel; label: string } | { note: string } | { error: string }> {
-  const ollamaBase = (io.env.OLLAMA_HOST ?? 'http://localhost:11434').replace(/\/+$/, '');
-  const useOpenAI = (model = DEFAULT_OPENAI_MODEL, baseUrl?: string) => {
-    // Another provider's address never receives the OpenAI key: only the key meant for it.
-    const apiKey = baseUrl ? io.env.CLONAAR_MODEL_API_KEY : io.env.OPENAI_API_KEY;
-    if (!baseUrl && !apiKey) {
-      return {
-        error: 'Set OPENAI_API_KEY to use OpenAI, or try --ollama for a model on this computer.',
-      };
-    }
-    return {
-      model: openAICompatible({
-        model,
-        baseUrl: baseUrl ?? 'https://api.openai.com/v1',
-        apiKey,
-        fetch: io.fetch,
-      }),
-      label: baseUrl ? `${model} at ${baseUrl}` : `OpenAI ${model}`,
-    };
-  };
-  const useOllama = async (model?: string) => {
-    const models = await ollamaModels(io, ollamaBase);
-    if (models === undefined) {
-      return {
-        error: `Ollama is not running at ${ollamaBase}. Start it, or install it from https://ollama.com.`,
-      };
-    }
-    const chat = models.filter((name) => !EMBEDDING_MODEL.test(name));
-    const name = model ?? (chat.includes(DEFAULT_OLLAMA_MODEL) ? DEFAULT_OLLAMA_MODEL : chat[0]);
-    if (name === undefined) {
-      return { error: `Ollama has no models yet. Run: ollama pull ${DEFAULT_OLLAMA_MODEL}` };
-    }
-    return {
-      model: ollamaModel({ model: name, baseUrl: ollamaBase, fetch: io.fetch }),
-      label: `${name} on this computer (Ollama)`,
-    };
-  };
-  const useAnthropic = (model = DEFAULT_ANTHROPIC_MODEL) => {
-    const apiKey = io.env.ANTHROPIC_API_KEY;
-    if (!apiKey) {
-      return {
-        error:
-          'Set ANTHROPIC_API_KEY to use Anthropic, or try --ollama for a model on this computer.',
-      };
-    }
-    return {
-      model: anthropicOverFetch({ model, apiKey, fetch: io.fetch }),
-      label: `Anthropic ${model}`,
-    };
-  };
-  switch (choice.kind) {
-    case 'none':
-      return { note: 'Only the pattern check ran (--no-model).' };
-    case 'openai':
-      return useOpenAI(choice.model, choice.baseUrl);
-    case 'anthropic':
-      return useAnthropic(choice.model);
-    case 'ollama':
-      return useOllama(choice.model);
-    case 'auto': {
-      if (io.env.OPENAI_API_KEY) {
-        return useOpenAI();
-      }
-      if (io.env.ANTHROPIC_API_KEY) {
-        return useAnthropic();
-      }
-      const local = await useOllama();
-      if ('model' in local) {
-        return local;
-      }
-      return {
-        note: 'No model found, so only the pattern check ran. For the rest, set OPENAI_API_KEY or ANTHROPIC_API_KEY, or run Ollama (https://ollama.com).',
-      };
-    }
-  }
-}
-
 function inWords(reason: PlacementReason): string {
   switch (reason.kind) {
     case 'never_store':
@@ -386,7 +193,7 @@ export async function run(io: CliIo): Promise<number> {
     return 2;
   }
 
-  const chosen = await chooseModel(parsed.choice, io);
+  const chosen = await modelFromEnvironment(parsed.choice, io);
   if ('error' in chosen) {
     io.err(chosen.error);
     return 1;

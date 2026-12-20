@@ -1,3 +1,12 @@
+export {
+  DEFAULT_ANTHROPIC_MODEL,
+  DEFAULT_OLLAMA_MODEL,
+  DEFAULT_OPENAI_MODEL,
+  type FoundModel,
+  type ModelChoice,
+  type ModelEnvironment,
+  modelFromEnvironment,
+} from './auto-model.js';
 export { MemoryVerdictCache, type VerdictCache } from './cache.js';
 export {
   isSensitiveCategory,

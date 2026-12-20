@@ -19,7 +19,7 @@
     "test:watch": "vitest",
     "lint": "biome check . && node scripts/check-changesets.mjs",
     "check:packages": "node scripts/release/check-packages.mjs",
-    "version-packages": "changeset version && node scripts/release/sync-python-version.mjs && pnpm build && biome format --write .",
+    "version-packages": "changeset version && node scripts/release/sync-python-version.mjs && node scripts/release/sync-mcp-server.mjs && pnpm build && biome format --write .",
     "format": "biome check --write .",
     "changeset": "changeset",
     "benchmark": "pnpm --filter @clonaar/benchmark-placement start",

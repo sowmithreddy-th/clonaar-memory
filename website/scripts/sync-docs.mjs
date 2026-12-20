@@ -30,6 +30,13 @@ export const SOURCES = [
       'Use @clonaar/tools: save, recall and ask-about-people tools over your own storage, for every provider and MCP.',
   },
   {
+    from: 'packages/mcp/README.md',
+    to: 'reference/mcp',
+    title: 'MCP server',
+    description:
+      'Use @clonaar/mcp: one private memory for Claude, Cursor and any MCP app, in a file on your computer.',
+  },
+  {
     from: 'python/README.md',
     to: 'reference/python',
     title: 'Python',

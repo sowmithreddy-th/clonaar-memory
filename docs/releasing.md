@@ -5,11 +5,14 @@ and how it was built: npm provenance and PyPI attestations.
 
 ## What is released
 
-| Part                      | Where | Version from                         |
-| ------------------------- | ----- | ------------------------------------ |
-| `@clonaar/filter`         | npm   | `packages/filter/package.json`       |
-| `@clonaar/tools`          | npm   | `packages/tools/package.json`        |
-| `clonaar-memory` (Python) | PyPI  | Always the same as `@clonaar/filter` |
+| Part                      | Where                            | Version from                                                        |
+| ------------------------- | -------------------------------- | ------------------------------------------------------------------- |
+| `@clonaar/filter`         | npm                              | `packages/filter/package.json`                                      |
+| `@clonaar/tools`          | npm                              | `packages/tools/package.json`                                       |
+| `@clonaar/mcp`            | npm                              | `packages/mcp/package.json`                                         |
+| `clonaar-memory.mcpb`     | GitHub release of `@clonaar/mcp` | The same as `@clonaar/mcp`                                          |
+| MCP registry entry        | registry.modelcontextprotocol.io | `packages/mcp/server.json`, kept in step by `pnpm version-packages` |
+| `clonaar-memory` (Python) | PyPI                             | Always the same as `@clonaar/filter`                                |
 
 The memory server, its container image and `@clonaar/client` were released up to version 0.1.0 and
 are no longer developed here; their code is at the `clonaar-memory@0.1.0` tag.
@@ -26,8 +29,13 @@ are no longer developed here; their code is at the `clonaar-memory@0.1.0` tag.
    left, and each publish job checks whether its version is already out:
    - **npm**: builds, tests and checks the packages, then publishes any version not on npm yet.
    - **PyPI**: builds the Python package and publishes it.
-   - **GitHub releases**: once both succeed, creates a release and tag for each part, with notes
-     from its changelog.
+   - **GitHub releases**: once both succeed, builds the Claude Desktop bundle
+     (`scripts/release/build-mcpb.mjs`) and creates a release and tag for each part, with notes
+     from its changelog. The `@clonaar/mcp` release carries the bundle and is marked latest, so
+     `releases/latest/download/clonaar-memory.mcpb` is always the newest.
+4. **The MCP registry**, by hand for now, once npm has the new `@clonaar/mcp`: from `packages/mcp`,
+   `mcp-publisher login github` then `mcp-publisher publish`. The registry checks that the npm
+   package's `mcpName` matches `server.json`.
 
 A job that fails can be run again from the Actions tab: each one skips whatever is already published.
 
@@ -44,12 +52,13 @@ A job that fails can be run again from the Actions tab: each one skips whatever 
 **PyPI** (done already): a trusted publisher for project `clonaar-memory`, workflow `release.yml`,
 environment `pypi`.
 
-**npm**: `@clonaar/filter` publishes through a trusted publisher. **`@clonaar/tools` is new**, and npm
-can only trust a workflow for a package that already exists, so before its first release:
+**npm**: `@clonaar/filter` publishes through a trusted publisher. **`@clonaar/tools` and `@clonaar/mcp`
+are new**, and npm can only trust a workflow for a package that already exists, so before their
+first release:
 
 4. Create a **granular access token** with read and write access to the `@clonaar` scope, expiring
    in 7 days, and save it as the secret `NPM_TOKEN` in the `npm` environment.
-5. After the release, on npm, `@clonaar/tools` → _Settings → Trusted publishing_: GitHub Actions,
+5. After the release, on npm, `@clonaar/tools` and `@clonaar/mcp` each → _Settings → Trusted publishing_: GitHub Actions,
    owner `sowmithreddy-th`, repository `clonaar-memory`, workflow `release.yml`, environment `npm`.
    Then delete the `NPM_TOKEN` secret and the token itself.
 

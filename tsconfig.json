@@ -8,6 +8,9 @@
       "path": "packages/tools"
     },
     {
+      "path": "packages/mcp"
+    },
+    {
       "path": "benchmarks/placement"
     },
     {

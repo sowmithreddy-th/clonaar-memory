@@ -30,7 +30,6 @@ const pythonVersion = read('python/pyproject.toml').match(/^version = "([^"]+)"/
 const releases = [
   {
     tag: `@clonaar/filter@${version('packages/filter')}`,
-    latest: true,
     notes: [
       changes('packages/filter', version('packages/filter')),
       '### Install',
@@ -43,6 +42,19 @@ const releases = [
       changes('packages/tools', version('packages/tools')),
       '### Install',
       `\`\`\`sh\nnpm install @clonaar/tools@${version('packages/tools')} @clonaar/filter\n\`\`\``,
+    ],
+  },
+  {
+    // The latest release, so releases/latest/download/clonaar-memory.mcpb is always the newest
+    // bundle. It moves with every release, as it depends on the filter and the tools.
+    tag: `@clonaar/mcp@${version('packages/mcp')}`,
+    latest: true,
+    assets: ['dist-mcpb/clonaar-memory.mcpb'],
+    notes: [
+      changes('packages/mcp', version('packages/mcp')),
+      '### Install',
+      `Claude Code:\n\n\`\`\`sh\nclaude mcp add clonaar -- npx -y @clonaar/mcp@${version('packages/mcp')}\n\`\`\``,
+      'Claude Desktop: download `clonaar-memory.mcpb` below and open it.',
     ],
   },
   {

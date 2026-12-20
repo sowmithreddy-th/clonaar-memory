@@ -8,6 +8,7 @@
 <p align="center">
   <a href="#the-filter">The filter</a> ·
   <a href="#the-memory-tools">The memory tools</a> ·
+  <a href="packages/mcp">MCP server</a> ·
   <a href="benchmarks/tools">Tool evals</a> ·
   <a href="docs/clonaar-memory-paper.pdf">Paper</a> ·
   <a href="https://huggingface.co/datasets/Sowmith-tsr/memory-sharing-benchmark">Dataset</a>
@@ -35,9 +36,21 @@ nothing else:
   database) and need a gate on what other people may read.
 - **Use the memory tools too** if you are building an assistant for a family, a team or friends,
   where one person's assistant may ask what another chose to share.
+- **Use the MCP server** to give Claude, Cursor or any MCP app one private memory on your own
+  computer, with the filter on every save.
 
 You bring the app, the storage and the model, which can be a free one on your own computer. Nothing
-here is a hosted service or an app to install.
+here is a hosted service.
+
+**Try it in Claude in one line.** Arun, Sam and Lena already share with you in the demo, and it
+needs no key:
+
+```sh
+claude mcp add clonaar-demo -- npx -y @clonaar/mcp --demo
+```
+
+Then ask: _"Saturday dinner with Arun, Sam and Lena: Thai, steakhouse or Italian?"_ Claude Desktop,
+Cursor and VS Code: see [the MCP server](packages/mcp).
 
 <p align="center">
   <picture>
@@ -67,18 +80,19 @@ missing gate, one fact at a time.
 ## What is in this repository
 
 > **Published today:** `@clonaar/filter` 0.1 on npm (the filter, with OpenAI and Anthropic).
-> **Not yet published:** `@clonaar/tools`, the Python filter and tools, the terminal command and the
+> **Not yet published:** `@clonaar/tools`, `@clonaar/mcp`, the Python filter and tools, the terminal command and the
 > Ollama, AI SDK and LangChain adapters. They are here on GitHub and reach npm and PyPI with 0.2;
 > until then, run them from a clone ([`examples/memory-tools`](examples/memory-tools) is a complete
 > assistant).
 
-| Package                                | What it does                                                                              |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [`@clonaar/filter`](packages/filter)   | Places each fact `shared`, `private` or `never_store`, with a reason. Fails safe.         |
-| [`@clonaar/tools`](packages/tools)     | Five memory tools for any model (Anthropic, OpenAI, AI SDK, MCP). You supply the storage. |
-| [`clonaar-memory`](python) (Python)    | Both of the above for Python: the same words, checks, results and stores                  |
-| [`benchmarks/tools`](benchmarks/tools) | The tool-calling evals the wording was written against: run them on your model            |
-| [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command |
+| Package                                | What it does                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [`@clonaar/filter`](packages/filter)   | Places each fact `shared`, `private` or `never_store`, with a reason. Fails safe.           |
+| [`@clonaar/tools`](packages/tools)     | Five memory tools for any model (Anthropic, OpenAI, AI SDK, MCP). You supply the storage.   |
+| [`@clonaar/mcp`](packages/mcp)         | A local MCP server: one private memory for Claude, Cursor and any MCP app, with the filter. |
+| [`clonaar-memory`](python) (Python)    | The filter and the memory tools for Python: the same words, checks, results and stores      |
+| [`benchmarks/tools`](benchmarks/tools) | The tool-calling evals the wording was written against: run them on your model              |
+| [`dataset`](dataset)                   | 2,622 labelled memory facts and a leaderboard: test your own memory system in one command   |
 
 ## The filter
 

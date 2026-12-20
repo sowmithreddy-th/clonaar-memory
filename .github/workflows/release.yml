@@ -164,6 +164,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the Claude Desktop bundle
+        run: node scripts/release/build-mcpb.mjs
+
       - run: node scripts/release/github-releases.mjs
         env:
           GH_TOKEN: ${{ github.token }}
