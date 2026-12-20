@@ -46,32 +46,52 @@ body { background: ${t.ground}; color: ${t.ink}; font-family: Inter, system-ui, 
 .rings { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, ${t.glow}, transparent 60%), repeating-radial-gradient(circle at 50% 50%, transparent 0 79px, ${t.ring} 79px 80px); -webkit-mask-image: radial-gradient(ellipse 60% 85% at 50% 50%, #000 30%, transparent 75%); }
 .brand { position: relative; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
 .brand svg { width: 38px; height: 38px; }
-h1 { position: relative; margin: 26px 0 0; font-size: 52px; line-height: 1.08; font-weight: 750; letter-spacing: -.035em; }
+h1 { position: relative; margin: 26px 0 0; font-size: 42px; line-height: 1.08; font-weight: 750; letter-spacing: -.035em; }
 h1 span { color: ${t.accent}; }
 </style></head><body><div class="rings"></div>
 <div class="brand">${logo('#C4553A')}<span>Clonaar Memory</span></div>
-<h1>Your AI knows you.<br><span>And what your people chose to share.</span></h1>
+<h1>A privacy filter for AI memory.<br><span>Shared, private or never stored, one fact at a time.</span></h1>
 </body></html>`;
 }
 
 /** The picture a link to the website shows in chats and social posts, as sites expect it: 1200 × 630. */
 export const SOCIAL = { width: 1200, height: 630 };
 
+/** GitHub's social preview, as GitHub asks for it: 1280 × 640. Same picture as the link one. */
+export const PREVIEW = { width: 1280, height: 640 };
+
+const ROWS = [
+  ['Is into thriller movies', 'shared', 'an everyday taste'],
+  ['Is saving to pay off an education loan', 'private', 'money owed'],
+  ['Bank PIN is 4821', 'never_store', 'caught before any model sees it'],
+];
+
 export function socialHtml() {
   const t = THEMES.dark;
+  const rows = ROWS.map(
+    ([fact, placed, why]) =>
+      `<tr><td class="fact">"${fact}"</td><td><code class="${placed}">${placed}</code></td><td class="why">${why}</td></tr>`,
+  ).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: Inter; src: url("${inter}") format("woff2"); font-weight: 100 900; }
-html, body { margin: 0; width: ${SOCIAL.width}px; height: ${SOCIAL.height}px; overflow: hidden; }
+html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; }
 body { background: ${t.ground}; color: ${t.ink}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; text-align: center; }
-.rings { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, ${t.glow}, transparent 60%), repeating-radial-gradient(circle at 50% 45%, transparent 0 89px, ${t.ring} 89px 90px); -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, #000 30%, transparent 75%); }
-.brand { position: relative; display: flex; align-items: center; gap: 16px; font-size: 38px; font-weight: 700; letter-spacing: -.02em; }
-.brand svg { width: 48px; height: 48px; }
-h1 { position: relative; margin: 40px 0 0; font-size: 68px; line-height: 1.08; font-weight: 750; letter-spacing: -.035em; }
-h1 span { color: ${t.accent}; }
-p { position: relative; margin: 32px 0 0; font-size: 26px; color: ${t.muted}; }
+.rings { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, ${t.glow}, transparent 60%), repeating-radial-gradient(circle at 50% 40%, transparent 0 89px, ${t.ring} 89px 90px); -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, #000 30%, transparent 75%); }
+.brand { position: relative; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.brand svg { width: 38px; height: 38px; }
+h1 { position: relative; margin: 26px 0 0; font-size: 50px; line-height: 1.08; font-weight: 750; letter-spacing: -.035em; }
+table { position: relative; margin: 44px 0 0; border-collapse: collapse; font-size: 25px; text-align: left; }
+td { padding: 13px 22px; border-top: 1px solid ${t.line}; }
+tr:first-child td { border-top: none; }
+.fact { color: ${t.ink}; }
+.why { color: ${t.muted}; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 23px; padding: 4px 10px; border-radius: 6px; background: ${t.line}; }
+code.shared { color: #7fc79a; }
+code.private { color: ${t.accent}; }
+code.never_store { color: #e6b45c; }
 </style></head><body><div class="rings"></div>
 <div class="brand">${logo('#C4553A')}<span>Clonaar Memory</span></div>
-<h1>Your AI knows you.<br><span>And what your people chose to share.</span></h1>
-<p>Shared memory for AI assistants · open source</p>
+<h1>A privacy filter for AI memory.</h1>
+<table>${rows}</table>
 </body></html>`;
 }

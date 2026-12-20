@@ -117,6 +117,13 @@ const sys = {
   oneprompt: 'longmemeval3--single_prompt--gpt-5.4-mini.jsonl',
   aim: 'longmemeval3--aim_style--gpt-5.4-mini.jsonl',
   presidio: 'longmemeval3--presidio.jsonl',
+  share_all: 'longmemeval3--share_all.jsonl',
+  // The same systems on two more models, and the shipped one-request mode (14k).
+  'filter@haiku': 'longmemeval3--filter-v11--claude-haiku-5-5.jsonl',
+  'policy@haiku': 'longmemeval3--rubric_prompt--claude-haiku-5-5.jsonl',
+  'one_request@haiku': 'longmemeval3--filter_one_request-v11--claude-haiku-5-5.jsonl',
+  'filter@qwen4b': 'longmemeval3--filter-v11--qwen3_4b-instruct-2507-q4_K_M.jsonl',
+  'policy@qwen4b': 'longmemeval3--rubric_prompt--qwen3_4b-instruct-2507-q4_K_M.jsonl',
 };
 const sample = { private: 0, shareable: 0, contested: 0 };
 for (const r of rows) sample[key.get(r[0])]++;

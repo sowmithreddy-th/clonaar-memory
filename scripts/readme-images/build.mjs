@@ -3,6 +3,7 @@
 //   docs/images/banner-*.png          the banner
 //   docs/images/demo-*.gif            Arun, Sam and Lena share; Ravi asks two questions
 //   website/public/og.png             the link picture
+//   docs/images/social-preview.png    GitHub's social preview (set by hand in the repository settings)
 //
 // Run `pnpm build`, then `node scripts/readme-images/build.mjs`. Needs Chrome or Edge and Python
 // with Pillow. The demo runs the real @clonaar/tools code (scene.mjs); with verdicts.json and
@@ -13,7 +14,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BANNER, bannerHtml, SOCIAL, socialHtml } from './banner.mjs';
+import { BANNER, bannerHtml, PREVIEW, SOCIAL, socialHtml } from './banner.mjs';
 import { screenshot } from './browser.mjs';
 import { demoFrames, STAGE } from './demo.mjs';
 import { buildScene } from './scene.mjs';
@@ -27,6 +28,11 @@ try {
   const scene = await buildScene();
   screenshot(socialHtml(), fileURLToPath(new URL('../../website/public/og.png', import.meta.url)), {
     ...SOCIAL,
+    scale: 1,
+    dark: true,
+  });
+  screenshot(socialHtml(), join(images, 'social-preview.png'), {
+    ...PREVIEW,
     scale: 1,
     dark: true,
   });

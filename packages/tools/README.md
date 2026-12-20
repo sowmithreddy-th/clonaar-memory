@@ -14,6 +14,15 @@ these tools give the model the words that make it use that memory well:
 > Part of [Clonaar Memory](https://github.com/sowmithreddy-th/clonaar-memory). The API may still
 > change before 1.0.
 
+## Why this exists
+
+Search solved finding things; it didn't solve **choosing**, and most choices aren't yours alone: a
+meal everyone at the table will love, a gift that feels made for them, a trip that fits everyone.
+Your AI can list a hundred options, but it doesn't know the people you're choosing with. When those
+people use the same assistant, it could, but memory is all or nothing: answering one person from
+another's memory would hand over their health, money and worries too. These tools, with the
+privacy filter on every save, are the gate, one fact at a time.
+
 ## Who it is for
 
 - **Saving and recalling work in any assistant**, even one used by a single person.
