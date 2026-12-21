@@ -8,13 +8,15 @@
     "source": "github",
     "subfolder": "packages/mcp"
   },
-  "version": "0.0.0",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@clonaar/mcp",
-      "version": "0.0.0",
-      "transport": { "type": "stdio" }
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      }
     }
   ]
 }
