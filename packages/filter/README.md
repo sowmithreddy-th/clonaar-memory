@@ -28,10 +28,9 @@ const filter = createFilter({
 
 No API key? Use a model on your own computer; see [Ollama](#ollama-no-api-key).
 The same filter is also in Python: `pip install clonaar-memory`, then `from clonaar_memory.filter
-import Filter` ([Python guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/python#the-privacy-filter)), from version 0.2;
-until then `pip install ./python` from a clone.
+import Filter` ([Python guide](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/python#the-privacy-filter)).
 
-### From a terminal (version 0.2, coming soon)
+### From a terminal
 
 With nothing to install:
 

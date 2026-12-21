@@ -28,4 +28,3 @@ node examples/memory-tools/dist/index.js "Gift ideas for Sam? I'm on a tight bud
 than a hosted one, which is what the [tool-calling evals](../../benchmarks/tools) measure.
 
 In your own project, `npm install @clonaar/tools @clonaar/filter openai` and copy `src/index.ts`.
-`@clonaar/tools` arrives on npm with version 0.2, soon; until then, run it from this repository.

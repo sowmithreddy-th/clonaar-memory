@@ -53,10 +53,6 @@ evals on your own model, and on your own changes, before you trust either.
 
 ## Install
 
-> **Not yet published.** `@clonaar/tools` and the Python `clonaar_memory.tools` arrive on npm and
-> PyPI with version 0.2, soon. Until then, run them from a clone of the repository:
-> [`examples/memory-tools`](../../examples/memory-tools) is a complete assistant.
-
 ```sh
 npm install @clonaar/tools @clonaar/filter
 ```

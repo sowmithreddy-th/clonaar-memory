@@ -7,13 +7,11 @@ whose wording was written against tool-calling evals on real models. The same fi
 [`@clonaar/tools`](https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/tools): the same
 prompts, words, checks and results. One dependency, [httpx](https://www.python-httpx.org). Requires Python 3.11 or later.
 
-> **Not yet published.** Version 0.2, with the filter and the tools, reaches PyPI soon; until then,
-> install it from a clone: `pip install ./python`. Version 0.1 on PyPI was a client for the Clonaar
-> Memory server, which is no longer developed (see the
+> Version 0.1 on PyPI was a client for the Clonaar Memory server, which is no longer developed (see the
 > [`clonaar-memory@0.1.0`](https://github.com/sowmithreddy-th/clonaar-memory/tree/clonaar-memory%400.1.0) tag).
 
 ```sh
-pip install ./python   # from a clone of the repository, until 0.2 is on PyPI
+pip install clonaar-memory
 ```
 
 The API may still change before 1.0.
