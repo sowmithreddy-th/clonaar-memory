@@ -1,5 +1,15 @@
 # @clonaar/mcp
 
+## 0.2.2
+
+### Patch Changes
+
+- 9555bde: The package pages no longer say "Not yet published" or "coming soon": 0.2 is on npm and PyPI, and
+  the Python guide installs with `pip install clonaar-memory`.
+- Updated dependencies [9555bde]
+  - @clonaar/filter@0.2.2
+  - @clonaar/tools@0.2.2
+
 ## 0.2.1
 
 ### Patch Changes

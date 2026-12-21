@@ -1,5 +1,12 @@
 # @clonaar/paper-experiments
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [9555bde]
+  - @clonaar/filter@0.2.2
+
 ## 0.0.3
 
 ### Patch Changes

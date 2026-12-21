@@ -4,6 +4,13 @@
 > 0.2 this repository is the filter and the memory tools only; the server's notes below are kept as
 > they were, and its code is at the `clonaar-memory@0.1.0` tag.
 
+## 0.2.2
+
+### Patch Changes
+
+- 9555bde: The package pages no longer say "Not yet published" or "coming soon": 0.2 is on npm and PyPI, and
+  the Python guide installs with `pip install clonaar-memory`.
+
 ## 0.2.1
 
 No changes in this release.
