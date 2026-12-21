@@ -1,6 +1,6 @@
 {
   "name": "@clonaar/filter",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Sorts each fact about a person into shared, private or never stored, so other people's AIs only hear what is meant for them.",
   "license": "Apache-2.0",
   "homepage": "https://sowmithreddy-th.github.io/clonaar-memory/start/how-it-works/#the-filter",

@@ -1,6 +1,6 @@
 {
   "name": "@clonaar/example-with-langgraph",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "The privacy filter in front of a LangGraph memory store: every fact is placed before it is saved.",
   "license": "Apache-2.0",
