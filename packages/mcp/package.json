@@ -23,7 +23,7 @@
   ],
   "type": "module",
   "bin": {
-    "clonaar-mcp": "./dist/bin.js"
+    "clonaar-mcp": "dist/bin.js"
   },
   "exports": {
     ".": {

@@ -6,8 +6,10 @@
 // package's very first version; see docs/releasing.md for that one-time step.
 
 import { execFileSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
-import { publishedPackages } from './packages.mjs';
+import { appendFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { packPackage, publishedPackages } from './packages.mjs';
 
 const checkOnly = process.argv.includes('--check');
 const shell = process.platform === 'win32';
@@ -38,10 +40,13 @@ for (const pkg of missing) {
 if (checkOnly) {
   output(`needed=${missing.length > 0}`);
 } else {
+  // Each package is packed by pnpm first (packPackage), so its workspace: versions are real ones,
+  // and npm publishes that file.
+  const out = mkdtempSync(path.join(tmpdir(), 'clonaar-memory-publish-'));
   for (const pkg of missing) {
     console.log(`Publishing ${pkg.name}@${pkg.version}.`);
-    execFileSync('npm', ['publish', '--provenance', '--access', 'public'], {
-      cwd: pkg.dir,
+    const { tarball } = packPackage(pkg, out);
+    execFileSync('npm', ['publish', tarball, '--provenance', '--access', 'public'], {
       stdio: 'inherit',
       shell,
     });

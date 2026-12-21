@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { publishedPackages } from './packages.mjs';
+import { packPackage, publishedPackages } from './packages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const shell = process.platform === 'win32';
@@ -18,14 +18,7 @@ const out = mkdtempSync(path.join(tmpdir(), 'clonaar-memory-pack-'));
 try {
   for (const pkg of publishedPackages()) {
     console.log(`\n${pkg.name}@${pkg.version}`);
-    const [packed] = JSON.parse(
-      execFileSync('npm', ['pack', '--json', '--pack-destination', out], {
-        cwd: pkg.dir,
-        encoding: 'utf8',
-        shell,
-      }),
-    );
-    const files = packed.files.map((file) => file.path);
+    const { tarball, files } = packPackage(pkg, out);
     for (const required of ['package.json', 'LICENSE', 'README.md']) {
       if (!files.includes(required)) {
         throw new Error(`${pkg.name}: ${required} is missing from the package.`);
@@ -35,9 +28,8 @@ try {
     if (unwanted.length > 0) {
       throw new Error(`${pkg.name}: would publish ${unwanted.join(', ')}.`);
     }
-    console.log(`${files.length} files, ${packed.size} bytes packed.`);
+    console.log(`${files.length} files packed.`);
 
-    const tarball = path.join(out, packed.filename);
     execFileSync(bin('publint'), ['run', tarball, '--strict'], { stdio: 'inherit', shell });
     execFileSync(bin('attw'), [tarball, '--profile', 'esm-only'], { stdio: 'inherit', shell });
   }

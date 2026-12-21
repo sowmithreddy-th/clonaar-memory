@@ -22,7 +22,7 @@
   ],
   "type": "module",
   "bin": {
-    "clonaar-filter": "./dist/bin.js"
+    "clonaar-filter": "dist/bin.js"
   },
   "exports": {
     ".": {

@@ -28,6 +28,8 @@ are no longer developed here; their code is at the `clonaar-memory@0.1.0` tag.
 3. **Merging that pull request is the decision to release.** The workflow then finds no changesets
    left, and each publish job checks whether its version is already out:
    - **npm**: builds, tests and checks the packages, then publishes any version not on npm yet.
+     Each package is packed by pnpm first, which turns `workspace:*` into real versions; plain
+     `npm publish` sends `workspace:*` as it is, and nobody can install the package (0.2.0).
    - **PyPI**: builds the Python package and publishes it.
    - **GitHub releases**: once both succeed, builds the Claude Desktop bundle
      (`scripts/release/build-mcpb.mjs`) and creates a release and tag for each part, with notes
