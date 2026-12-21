@@ -1,6 +1,6 @@
 {
   "name": "@clonaar/mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A local MCP server for Claude, Cursor and any MCP app: one private memory for all of them, in a file on your computer. Every fact goes through a privacy filter, secrets are never stored, and friends can share facts with you as a file.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/sowmithreddy-th/clonaar-memory/tree/main/packages/mcp#readme",
