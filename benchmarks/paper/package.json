@@ -9,7 +9,7 @@
     "spend": "node dist/spend.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.20.0",
+    "@anthropic-ai/sdk": "1.23.0",
     "@clonaar/filter": "workspace:*",
     "openai": "7.73.0"
   }
